@@ -16,6 +16,9 @@ function getDatabaseUrl(): string | undefined {
       if (fs.existsSync(bundledPath)) {
         try {
           fs.copyFileSync(bundledPath, tmpDbPath);
+          try {
+            fs.chmodSync(tmpDbPath, 0o666);
+          } catch {}
         } catch (e) {
           console.error('Failed to copy sqlite db to /tmp:', e);
         }

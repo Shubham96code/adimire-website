@@ -53,16 +53,20 @@ export async function POST(req: NextRequest) {
       role: user.role,
     });
 
-    // Record login audit
-    await prisma.auditLog.create({
-      data: {
-        action: 'ADMIN_LOGIN',
-        entity: 'User',
-        entityId: user.id,
-        performedBy: user.name,
-        details: JSON.stringify({ email: user.email }),
-      },
-    });
+    // Record login audit (non-blocking)
+    try {
+      await prisma.auditLog.create({
+        data: {
+          action: 'ADMIN_LOGIN',
+          entity: 'User',
+          entityId: user.id,
+          performedBy: user.name,
+          details: JSON.stringify({ email: user.email }),
+        },
+      });
+    } catch (auditErr) {
+      console.warn('Audit log write skipped:', auditErr);
+    }
 
     // If native HTML form POST submission, redirect to /admin with cookie
     if (!contentType.includes('application/json')) {
