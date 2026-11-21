@@ -1,0 +1,199 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String   @default("ADMIN") // ADMIN, EDITOR
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Service {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  title        String
+  category     String   // e.g. "Digital Transformation", "Core Development", "Design & Strategy"
+  shortDesc    String
+  fullDesc     String
+  icon         String   // Lucide icon identifier
+  features     String   // JSON array of strings
+  deliverables String   // JSON array of strings
+  pricingGuide String?
+  isFeatured   Boolean  @default(false)
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  tagline     String
+  category    String   // e.g. "PropTech", "AgriTech", "HealthTech", "FinTech", "Enterprise"
+  overview    String
+  features    String   // JSON array of { title, desc, icon }
+  techStack   String   // JSON array of strings
+  metrics     String   // JSON array of { label, value }
+  status      String   @default("ACTIVE") // ACTIVE, BETA, UPCOMING
+  priority    Int      @default(1)
+  isFeatured  Boolean  @default(false)
+  demoUrl     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Industry {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  icon        String   // Lucide icon identifier
+  headline    String
+  description String
+  challenges  String   // JSON array of strings
+  solutions   String   // JSON array of strings
+  keyBenefits String   // JSON array of strings
+  stats       String   // JSON array of { label, value }
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  clientName  String
+  category    String
+  industry    String
+  description String
+  challenge   String
+  solution    String
+  results     String   // JSON array of strings
+  techStack   String   // JSON array of strings
+  liveUrl     String?
+  isFeatured  Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Lead {
+  id          String         @id @default(cuid())
+  fullName    String
+  email       String
+  phone       String?
+  company     String?
+  service     String
+  budget      String?
+  message     String
+  status      String         @default("NEW") // NEW, CONTACTED, IN_DISCUSSION, PROPOSAL_SENT, WON, CLOSED
+  assignedTo  String?
+  notes       String?
+  activities  LeadActivity[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model LeadActivity {
+  id          String   @id @default(cuid())
+  leadId      String
+  lead        Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  action      String
+  notes       String?
+  performedBy String   @default("System")
+  createdAt   DateTime @default(now())
+}
+
+model DemoRequest {
+  id            String   @id @default(cuid())
+  fullName      String
+  email         String
+  phone         String?
+  company       String?
+  product       String
+  teamSize      String?
+  preferredDate String?
+  message       String?
+  status        String   @default("PENDING") // PENDING, CONFIRMED, COMPLETED, CANCELLED
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model BlogPost {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  excerpt     String
+  content     String
+  coverImage  String?
+  author      String   @default("Adimire Research Team")
+  readTime    String   @default("5 min read")
+  tags        String   // JSON array of tags
+  category    String
+  isPublished Boolean  @default(true)
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model CareerOpening {
+  id               String           @id @default(cuid())
+  slug             String           @unique
+  title            String
+  department       String
+  location         String           @default("Pune, India / Remote")
+  type             String           @default("FULL_TIME") // FULL_TIME, INTERNSHIP, CONTRACT
+  experience       String
+  description      String
+  requirements     String           // JSON array of strings
+  responsibilities String           // JSON array of strings
+  perks            String           // JSON array of strings
+  isActive         Boolean          @default(true)
+  applications     JobApplication[]
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+}
+
+model JobApplication {
+  id           String        @id @default(cuid())
+  careerId     String
+  career       CareerOpening @relation(fields: [careerId], references: [id], onDelete: Cascade)
+  fullName     String
+  email        String
+  phone        String
+  portfolioUrl String?
+  resumeText   String?
+  coverLetter  String?
+  status       String        @default("PENDING") // PENDING, REVIEWING, INTERVIEW, ACCEPTED, REJECTED
+  notes        String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  action      String
+  entity      String
+  entityId    String?
+  performedBy String   @default("Admin")
+  details     String?  // JSON string
+  createdAt   DateTime @default(now())
+}
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
