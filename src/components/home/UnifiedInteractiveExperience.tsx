@@ -40,6 +40,7 @@ import {
   GraduationCap,
   Heart,
   Video,
+  Play,
   Lock,
   MessageCircle,
 } from 'lucide-react';
@@ -216,6 +217,14 @@ export default function UnifiedInteractiveExperience({
                 >
                   Request a Quote
                 </button>
+
+                <Link
+                  href="/brand-film"
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full text-xs sm:text-sm font-semibold bg-brand-dark text-white hover:bg-accent-orange transition-all shadow-md active:scale-95 group"
+                >
+                  <Play className="w-3.5 h-3.5 fill-white text-white group-hover:fill-brand-dark group-hover:text-brand-dark transition-colors" />
+                  <span>Watch Brand Film (60s)</span>
+                </Link>
 
                 <button
                   onClick={(e) => scrollToAnchor('demo', e)}
