@@ -5,6 +5,8 @@ import prisma from '@/lib/prisma';
 import { DynamicIcon } from '@/lib/icons';
 import { parseJsonSafe } from '@/lib/utils';
 import LeadForm from '@/components/forms/LeadForm';
+import SceneStage3D from '@/components/three/SceneStage3D';
+import { mapIndustryToScene } from '@/components/three/scene-mapper';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -63,24 +65,36 @@ export default async function IndustryDetailPage({ params }: { params: { slug: s
           </Link>
         </div>
 
-        {/* Hero Section */}
-        <div className="mb-16 md:mb-20">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-mono font-semibold tracking-wide mb-4 shadow-sm">
-            <DynamicIcon name={industry.icon} className="w-4 h-4" />
-            <span>Vertical Domain Solutions</span>
+        {/* Hero Section with Domain 3D Model */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-16 md:mb-20">
+          <div className="lg:col-span-7">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-mono font-semibold tracking-wide mb-4 shadow-sm">
+              <DynamicIcon name={industry.icon} className="w-4 h-4" />
+              <span>Vertical Domain Solutions</span>
+            </div>
+
+            <h1 className="text-3xl sm:text-5xl font-extrabold text-[#0A1628] leading-tight mb-4">
+              {industry.name}
+            </h1>
+
+            <p className="text-xl sm:text-2xl font-semibold text-blue-600 max-w-3xl mb-6">
+              {industry.headline}
+            </p>
+
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-4xl">
+              {industry.description}
+            </p>
           </div>
 
-          <h1 className="text-3xl sm:text-6xl font-extrabold text-[#0A1628] leading-tight mb-4">
-            {industry.name}
-          </h1>
-
-          <p className="text-xl sm:text-2xl font-semibold text-blue-600 max-w-3xl mb-6">
-            {industry.headline}
-          </p>
-
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-4xl">
-            {industry.description}
-          </p>
+          <div className="lg:col-span-5">
+            <SceneStage3D
+              scene={mapIndustryToScene(industry.slug)}
+              label={`${industry.name} 3D`}
+              sublabel="Drag to inspect"
+              variant="dark"
+              heightClass="h-[310px] sm:h-[360px]"
+            />
+          </div>
         </div>
 
         {/* Stats Row */}

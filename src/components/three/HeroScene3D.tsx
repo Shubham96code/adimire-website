@@ -3,81 +3,92 @@
 import React from 'react';
 import dynamic from 'next/dynamic';
 import ThreeCanvasShell from './ThreeCanvasShell';
-import { Cloud, Cpu, Database, Lock, Server, ShieldCheck } from 'lucide-react';
+import { useWebGLCapability } from './useWebGLCapability';
 
-const HeroScene3DInner = dynamic(() => import('./HeroScene3DInner'), {
+const JellyfishSphereInner = dynamic(() => import('./JellyfishSphereInner'), {
   ssr: false,
-  loading: () => <HeroStaticFallback />,
+  loading: () => <HeroJellyfishFallback />,
 });
 
-function HeroStaticFallback() {
+function HeroJellyfishFallback() {
   return (
-    <div className="relative w-full h-full flex items-center justify-center p-6">
-      <div className="w-56 h-56 rounded-full border border-blue-400/30 bg-[#0A1628]/80 flex items-center justify-center relative shadow-2xl">
-        <div className="w-40 h-40 rounded-full border border-sky-400/30 flex items-center justify-center">
-          <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] flex items-center justify-center text-white shadow-lg">
-            <Cpu className="w-10 h-10" />
-          </div>
-        </div>
-        <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white text-[#0A1628] text-[10px] font-mono font-semibold shadow-sm border border-slate-200 flex items-center gap-1">
-          <Cloud className="w-3 h-3 text-[#2563EB]" /> Cloud Native
-        </div>
-        <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white text-[#0A1628] text-[10px] font-mono font-semibold shadow-sm border border-slate-200 flex items-center gap-1">
-          <ShieldCheck className="w-3 h-3 text-[#2563EB]" /> Server RBAC
-        </div>
+    <div className="relative w-full h-full flex items-center justify-center p-4">
+      <div className="relative w-72 h-72 sm:w-96 sm:h-96 rounded-full border border-sky-400/35 bg-gradient-to-b from-blue-500/15 via-indigo-950/50 to-slate-950/70 shadow-[0_0_80px_-10px_rgba(56,189,248,0.45)] flex items-center justify-center overflow-hidden">
+        {/* Stylized Bioluminescent Jellyfish SVG Fallback for Reduced Motion / Non-WebGL */}
+        <svg
+          viewBox="0 0 240 260"
+          className="w-4/5 h-4/5 drop-shadow-[0_0_24px_rgba(56,189,248,0.7)]"
+          aria-hidden="true"
+        >
+          <defs>
+            <radialGradient id="bellGrad" cx="50%" cy="35%" r="60%">
+              <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.95" />
+              <stop offset="45%" stopColor="#38BDF8" stopOpacity="0.7" />
+              <stop offset="85%" stopColor="#1D4ED8" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="#312E81" stopOpacity="0.25" />
+            </radialGradient>
+            <linearGradient id="tentGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.95" />
+              <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#3B82F6" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M45 112 C45 48, 195 48, 195 112 C180 122, 155 118, 140 124 C126 118, 114 118, 100 124 C85 118, 60 122, 45 112 Z"
+            fill="url(#bellGrad)"
+            stroke="#BAE6FD"
+            strokeWidth="2"
+          />
+          {[72, 92, 108, 120, 132, 148, 168].map((x, idx) => (
+            <path
+              key={x}
+              d={`M${x} 118 Q${x + (idx % 2 === 0 ? 12 : -12)} 165 ${x + (idx % 2 === 0 ? -8 : 10)} 230`}
+              fill="none"
+              stroke="url(#tentGrad)"
+              strokeWidth={idx === 3 ? '3.5' : '2'}
+              strokeLinecap="round"
+            />
+          ))}
+        </svg>
+
+        {/* Glass Specular Highlight Arc */}
+        <div
+          aria-hidden="true"
+          className="absolute top-5 left-8 w-28 h-14 rounded-full bg-white/15 blur-md -rotate-25 pointer-events-none"
+        />
       </div>
     </div>
   );
 }
 
 export default function HeroScene3D() {
+  const { isMobile } = useWebGLCapability(0);
+
   return (
-    <div className="relative w-full aspect-[4/3] sm:aspect-[16/11] max-w-[600px] mx-auto rounded-3xl bg-[#0A1628] border border-slate-800/80 shadow-[0_28px_60px_-15px_rgba(10,22,40,0.38)] overflow-hidden">
-      {/* Subtle architectural radial glow */}
+    <div className="relative w-full min-h-[400px] sm:min-h-[500px] lg:min-h-[580px] flex items-center justify-center">
+      {/* Subtle Underwater Cyan/Cobalt Aura Behind Glass Sphere */}
       <div
+        aria-hidden="true"
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(circle at 50% 45%, rgba(37,99,235,0.22) 0%, rgba(14,165,233,0.08) 45%, transparent 72%)',
+            'radial-gradient(circle at 50% 48%, rgba(56,189,248,0.22) 0%, rgba(37,99,235,0.12) 38%, transparent 68%)',
         }}
       />
 
-      {/* Header bar */}
-      <div className="relative z-10 flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-[#050B14]/60 backdrop-blur-md">
-        <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-slate-600" />
-          <span className="w-2.5 h-2.5 rounded-full bg-slate-600" />
-          <span className="w-2.5 h-2.5 rounded-full bg-[#3B82F6]" />
-          <span className="ml-2 text-[11px] font-mono text-slate-300">
-            adimire.architecture // 3d-topology
-          </span>
-        </div>
-        <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-blue-500/15 text-sky-300 border border-blue-400/25">
-          Interactive WebGL
-        </span>
-      </div>
-
-      {/* 3D Canvas */}
-      <div className="relative w-full h-[calc(100%-88px)]">
+      <div className="relative w-full h-[400px] sm:h-[500px] lg:h-[570px]">
         <ThreeCanvasShell
           className="w-full h-full"
-          fallback={<HeroStaticFallback />}
+          minWidth={0}
+          fallback={<HeroJellyfishFallback />}
         >
-          <HeroScene3DInner />
+          <JellyfishSphereInner isMobile={isMobile} />
         </ThreeCanvasShell>
       </div>
 
-      {/* Footer legend (honest architecture capabilities) */}
-      <div className="relative z-10 px-5 py-3 border-t border-white/10 bg-[#050B14]/70 backdrop-blur-md flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-300">
-        <span className="inline-flex items-center gap-1.5">
-          <Server className="w-3.5 h-3.5 text-sky-400" /> Next.js + Node.js
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <Database className="w-3.5 h-3.5 text-blue-400" /> PostgreSQL &amp; Prisma
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <Lock className="w-3.5 h-3.5 text-emerald-400" /> RBAC + RLS
-        </span>
+      {/* Minimal Floating Interaction Cue */}
+      <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-white/5 border border-white/15 backdrop-blur-md text-[11px] font-mono text-sky-200/80 whitespace-nowrap">
+        Drag to rotate 3D sphere • Move cursor to guide flow
       </div>
     </div>
   );

@@ -5,6 +5,8 @@ import Image from 'next/image';
 import prisma from '@/lib/prisma';
 import { parseJsonSafe } from '@/lib/utils';
 import LeadForm from '@/components/forms/LeadForm';
+import SceneStage3D from '@/components/three/SceneStage3D';
+import { mapPortfolioToScene } from '@/components/three/scene-mapper';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -102,8 +104,15 @@ export default async function PortfolioDetailPage({ params }: { params: { slug: 
             )}
           </div>
 
-          {/* Screenshots Showcase */}
-          <div className="lg:col-span-5 space-y-4">
+          {/* Interactive 3D Blueprint + Screenshots Showcase */}
+          <div className="lg:col-span-5 space-y-5">
+            <SceneStage3D
+              scene={mapPortfolioToScene(project.slug, project.industry, project.category)}
+              label={`3D Blueprint // ${project.industry}`}
+              sublabel="Drag to inspect"
+              variant="dark"
+              heightClass="h-[260px] sm:h-[290px]"
+            />
             {(screenshots.length > 0 ? screenshots : ['/images/modern-architecture.webp']).map((shot, idx) => (
               <div
                 key={shot + idx}

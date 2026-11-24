@@ -9,7 +9,7 @@ export interface WebGLCapability {
   isMobile: boolean;
 }
 
-export function useWebGLCapability(minWidth = 768): WebGLCapability {
+export function useWebGLCapability(minWidth = 0): WebGLCapability {
   const [state, setState] = useState<WebGLCapability>({
     ready: false,
     canRender3D: false,
@@ -21,10 +21,11 @@ export function useWebGLCapability(minWidth = 768): WebGLCapability {
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const compute = () => {
       const reduced = motionQuery.matches;
-      const mobile = window.innerWidth < minWidth;
+      const mobile = window.innerWidth < 768;
+      const meetsMinWidth = minWidth <= 0 ? true : window.innerWidth >= minWidth;
       let hasWebGL = false;
 
-      if (!reduced && !mobile) {
+      if (!reduced && meetsMinWidth) {
         try {
           const canvas = document.createElement('canvas');
           hasWebGL = Boolean(
@@ -38,7 +39,7 @@ export function useWebGLCapability(minWidth = 768): WebGLCapability {
 
       setState({
         ready: true,
-        canRender3D: !reduced && !mobile && hasWebGL,
+        canRender3D: !reduced && meetsMinWidth && hasWebGL,
         prefersReducedMotion: reduced,
         isMobile: mobile,
       });
