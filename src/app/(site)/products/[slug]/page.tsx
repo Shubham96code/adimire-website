@@ -54,7 +54,7 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
         <div className="mb-8">
           <Link
             href="/products"
-            className="inline-flex items-center gap-2 text-xs font-mono text-text-secondary hover:text-accent-orange transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-mono text-slate-600 hover:text-blue-600 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to All Software Products</span>
@@ -64,41 +64,41 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
         {/* Product Hero */}
         <div className="mb-16 md:mb-20">
           <div className="flex flex-wrap items-center gap-3 mb-4">
-            <span className="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-accent-peach text-accent-orange border border-orange-200">
+            <span className="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-blue-50 text-blue-700 border border-blue-200">
               {product.category}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-xs text-emerald-600 font-mono font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              {product.status} Deployment Ready
+            <span className="inline-flex items-center gap-1.5 text-xs text-slate-600 font-mono font-medium">
+              <span className="w-2 h-2 rounded-full bg-blue-500" />
+              Internal Prototype • {product.status}
             </span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl font-extrabold text-text-primary leading-tight mb-4">
+          <h1 className="text-4xl sm:text-6xl font-extrabold text-[#0A1628] leading-tight mb-4">
             {product.name}
           </h1>
 
-          <p className="text-xl sm:text-2xl font-semibold text-accent-orange max-w-3xl mb-6">
+          <p className="text-xl sm:text-2xl font-semibold text-blue-600 max-w-3xl mb-6">
             {product.tagline}
           </p>
 
-          <p className="text-base sm:text-lg text-text-secondary leading-relaxed max-w-4xl">
+          <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-4xl">
             {product.overview}
           </p>
         </div>
 
-        {/* Metrics Row */}
+        {/* Target Architecture Metrics Row */}
         {metrics.length > 0 && (
-          <div className="glass-panel-heavy rounded-3xl p-8 border border-white mb-16 shadow-glass-md">
-            <div className="text-xs font-mono uppercase text-accent-orange font-semibold tracking-wider mb-6">
-              Empirical Performance Benchmarks:
+          <div className="rounded-3xl bg-white p-8 border border-slate-200 mb-16 shadow-sm">
+            <div className="text-xs font-mono uppercase text-blue-600 font-semibold tracking-wider mb-6">
+              Design & Architecture Targets (Internal Reference):
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
               {metrics.map((m, idx) => (
-                <div key={idx} className="p-4 rounded-2xl bg-white border border-slate-100 shadow-sm">
-                  <div className="text-2xl sm:text-4xl font-mono font-extrabold text-text-primary mb-1">
+                <div key={idx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div className="text-2xl sm:text-4xl font-mono font-extrabold text-[#0A1628] mb-1">
                     {m.value}
                   </div>
-                  <div className="text-xs text-text-secondary">{m.label}</div>
+                  <div className="text-xs text-slate-600">{m.label}</div>
                 </div>
               ))}
             </div>
@@ -108,11 +108,11 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
         {/* Deep Features Grid */}
         <div className="mb-20">
           <div className="mb-10">
-            <h2 className="text-2xl sm:text-4xl font-bold text-text-primary mb-2">
+            <h2 className="text-2xl sm:text-4xl font-bold text-[#0A1628] mb-2">
               Capabilities & Architectural Modules
             </h2>
-            <p className="text-sm sm:text-base text-text-secondary">
-              Everything required to operate at scale, out of the box with zero legacy dependencies.
+            <p className="text-sm sm:text-base text-slate-600">
+              Modular building blocks engineered for maintainable custom deployments.
             </p>
           </div>
 
@@ -120,14 +120,14 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
             {features.map((f, i) => (
               <div
                 key={i}
-                className="glass-panel rounded-3xl p-6 border border-white hover:border-orange-200 transition-all flex flex-col justify-between glass-hover shadow-sm"
+                className="rounded-3xl bg-white p-6 border border-slate-200 hover:border-blue-300 transition-all flex flex-col justify-between shadow-sm"
               >
                 <div>
-                  <div className="w-10 h-10 rounded-2xl bg-accent-peach text-accent-orange flex items-center justify-center mb-4 shadow-sm">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
                     <CheckCircle2 className="w-5 h-5" />
                   </div>
-                  <h3 className="text-lg font-bold text-text-primary mb-2">{f.title}</h3>
-                  <p className="text-xs text-text-secondary leading-relaxed">{f.desc}</p>
+                  <h3 className="text-lg font-bold text-[#0A1628] mb-2">{f.title}</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">{f.desc}</p>
                 </div>
               </div>
             ))}
@@ -135,23 +135,23 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
         </div>
 
         {/* Technology Stack Box */}
-        <div className="glass-panel-heavy rounded-3xl p-8 sm:p-12 border border-white shadow-glass-md mb-20">
+        <div className="rounded-3xl bg-white p-8 sm:p-12 border border-slate-200 shadow-sm mb-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 text-xs font-mono text-accent-orange uppercase mb-2 font-semibold">
+              <div className="inline-flex items-center gap-2 text-xs font-mono text-blue-600 uppercase mb-2 font-semibold">
                 <Server className="w-4 h-4" /> Underlying Technology Stack
               </div>
-              <h3 className="text-2xl sm:text-3xl font-bold text-text-primary mb-4">
-                Production-Hardened Engineering
+              <h3 className="text-2xl sm:text-3xl font-bold text-[#0A1628] mb-4">
+                Modular Architecture Boundaries
               </h3>
-              <p className="text-sm text-text-secondary leading-relaxed mb-6">
-                Engineered with strict modular boundaries. Whether hosted on our isolated multi-region cloud or migrated into your private AWS/GCP VPC, every layer supports horizontal auto-scaling and zero-downtime upgrades.
+              <p className="text-sm text-slate-600 leading-relaxed mb-6">
+                Designed with clean TypeScript APIs, PostgreSQL row-level isolation patterns, and container-ready configuration so teams can extend or host on managed cloud infrastructure.
               </p>
               <div className="flex flex-wrap gap-2">
                 {tech.map((t) => (
                   <span
                     key={t}
-                    className="px-3 py-1 rounded-xl bg-white text-xs font-mono font-medium text-text-primary border border-slate-200 shadow-sm"
+                    className="px-3 py-1 rounded-xl bg-slate-50 text-xs font-mono font-medium text-[#0A1628] border border-slate-200"
                   >
                     {t}
                   </span>
@@ -160,22 +160,22 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
             </div>
 
             <div className="lg:col-span-6">
-              <div className="p-6 rounded-2xl bg-white border border-slate-100 space-y-3 font-mono text-xs shadow-sm">
-                <div className="flex justify-between py-2 border-b border-slate-100">
-                  <span className="text-text-secondary">Data Isolation:</span>
-                  <span className="text-text-primary font-medium">Multi-Tenant / Dedicated DB</span>
+              <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 font-mono text-xs">
+                <div className="flex justify-between py-2 border-b border-slate-200">
+                  <span className="text-slate-600">Data Isolation:</span>
+                  <span className="text-[#0A1628] font-medium">Role-Based / PostgreSQL RLS</span>
                 </div>
-                <div className="flex justify-between py-2 border-b border-slate-100">
-                  <span className="text-text-secondary">API Standards:</span>
-                  <span className="text-text-primary font-medium">RESTful / Webhooks / GraphQL</span>
+                <div className="flex justify-between py-2 border-b border-slate-200">
+                  <span className="text-slate-600">API Standards:</span>
+                  <span className="text-[#0A1628] font-medium">RESTful JSON / Zod Validated</span>
                 </div>
-                <div className="flex justify-between py-2 border-b border-slate-100">
-                  <span className="text-text-secondary">Compliance:</span>
-                  <span className="text-emerald-600 font-bold">SOC2, GDPR, RERA / ABDM</span>
+                <div className="flex justify-between py-2 border-b border-slate-200">
+                  <span className="text-slate-600">Access Model:</span>
+                  <span className="text-blue-600 font-bold">Server-Enforced RBAC</span>
                 </div>
                 <div className="flex justify-between py-2">
-                  <span className="text-text-secondary">Backup Frequency:</span>
-                  <span className="text-text-primary font-medium">Hourly Automated Snapshots</span>
+                  <span className="text-slate-600">Stage:</span>
+                  <span className="text-[#0A1628] font-medium">Internal Prototype / Customizable</span>
                 </div>
               </div>
             </div>
@@ -185,11 +185,11 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
         {/* Demo Scheduler Form */}
         <div className="max-w-3xl mx-auto mb-20">
           <div className="text-center mb-8">
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-text-primary mb-2">
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0A1628] mb-2">
               Book a Dedicated Walkthrough of {product.name}
             </h3>
-            <p className="text-sm text-text-secondary">
-              See the live admin dashboard, role-based portals, and reporting engine configured with your industry workflows.
+            <p className="text-sm text-slate-600">
+              Review the admin workflows, role-based portals, and architecture specs with our engineers.
             </p>
           </div>
           <DemoRequestForm initialProduct={product.name} />
@@ -198,8 +198,8 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
         {/* Other Products */}
         <div className="pt-12 border-t border-slate-200">
           <div className="flex items-center justify-between mb-8">
-            <h4 className="text-lg font-bold text-text-primary">Other Enterprise Platforms</h4>
-            <Link href="/products" className="text-xs font-mono text-accent-orange hover:underline">
+            <h4 className="text-lg font-bold text-[#0A1628]">Other Platform Prototypes</h4>
+            <Link href="/products" className="text-xs font-mono text-blue-600 hover:underline">
               View All Products →
             </Link>
           </div>
@@ -208,16 +208,16 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
               <Link
                 key={op.id}
                 href={`/products/${op.slug}`}
-                className="glass-panel rounded-3xl p-6 border border-white hover:border-orange-200 transition-all flex flex-col justify-between glass-hover shadow-sm"
+                className="rounded-3xl bg-white p-6 border border-slate-200 hover:border-blue-300 transition-all flex flex-col justify-between shadow-sm"
               >
                 <div>
-                  <span className="text-[10px] font-mono text-accent-orange uppercase mb-2 block font-semibold">
+                  <span className="text-[10px] font-mono text-blue-600 uppercase mb-2 block font-semibold">
                     {op.category}
                   </span>
-                  <h5 className="font-bold text-text-primary text-base mb-1">{op.name}</h5>
-                  <p className="text-xs text-text-secondary line-clamp-2">{op.tagline}</p>
+                  <h5 className="font-bold text-[#0A1628] text-base mb-1">{op.name}</h5>
+                  <p className="text-xs text-slate-600 line-clamp-2">{op.tagline}</p>
                 </div>
-                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center gap-1 text-xs font-semibold text-accent-orange">
+                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center gap-1 text-xs font-semibold text-blue-600">
                   <span>Inspect Platform</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>

@@ -1,15 +1,14 @@
 import React from 'react';
 import Link from 'next/link';
 import prisma from '@/lib/prisma';
-import SectionHeading from '@/components/ui/SectionHeading';
 import { DynamicIcon } from '@/lib/icons';
 import { parseJsonSafe } from '@/lib/utils';
 import { ArrowRight, CheckCircle2, Building2 } from 'lucide-react';
 
 export const metadata = {
-  title: 'Industry Verticals & Sector Solutions — Adimire Ent',
+  title: 'Target Industries & Sector Architectures',
   description:
-    'Tailored digital platforms for Real Estate, Agriculture, Healthcare, Retail, Hospitality, Education, and FinTech.',
+    'Domain software engineering across Real Estate, Agriculture, Healthcare, Retail Commerce, Hospitality, Education, and Enterprise Finance.',
 };
 
 export const revalidate = 60;
@@ -20,26 +19,22 @@ export default async function IndustriesPage() {
   });
 
   return (
-    <div className="py-12 md:py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16 md:mb-20">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-accent-peach border border-orange-200 text-accent-orange text-xs font-mono font-semibold tracking-wide mb-4 shadow-sm">
-            <Building2 className="w-3.5 h-3.5 text-accent-orange" />
-            <span>Industry-Specific Solutions Division</span>
+    <div className="py-12 md:py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+        <div className="text-center max-w-3xl mx-auto space-y-4">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-xs font-mono font-semibold">
+            <Building2 className="w-3.5 h-3.5" />
+            <span>Vertical Engineering Practice</span>
           </div>
-          <h1 className="text-4xl sm:text-6xl font-extrabold text-brand-dark leading-tight">
-            Vertical Solutions for{' '}
-            <span className="bg-gradient-to-r from-accent-orange via-accent-amber to-amber-500 bg-clip-text text-transparent">
-              Target Industries.
-            </span>
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-[#0A1628] tracking-tight leading-tight">
+            Industry-Focused Digital Platforms
           </h1>
-          <p className="mt-4 text-base sm:text-lg text-text-muted leading-relaxed">
-            Every sector has unique data constraints, compliance rules, and operational friction. We build purpose-crafted digital platforms that solve vertical problems at the source.
+          <p className="text-base text-slate-600 leading-relaxed">
+            Every sector faces distinct workflow constraints, connectivity realities, and security requirements. Explore how we structure tailored platforms across seven target verticals.
           </p>
         </div>
 
-        {/* Industries Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
           {industries.map((ind) => {
             const challenges = parseJsonSafe<string[]>(ind.challenges, []);
             const stats = parseJsonSafe<{ label: string; value: string }[]>(ind.stats, []);
@@ -47,54 +42,54 @@ export default async function IndustriesPage() {
             return (
               <div
                 key={ind.id}
-                className="editorial-card p-8 bg-white border border-black/[0.06] shadow-subtle-sm hover:border-accent-orange/40 transition-all flex flex-col justify-between group"
+                className="editorial-card p-8 flex flex-col justify-between group"
               >
                 <div>
-                  <div className="w-14 h-14 rounded-2xl bg-accent-peach text-accent-orange flex items-center justify-center mb-6 group-hover:scale-105 transition-transform shadow-sm">
-                    <DynamicIcon name={ind.icon} className="w-7 h-7" />
+                  <div className="w-13 h-13 p-3 rounded-2xl bg-blue-50 text-[#2563EB] inline-flex items-center justify-center mb-6 group-hover:bg-[#2563EB] group-hover:text-white transition-colors">
+                    <DynamicIcon name={ind.icon} className="w-6 h-6" />
                   </div>
 
-                  <h3 className="text-2xl font-bold text-brand-dark mb-2 group-hover:text-accent-orange transition-colors">
+                  <h2 className="text-xl font-bold text-[#0A1628] group-hover:text-[#2563EB] transition-colors mb-2">
                     {ind.name}
-                  </h3>
-                  <p className="text-sm font-semibold text-accent-orange mb-3">
-                    {ind.headline}
-                  </p>
-                  <p className="text-xs text-text-muted leading-relaxed mb-6 line-clamp-3">
+                  </h2>
+                  <p className="text-xs font-semibold text-[#2563EB] mb-3">{ind.headline}</p>
+                  <p className="text-xs text-slate-600 leading-relaxed mb-6 line-clamp-3">
                     {ind.description}
                   </p>
 
                   <div className="space-y-2 mb-6">
-                    <div className="text-[11px] font-mono uppercase text-text-muted font-semibold">
-                      Key Bottlenecks Solved:
+                    <div className="text-[11px] font-mono uppercase text-slate-500 font-semibold">
+                      Challenges Addressed
                     </div>
-                    {challenges.slice(0, 2).map((c, i) => (
-                      <div key={i} className="flex items-start gap-2 text-xs text-brand-dark">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-accent-orange shrink-0 mt-0.5" />
+                    {challenges.slice(0, 2).map((c) => (
+                      <div key={c} className="flex items-start gap-2 text-xs text-slate-700">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#2563EB] shrink-0 mt-0.5" />
                         <span className="line-clamp-2">{c}</span>
                       </div>
                     ))}
                   </div>
 
                   {stats.length > 0 && (
-                    <div className="grid grid-cols-2 gap-2 p-3 rounded-2xl bg-background border border-black/[0.04] mb-6 text-center">
-                      {stats.slice(0, 2).map((st, i) => (
-                        <div key={i}>
-                          <div className="font-mono font-bold text-sm text-brand-dark">{st.value}</div>
-                          <div className="text-[10px] text-text-muted">{st.label}</div>
+                    <div className="grid grid-cols-2 gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200/70 mb-6 text-center">
+                      {stats.slice(0, 2).map((st) => (
+                        <div key={st.label}>
+                          <div className="font-mono font-bold text-xs text-[#0A1628]">
+                            {st.value}
+                          </div>
+                          <div className="text-[10px] text-slate-500">{st.label}</div>
                         </div>
                       ))}
                     </div>
                   )}
                 </div>
 
-                <div className="pt-6 border-t border-black/[0.06] flex items-center justify-between">
+                <div className="pt-5 border-t border-slate-100 flex items-center justify-between">
                   <Link
                     href={`/industries/${ind.slug}`}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-dark group-hover:text-accent-orange transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0A1628] group-hover:text-[#2563EB]"
                   >
-                    View Industry Blueprint
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                    <span>View Industry Blueprint</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
               </div>

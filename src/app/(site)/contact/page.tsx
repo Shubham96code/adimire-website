@@ -1,20 +1,18 @@
 import React from 'react';
-import SectionHeading from '@/components/ui/SectionHeading';
 import LeadForm from '@/components/forms/LeadForm';
 import {
   Mail,
   Phone,
   MapPin,
   Clock,
-  Sparkles,
   MessageSquare,
-  Lock,
+  ShieldCheck,
 } from 'lucide-react';
 
 export const metadata = {
-  title: 'Contact Us & Project Inquiry — Adimire Ent',
+  title: 'Contact Us & Project Inquiry',
   description:
-    'Start a digital project with Adimire Ent. Request an architectural consultation, quotation, or technical assessment.',
+    'Connect with Adimire Ent at Office No. 201, Navale Icon, Narhe, Pune to discuss software engineering, web platforms, AI, or cloud architecture.',
 };
 
 export default function ContactPage({
@@ -25,62 +23,61 @@ export default function ContactPage({
   const initialService = searchParams?.service || '';
 
   return (
-    <div className="py-12 md:py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16 md:mb-20">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-accent-peach border border-orange-200 text-accent-orange text-xs font-mono font-semibold tracking-wide mb-4 shadow-sm">
-            <MessageSquare className="w-3.5 h-3.5 text-accent-orange" />
-            <span>Direct Technical Channels</span>
+    <div className="py-12 md:py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        <div className="text-center max-w-3xl mx-auto space-y-4">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-xs font-mono font-semibold">
+            <MessageSquare className="w-3.5 h-3.5" />
+            <span>Project Inquiry &amp; Technical Consultation</span>
           </div>
-          <h1 className="text-4xl sm:text-6xl font-extrabold text-brand-dark leading-tight">
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-[#0A1628] tracking-tight leading-tight">
             Have an Ambitious Idea?{' '}
-            <span className="bg-gradient-to-r from-accent-orange to-accent-amber bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] bg-clip-text text-transparent">
               Let&apos;s Build It.
             </span>
           </h1>
-          <p className="mt-4 text-base sm:text-lg text-text-muted leading-relaxed">
-            Connect directly with our solutions engineering team. We review all technical specifications with an engineer on the first call, not an aggressive sales rep.
+          <p className="text-base text-slate-600 leading-relaxed">
+            Share your requirements with our Pune engineering team. Every submission is stored securely and visible inside your registered Client Dashboard.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mb-20">
-          {/* Left Column: Direct channels and trust cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-5 space-y-6">
-            <div className="editorial-card p-8 bg-white border border-black/[0.06] shadow-subtle-md space-y-6">
-              <h3 className="text-xl font-bold text-brand-dark mb-4">Corporate Headquarters</h3>
+            <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-6">
+              <h2 className="text-xl font-bold text-[#0A1628]">Corporate Headquarters</h2>
 
-              <div className="space-y-4 text-sm text-text-muted">
+              <div className="space-y-4 text-sm text-slate-600">
                 <div className="flex items-start gap-3">
-                  <div className="p-2.5 rounded-2xl bg-accent-peach text-accent-orange shrink-0 mt-0.5 shadow-sm">
+                  <div className="p-2.5 rounded-xl bg-blue-50 text-[#2563EB] shrink-0">
                     <MapPin className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="font-semibold text-brand-dark">Adimire Ent Office</div>
-                    <div className="text-xs text-text-muted mt-0.5 leading-relaxed">
+                    <div className="font-semibold text-[#0A1628]">Adimire Ent Office</div>
+                    <div className="text-xs text-slate-600 mt-0.5 leading-relaxed">
                       Office No. 201, Navale Icon, Near Navale Bridge, Narhe, Pune – 411041
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="p-2.5 rounded-2xl bg-accent-peach text-accent-orange shrink-0 mt-0.5 shadow-sm">
+                  <div className="p-2.5 rounded-xl bg-blue-50 text-[#2563EB] shrink-0">
                     <Mail className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="font-semibold text-brand-dark">Executive & HR Inquiries</div>
+                    <div className="font-semibold text-[#0A1628]">Email &amp; Web</div>
                     <div className="flex flex-wrap items-center gap-2 mt-0.5">
                       <a
                         href="mailto:hrd@adimire.com"
-                        className="text-xs font-mono text-accent-orange hover:underline font-semibold"
+                        className="text-xs font-mono text-[#2563EB] hover:underline font-semibold"
                       >
                         hrd@adimire.com
                       </a>
-                      <span className="text-black/20">•</span>
+                      <span className="text-slate-300">•</span>
                       <a
                         href="https://www.adimire.com"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-mono text-brand-dark hover:underline font-semibold"
+                        className="text-xs font-mono text-[#0A1628] hover:underline font-semibold"
                       >
                         www.adimire.com
                       </a>
@@ -89,26 +86,26 @@ export default function ContactPage({
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="p-2.5 rounded-2xl bg-accent-peach text-accent-orange shrink-0 mt-0.5 shadow-sm">
+                  <div className="p-2.5 rounded-xl bg-blue-50 text-[#2563EB] shrink-0">
                     <Phone className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="font-semibold text-brand-dark">Telephone & Direct Lines</div>
+                    <div className="font-semibold text-[#0A1628]">Direct Phone &amp; WhatsApp</div>
                     <div className="flex flex-wrap items-center gap-2 mt-0.5">
                       <a
                         href="tel:+919766188988"
-                        className="text-xs font-mono text-brand-dark hover:underline font-semibold"
+                        className="text-xs font-mono text-[#0A1628] hover:underline font-semibold"
                       >
                         +91 9766188988
                       </a>
-                      <span className="text-black/20">/</span>
+                      <span className="text-slate-300">/</span>
                       <a
                         href="tel:+919975960000"
-                        className="text-xs font-mono text-brand-dark hover:underline font-semibold"
+                        className="text-xs font-mono text-[#0A1628] hover:underline font-semibold"
                       >
                         9975960000
                       </a>
-                      <span className="text-black/20">•</span>
+                      <span className="text-slate-300">•</span>
                       <a
                         href="https://wa.me/919766188988?text=Hi%20Adimire%20team,%20I%20have%20a%20project%20inquiry"
                         target="_blank"
@@ -122,33 +119,41 @@ export default function ContactPage({
                 </div>
               </div>
 
-              <div className="pt-6 border-t border-black/[0.06] space-y-3 font-mono text-xs">
-                <div className="flex items-center gap-2 text-text-muted">
-                  <Clock className="w-4 h-4 text-emerald-600" />
-                  <span>Response SLA: Within 24 Business Hours</span>
+              <div className="pt-5 border-t border-slate-100 space-y-2.5 font-mono text-xs text-slate-600">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-[#2563EB]" />
+                  <span>Working Hours: Mon–Sat, 10:00 AM – 7:00 PM IST</span>
                 </div>
-                <div className="flex items-center gap-2 text-text-muted">
-                  <Lock className="w-4 h-4 text-accent-orange" />
-                  <span>100% Confidentiality & Bilateral NDA Protected</span>
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                  <span>Direct Engineering Review &amp; Confidentiality</span>
                 </div>
               </div>
             </div>
 
-            <div className="editorial-card p-8 bg-white border border-black/[0.06] shadow-subtle-sm">
-              <h4 className="font-bold text-brand-dark text-base mb-3">What happens after you reach out?</h4>
-              <ol className="space-y-3 text-xs text-text-muted list-decimal list-inside">
-                <li><span className="text-brand-dark font-medium">Initial Triage:</span> A senior engineer reviews your brief within 12 hours.</li>
-                <li><span className="text-brand-dark font-medium">Technical Discovery:</span> 30-min call to map architectural constraints and scope.</li>
-                <li><span className="text-brand-dark font-medium">Formal Proposal:</span> Fixed-scope timeline, tech stack recommendation, and transparent pricing.</li>
+            <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
+              <h3 className="font-bold text-[#0A1628] text-base mb-3">
+                What happens after submission?
+              </h3>
+              <ol className="space-y-2.5 text-xs text-slate-600 list-decimal list-inside">
+                <li>
+                  <span className="text-[#0A1628] font-semibold">Saved to Operations Queue:</span>{' '}
+                  Your brief receives a reference ID immediately in our database.
+                </li>
+                <li>
+                  <span className="text-[#0A1628] font-semibold">Technical Scoping:</span>{' '}
+                  Our solutions team reviews requirements and contacts you via phone or email.
+                </li>
+                <li>
+                  <span className="text-[#0A1628] font-semibold">Dashboard Tracking:</span>{' '}
+                  Signed-in clients can check live status updates inside the Client Portal.
+                </li>
               </ol>
             </div>
           </div>
 
-          {/* Right Column: Lead Form */}
           <div className="lg:col-span-7">
-            <div className="editorial-card p-6 sm:p-10 bg-white border border-black/[0.08] shadow-subtle-md">
-              <LeadForm initialService={initialService} />
-            </div>
+            <LeadForm initialService={initialService} source="contact_page" />
           </div>
         </div>
       </div>

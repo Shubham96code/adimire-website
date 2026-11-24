@@ -56,7 +56,7 @@ export default async function IndustryDetailPage({ params }: { params: { slug: s
         <div className="mb-8">
           <Link
             href="/industries"
-            className="inline-flex items-center gap-2 text-xs font-mono text-text-secondary hover:text-accent-orange transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-mono text-slate-600 hover:text-blue-600 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to All Industries</span>
@@ -65,20 +65,20 @@ export default async function IndustryDetailPage({ params }: { params: { slug: s
 
         {/* Hero Section */}
         <div className="mb-16 md:mb-20">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-accent-peach border border-orange-200 text-accent-orange text-xs font-mono font-semibold tracking-wide mb-4 shadow-sm">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-mono font-semibold tracking-wide mb-4 shadow-sm">
             <DynamicIcon name={industry.icon} className="w-4 h-4" />
             <span>Vertical Domain Solutions</span>
           </div>
 
-          <h1 className="text-3xl sm:text-6xl font-extrabold text-text-primary leading-tight mb-4">
+          <h1 className="text-3xl sm:text-6xl font-extrabold text-[#0A1628] leading-tight mb-4">
             {industry.name}
           </h1>
 
-          <p className="text-xl sm:text-2xl font-semibold text-accent-orange max-w-3xl mb-6">
+          <p className="text-xl sm:text-2xl font-semibold text-blue-600 max-w-3xl mb-6">
             {industry.headline}
           </p>
 
-          <p className="text-base sm:text-lg text-text-secondary leading-relaxed max-w-4xl">
+          <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-4xl">
             {industry.description}
           </p>
         </div>
@@ -136,17 +136,17 @@ export default async function IndustryDetailPage({ params }: { params: { slug: s
           </div>
         </div>
 
-        {/* Measured Key Benefits */}
-        <div className="glass-panel rounded-3xl p-8 sm:p-12 border border-white mb-20 shadow-glass-sm">
+        {/* Key Benefits */}
+        <div className="rounded-3xl bg-white p-8 sm:p-12 border border-slate-200 mb-20 shadow-sm">
           <div className="flex items-center gap-3 mb-6">
-            <TrendingUp className="w-6 h-6 text-accent-orange" />
-            <h3 className="text-2xl font-bold text-text-primary">Concrete Business Benefits</h3>
+            <TrendingUp className="w-6 h-6 text-blue-600" />
+            <h3 className="text-2xl font-bold text-[#0A1628]">Engineering Focus Areas</h3>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {keyBenefits.map((kb, idx) => (
-              <div key={idx} className="p-5 rounded-2xl bg-white border border-slate-100 shadow-sm">
-                <div className="text-xs font-mono text-accent-orange mb-2 font-semibold">Benefit 0{idx + 1}</div>
-                <div className="text-sm font-semibold text-text-primary leading-relaxed">{kb}</div>
+              <div key={idx} className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <div className="text-xs font-mono text-blue-600 mb-2 font-semibold">Focus 0{idx + 1}</div>
+                <div className="text-sm font-semibold text-[#0A1628] leading-relaxed">{kb}</div>
               </div>
             ))}
           </div>
@@ -155,21 +155,21 @@ export default async function IndustryDetailPage({ params }: { params: { slug: s
         {/* Lead Form */}
         <div className="max-w-3xl mx-auto mb-20">
           <div className="text-center mb-8">
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-text-primary mb-2">
-              Transform Your {industry.name} Operations
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0A1628] mb-2">
+              Discuss Your {industry.name} Architecture
             </h3>
-            <p className="text-sm text-text-secondary">
-              Let&apos;s build an industry-leading platform tailored to your exact regulatory and commercial workflows.
+            <p className="text-sm text-slate-600">
+              Scope a custom engineering roadmap tailored to your operational and regulatory workflows.
             </p>
           </div>
-          <LeadForm initialService={`Industry Platform: ${industry.name}`} />
+          <LeadForm initialService="Custom Software Engineering" />
         </div>
 
         {/* Other Industries */}
         <div className="pt-12 border-t border-slate-200">
           <div className="flex items-center justify-between mb-8">
-            <h4 className="text-lg font-bold text-text-primary">Explore Other Sectors</h4>
-            <Link href="/industries" className="text-xs font-mono text-accent-orange hover:underline">
+            <h4 className="text-lg font-bold text-[#0A1628]">Explore Other Sectors</h4>
+            <Link href="/industries" className="text-xs font-mono text-blue-600 hover:underline">
               All Industries →
             </Link>
           </div>
@@ -178,16 +178,16 @@ export default async function IndustryDetailPage({ params }: { params: { slug: s
               <Link
                 key={oi.id}
                 href={`/industries/${oi.slug}`}
-                className="glass-panel rounded-3xl p-6 border border-white hover:border-orange-200 transition-all flex flex-col justify-between glass-hover shadow-sm"
+                className="rounded-3xl bg-white p-6 border border-slate-200 hover:border-blue-300 transition-all flex flex-col justify-between shadow-sm"
               >
                 <div>
-                  <div className="w-10 h-10 rounded-xl bg-accent-peach text-accent-orange flex items-center justify-center mb-4 shadow-sm">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
                     <DynamicIcon name={oi.icon} className="w-5 h-5" />
                   </div>
-                  <h5 className="font-bold text-text-primary text-base mb-1">{oi.name}</h5>
-                  <p className="text-xs text-text-secondary line-clamp-2">{oi.headline}</p>
+                  <h5 className="font-bold text-[#0A1628] text-base mb-1">{oi.name}</h5>
+                  <p className="text-xs text-slate-600 line-clamp-2">{oi.headline}</p>
                 </div>
-                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center gap-1 text-xs font-semibold text-accent-orange">
+                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center gap-1 text-xs font-semibold text-blue-600">
                   <span>View Sector</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>
