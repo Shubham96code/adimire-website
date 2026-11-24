@@ -2,24 +2,25 @@
 
 import React, { useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Line } from '@react-three/drei';
+import { Line, OrbitControls, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
+import StudioLighting from './StudioLighting';
 
 function NeuralLattice() {
   const groupRef = useRef<THREE.Group>(null);
-  const pulseRef = useRef<THREE.Mesh>(null);
+  const pulseGroupRef = useRef<THREE.Group>(null);
 
   const nodes = useMemo<[number, number, number][]>(
     () => [
       [0, 0, 0],
-      [1.6, 0.9, 0.3],
-      [-1.5, 0.8, 0.5],
-      [1.4, -0.9, -0.4],
-      [-1.4, -0.8, -0.3],
-      [0.1, 1.5, -0.7],
-      [0.0, -1.5, 0.6],
-      [2.1, -0.1, 0.8],
-      [-2.1, 0.1, -0.6],
+      [1.65, 0.85, 0.35],
+      [-1.55, 0.78, 0.55],
+      [1.45, -0.88, -0.45],
+      [-1.45, -0.82, -0.35],
+      [0.12, 1.55, -0.68],
+      [-0.08, -1.52, 0.62],
+      [2.15, -0.08, 0.75],
+      [-2.12, 0.12, -0.58],
     ],
     []
   );
@@ -50,21 +51,23 @@ function NeuralLattice() {
       groupRef.current.rotation.y += delta * 0.16;
       groupRef.current.rotation.x = THREE.MathUtils.lerp(
         groupRef.current.rotation.x,
-        state.pointer.y * 0.25,
+        state.pointer.y * 0.22,
         0.04
       );
     }
-    if (pulseRef.current) {
-      const idx = Math.floor(t) % edges.length;
-      const frac = t - Math.floor(t);
-      const [aIdx, bIdx] = edges[idx];
-      const a = nodes[aIdx];
-      const b = nodes[bIdx];
-      pulseRef.current.position.set(
-        THREE.MathUtils.lerp(a[0], b[0], frac),
-        THREE.MathUtils.lerp(a[1], b[1], frac),
-        THREE.MathUtils.lerp(a[2], b[2], frac)
-      );
+    if (pulseGroupRef.current) {
+      pulseGroupRef.current.children.forEach((pulse, pIdx) => {
+        const idx = (Math.floor(t + pIdx * 4) + pIdx * 3) % edges.length;
+        const frac = (t + pIdx * 0.35) % 1;
+        const [aIdx, bIdx] = edges[idx];
+        const a = nodes[aIdx];
+        const b = nodes[bIdx];
+        pulse.position.set(
+          THREE.MathUtils.lerp(a[0], b[0], frac),
+          THREE.MathUtils.lerp(a[1], b[1], frac),
+          THREE.MathUtils.lerp(a[2], b[2], frac)
+        );
+      });
     }
   });
 
@@ -74,29 +77,38 @@ function NeuralLattice() {
         <Line
           key={i}
           points={[nodes[a], nodes[b]]}
-          color="#3B82F6"
-          lineWidth={1.2}
+          color={i % 2 === 0 ? '#38BDF8' : '#3B82F6'}
+          lineWidth={1.35}
           transparent
-          opacity={0.45}
+          opacity={0.55}
         />
       ))}
 
       {nodes.map((pos, idx) => (
-        <mesh key={idx} position={pos}>
-          <sphereGeometry args={[idx === 0 ? 0.22 : 0.12, 16, 16]} />
-          <meshStandardMaterial
-            color={idx === 0 ? '#0EA5E9' : '#60A5FA'}
-            emissive="#2563EB"
-            emissiveIntensity={idx === 0 ? 0.9 : 0.55}
-          />
-        </mesh>
+        <group key={idx} position={pos}>
+          <mesh>
+            <sphereGeometry args={[idx === 0 ? 0.28 : 0.14, 18, 18]} />
+            <meshPhysicalMaterial
+              color={idx === 0 ? '#38BDF8' : '#60A5FA'}
+              emissive="#2563EB"
+              emissiveIntensity={idx === 0 ? 1.0 : 0.6}
+              transparent
+              opacity={0.85}
+              clearcoat={1}
+            />
+          </mesh>
+        </group>
       ))}
 
-      {/* Traveling data signal packet */}
-      <mesh ref={pulseRef}>
-        <sphereGeometry args={[0.08, 12, 12]} />
-        <meshBasicMaterial color="#FFFFFF" />
-      </mesh>
+      {/* Concurrent Traveling Data Pulses */}
+      <group ref={pulseGroupRef}>
+        {[0, 1, 2].map((p) => (
+          <mesh key={p}>
+            <sphereGeometry args={[0.075, 12, 12]} />
+            <meshBasicMaterial color="#E0F2FE" />
+          </mesh>
+        ))}
+      </group>
     </group>
   );
 }
@@ -105,13 +117,13 @@ export default function NetworkMesh3DInner() {
   return (
     <Canvas
       dpr={[1, 1.5]}
-      camera={{ position: [0, 0, 4.9], fov: 42 }}
+      camera={{ position: [0, 0, 5.1], fov: 42 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
     >
-      <ambientLight intensity={0.8} />
-      <directionalLight position={[3, 4, 3]} intensity={1.4} color="#FFFFFF" />
-      <pointLight position={[-3, -2, 2]} intensity={1.2} color="#2563EB" />
+      <StudioLighting variant="dark" />
       <NeuralLattice />
+      <Sparkles count={24} scale={4.6} size={1.5} speed={0.25} opacity={0.4} color="#38BDF8" />
+      <OrbitControls enableZoom={false} enablePan={false} />
     </Canvas>
   );
 }

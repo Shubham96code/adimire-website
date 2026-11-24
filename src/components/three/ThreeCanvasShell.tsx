@@ -37,7 +37,7 @@ export default function ThreeCanvasShell({
   children,
   fallback,
   className = '',
-  minWidth = 768,
+  minWidth = 0,
 }: ThreeCanvasShellProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { ready, canRender3D } = useWebGLCapability(minWidth);
@@ -47,21 +47,40 @@ export default function ThreeCanvasShell({
     const el = containerRef.current;
     if (!el) return;
 
+    let exitTimer: ReturnType<typeof setTimeout> | null = null;
+
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          if (exitTimer) {
+            clearTimeout(exitTimer);
+            exitTimer = null;
+          }
           setInView(true);
+        } else {
+          if (exitTimer) clearTimeout(exitTimer);
+          exitTimer = setTimeout(() => {
+            setInView(false);
+          }, 300);
         }
       },
-      { rootMargin: '120px' }
+      { rootMargin: '220px' }
     );
+
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      if (exitTimer) clearTimeout(exitTimer);
+      observer.disconnect();
+    };
   }, []);
 
+  const showFallback = !ready || !canRender3D || !inView;
+
   return (
-    <div ref={containerRef} className={className}>
-      {!ready || !canRender3D || !inView ? (
+    <div ref={containerRef} className={`relative ${className}`}>
+      {showFallback ? (
         fallback
       ) : (
         <WebGLErrorBoundary fallback={fallback}>{children}</WebGLErrorBoundary>

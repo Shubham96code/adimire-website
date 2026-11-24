@@ -35,7 +35,7 @@ export default function NetworkMesh3D({ className = '' }: { className?: string }
             'radial-gradient(circle at 50% 50%, rgba(14,165,233,0.16) 0%, transparent 70%)',
         }}
       />
-      <ThreeCanvasShell className="w-full h-full" fallback={<NetworkStaticFallback />}>
+      <ThreeCanvasShell className="w-full h-full" minWidth={0} fallback={<NetworkStaticFallback />}>
         <NetworkMesh3DInner />
       </ThreeCanvasShell>
     </div>
