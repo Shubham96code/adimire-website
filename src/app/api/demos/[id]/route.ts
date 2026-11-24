@@ -1,20 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { getSessionFromRequest } from '@/lib/auth';
+import { requireApiRole } from '@/lib/rbac';
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  try {
-    const session = await getSessionFromRequest(req);
-    if (!session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+  const { errorResponse } = await requireApiRole(req, ['ADMIN']);
+  if (errorResponse) return errorResponse;
 
-    const { id } = params;
+  try {
     const body = await req.json();
     const { status, notes } = body;
 
     const updated = await prisma.demoRequest.update({
-      where: { id },
+      where: { id: params.id },
       data: {
         ...(status !== undefined && { status }),
         ...(notes !== undefined && { notes }),
@@ -22,23 +19,19 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     });
 
     return NextResponse.json({ success: true, demo: updated });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to update demo request' }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Failed to update demo request.' }, { status: 500 });
   }
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+  const { errorResponse } = await requireApiRole(req, ['ADMIN']);
+  if (errorResponse) return errorResponse;
+
   try {
-    const session = await getSessionFromRequest(req);
-    if (!session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const { id } = params;
-    await prisma.demoRequest.delete({ where: { id } });
-
-    return NextResponse.json({ success: true, message: 'Demo request removed' });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to delete demo request' }, { status: 500 });
+    await prisma.demoRequest.delete({ where: { id: params.id } });
+    return NextResponse.json({ success: true, message: 'Demo request removed.' });
+  } catch {
+    return NextResponse.json({ error: 'Failed to delete demo request.' }, { status: 500 });
   }
 }

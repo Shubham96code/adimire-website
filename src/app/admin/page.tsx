@@ -1,294 +1,266 @@
 import React from 'react';
-import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import prisma from '@/lib/prisma';
-import { getSessionFromCookies } from '@/lib/auth';
-import { formatDate, formatRelativeTime } from '@/lib/utils';
+import { requireRolePage } from '@/lib/rbac';
 import {
   Users,
-  Calendar,
-  Layers,
+  MessageSquare,
+  FileText,
+  FolderKanban,
   Briefcase,
+  Cpu,
+  ShieldAlert,
   ArrowRight,
-  ShieldCheck,
+  Clock,
+  Activity,
 } from 'lucide-react';
 
-export const revalidate = 0;
+export const dynamic = 'force-dynamic';
 
-export default async function AdminOverviewPage() {
-  const session = await getSessionFromCookies();
-  if (!session) {
-    redirect('/admin/login');
-  }
+export default async function AdminOverviewPage({
+  searchParams,
+}: {
+  searchParams?: { error?: string };
+}) {
+  const user = await requireRolePage(['ADMIN', 'EDITOR'], '/admin');
+  const isAdmin = user.role === 'ADMIN';
 
   const [
+    usersCount,
     leadsCount,
-    demosCount,
-    productsCount,
+    newLeadsCount,
+    servicesCount,
+    portfolioCount,
+    blogsCount,
+    careersCount,
     applicationsCount,
     recentLeads,
-    recentDemos,
-    auditLogs,
+    recentLogs,
   ] = await Promise.all([
-    prisma.lead.count(),
-    prisma.demoRequest.count(),
-    prisma.product.count(),
-    prisma.jobApplication.count(),
-    prisma.lead.findMany({
-      take: 5,
-      orderBy: { createdAt: 'desc' },
-    }),
-    prisma.demoRequest.findMany({
-      take: 4,
-      orderBy: { createdAt: 'desc' },
-    }),
-    prisma.auditLog.findMany({
-      take: 6,
-      orderBy: { createdAt: 'desc' },
-    }),
+    isAdmin ? prisma.user.count() : Promise.resolve(0),
+    isAdmin ? prisma.lead.count() : Promise.resolve(0),
+    isAdmin ? prisma.lead.count({ where: { status: 'NEW' } }) : Promise.resolve(0),
+    prisma.service.count(),
+    prisma.project.count(),
+    prisma.blogPost.count(),
+    isAdmin ? prisma.careerOpening.count({ where: { isActive: true } }) : Promise.resolve(0),
+    isAdmin ? prisma.jobApplication.count() : Promise.resolve(0),
+    isAdmin
+      ? prisma.lead.findMany({ orderBy: { createdAt: 'desc' }, take: 5 })
+      : Promise.resolve([]),
+    isAdmin
+      ? prisma.auditLog.findMany({ orderBy: { createdAt: 'desc' }, take: 6 })
+      : Promise.resolve([]),
   ]);
 
-  const statCards = [
+  const cards = [
     {
-      title: 'Customer Leads',
+      label: 'Published Services',
+      value: servicesCount,
+      sub: 'Core engineering offerings',
+      href: '/admin/services',
+      icon: Cpu,
+      show: true,
+    },
+    {
+      label: 'Portfolio Entries',
+      value: portfolioCount,
+      sub: 'Audited case prototypes',
+      href: '/admin/portfolio',
+      icon: FolderKanban,
+      show: true,
+    },
+    {
+      label: 'Insights Articles',
+      value: blogsCount,
+      sub: 'Published & draft guides',
+      href: '/admin/content',
+      icon: FileText,
+      show: true,
+    },
+    {
+      label: 'Project Inquiries',
       value: leadsCount,
-      change: '+12% this week',
+      sub: `${newLeadsCount} awaiting initial review`,
+      href: '/admin/inquiries',
+      icon: MessageSquare,
+      show: isAdmin,
+    },
+    {
+      label: 'Registered Users',
+      value: usersCount,
+      sub: 'Admin, Editor & Client accounts',
+      href: '/admin/users',
       icon: Users,
-      href: '/admin/leads',
-      color: 'text-accent-orange',
-      bgColor: 'bg-accent-peach',
+      show: isAdmin,
     },
     {
-      title: 'Demo Requests',
-      value: demosCount,
-      change: 'Active pipelines',
-      icon: Calendar,
-      href: '/admin/demos',
-      color: 'text-amber-600',
-      bgColor: 'bg-amber-50',
-    },
-    {
-      title: 'Active SaaS Products',
-      value: productsCount,
-      change: 'Deployed suites',
-      icon: Layers,
-      href: '/admin/products',
-      color: 'text-orange-600',
-      bgColor: 'bg-orange-50',
-    },
-    {
-      title: 'Job Applicants',
+      label: 'Careers & Applicants',
       value: applicationsCount,
-      change: 'Candidate pool',
-      icon: Briefcase,
+      sub: `Across ${careersCount} active openings`,
       href: '/admin/applications',
-      color: 'text-emerald-600',
-      bgColor: 'bg-emerald-50',
+      icon: Briefcase,
+      show: isAdmin,
     },
-  ];
-
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'NEW':
-        return 'bg-blue-50 text-blue-700 border-blue-200';
-      case 'CONTACTED':
-        return 'bg-amber-50 text-amber-700 border-amber-200';
-      case 'IN_DISCUSSION':
-        return 'bg-purple-50 text-purple-700 border-purple-200';
-      case 'PROPOSAL_SENT':
-        return 'bg-orange-50 text-orange-700 border-orange-200';
-      case 'WON':
-        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-      case 'CLOSED':
-        return 'bg-rose-50 text-rose-700 border-rose-200';
-      default:
-        return 'bg-slate-100 text-slate-700 border-slate-200';
-    }
-  };
+  ].filter((c) => c.show);
 
   return (
-    <div className="space-y-8">
-      {/* Welcome Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border-glass">
+    <div className="max-w-7xl mx-auto space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary">
-            Executive Operations Overview
+          <span className="text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold">
+            Role-Enforced Operations Console
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0A1628] mt-1">
+            {isAdmin ? 'Administrator Command Center' : 'Editorial Content Workspace'}
           </h1>
-          <p className="text-xs sm:text-sm text-text-secondary mt-1">
-            Real-time pipeline telemetry, customer leads, and software platform metrics.
+          <p className="text-sm text-slate-600 mt-1">
+            Signed in as <span className="font-semibold text-[#0A1628]">{user.email}</span> ({user.role}). All records shown reflect live database state.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap gap-3">
           <Link
-            href="/admin/leads"
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-orange text-white shadow-glow-orange hover:opacity-95 transition-all"
+            href="/admin/content"
+            className="px-4 py-2.5 rounded-xl bg-[#0A1628] hover:bg-blue-600 text-white text-xs font-semibold transition-all"
           >
-            Review Inquiries
+            Manage Insights
           </Link>
-          <Link
-            href="/admin/demos"
-            className="px-4 py-2 rounded-xl text-xs font-semibold glass-button text-text-primary"
-          >
-            Manage Demos
-          </Link>
+          {isAdmin && (
+            <Link
+              href="/admin/users"
+              className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-blue-300 text-[#0A1628] text-xs font-semibold transition-all"
+            >
+              Manage Users & RBAC
+            </Link>
+          )}
         </div>
       </div>
 
-      {/* Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {statCards.map((card, idx) => {
+      {searchParams?.error === 'admin_only' && (
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-sm flex items-start gap-3">
+          <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5 text-amber-600" />
+          <div>
+            <div className="font-semibold">Administrator Permission Required</div>
+            <p className="text-xs mt-0.5 text-amber-700">
+              Editor accounts can manage articles, portfolio items, services, products, and industries, but user accounts, inquiries, careers, and system settings are restricted to ADMIN.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Database Metric Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {cards.map((card) => {
           const Icon = card.icon;
           return (
             <Link
-              key={idx}
+              key={card.label}
               href={card.href}
-              className="glass-panel-heavy rounded-3xl p-6 border border-white shadow-glass-sm hover:border-orange-200 transition-all group glass-hover"
+              className="group rounded-2xl bg-white border border-slate-200 hover:border-blue-300 p-6 shadow-sm transition-all flex flex-col justify-between"
             >
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-mono text-text-secondary uppercase">
-                  {card.title}
-                </span>
-                <div className={`p-2.5 rounded-2xl ${card.bgColor} ${card.color} shadow-sm`}>
-                  <Icon className="w-5 h-5" />
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-mono uppercase tracking-wider text-slate-500 font-semibold">
+                    {card.label}
+                  </span>
+                  <div className="p-2 rounded-xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                    <Icon className="w-4 h-4" />
+                  </div>
                 </div>
+                <div className="text-3xl font-extrabold text-[#0A1628] font-mono">
+                  {card.value}
+                </div>
+                <div className="text-xs text-slate-500 mt-1">{card.sub}</div>
               </div>
-              <div className="text-3xl font-extrabold font-mono text-text-primary mb-1">
-                {card.value}
-              </div>
-              <div className="text-xs font-mono text-text-secondary flex items-center justify-between">
-                <span>{card.change}</span>
-                <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-accent-orange" />
+              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-blue-600">
+                <span>Open Module</span>
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </div>
             </Link>
           );
         })}
       </div>
 
-      {/* Grid: Recent Leads & Scheduled Demos */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-8 glass-panel-heavy rounded-3xl p-6 border border-white shadow-glass-sm">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-lg font-bold text-text-primary">Recent Customer Leads</h2>
-              <p className="text-xs text-text-secondary">Inquiries captured via public web forms</p>
-            </div>
-            <Link
-              href="/admin/leads"
-              className="text-xs font-mono text-accent-orange hover:underline inline-flex items-center gap-1"
-            >
-              All Leads →
-            </Link>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="text-[10px] uppercase font-mono text-text-secondary border-b border-slate-100">
-                <tr>
-                  <th className="pb-3 font-semibold">Prospect</th>
-                  <th className="pb-3 font-semibold">Service</th>
-                  <th className="pb-3 font-semibold">Status</th>
-                  <th className="pb-3 font-semibold">Received</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {recentLeads.map((lead) => (
-                  <tr key={lead.id} className="hover:bg-white/60 transition-colors">
-                    <td className="py-3">
-                      <div className="font-semibold text-text-primary">{lead.fullName}</div>
-                      <div className="text-[10px] text-text-secondary font-mono">{lead.email}</div>
-                    </td>
-                    <td className="py-3 text-text-secondary">
-                      <div>{lead.service}</div>
-                      {lead.budget && (
-                        <div className="text-[10px] font-mono text-accent-orange">{lead.budget}</div>
-                      )}
-                    </td>
-                    <td className="py-3">
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono border ${getStatusBadge(lead.status)}`}>
-                        {lead.status}
-                      </span>
-                    </td>
-                    <td className="py-3 text-text-secondary font-mono text-[11px]">
-                      {formatRelativeTime(lead.createdAt)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Demo Box */}
-        <div className="lg:col-span-4 glass-panel rounded-3xl p-6 border border-white shadow-glass-sm flex flex-col justify-between">
-          <div>
+      {/* Admin Live Operations Feed */}
+      {isAdmin && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold text-text-primary">Scheduled Demos</h2>
-              <Link href="/admin/demos" className="text-xs font-mono text-accent-orange hover:underline">
-                View All →
+              <h2 className="text-base font-bold text-[#0A1628]">Recent Project Inquiries</h2>
+              <Link href="/admin/inquiries" className="text-xs font-semibold text-blue-600 hover:underline">
+                Manage All →
               </Link>
             </div>
 
-            <div className="space-y-3">
-              {recentDemos.map((demo) => (
-                <div
-                  key={demo.id}
-                  className="p-3.5 rounded-2xl bg-white border border-slate-100 text-xs space-y-1 shadow-sm"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-text-primary">{demo.fullName}</span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-accent-peach text-accent-orange border border-orange-200">
-                      {demo.status}
-                    </span>
-                  </div>
-                  <div className="text-accent-orange font-mono text-[11px] font-medium">{demo.product}</div>
-                  <div className="text-text-secondary text-[10px]">
-                    {demo.company || 'Direct Contact'} • {demo.teamSize || 'Team size not specified'}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="pt-4 mt-6 border-t border-slate-100">
-            <Link
-              href="/admin/demos"
-              className="w-full py-2.5 rounded-xl glass-button text-xs font-semibold text-center block text-text-primary"
-            >
-              Open Demo Scheduler Console
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* System Audit Activity Log */}
-      <div className="glass-panel-heavy rounded-3xl p-6 border border-white shadow-glass-sm">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-accent-orange" />
-            <h2 className="text-base font-bold text-text-primary">System Security & Audit Log</h2>
-          </div>
-          <span className="text-[11px] font-mono text-emerald-600 font-medium">● Live Stream</span>
-        </div>
-
-        <div className="space-y-2">
-          {auditLogs.map((log) => (
-            <div
-              key={log.id}
-              className="p-3 rounded-2xl bg-white border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono shadow-sm"
-            >
-              <div className="flex items-center gap-3">
-                <span className="text-accent-orange font-bold">{log.action}</span>
-                <span className="text-text-secondary">Entity: {log.entity}</span>
-                <span className="text-text-primary">By: {log.performedBy}</span>
+            {recentLeads.length === 0 ? (
+              <div className="py-10 text-center text-xs text-slate-500">
+                No inquiries stored in database yet.
               </div>
-              <div className="text-text-secondary text-[11px]">
-                {formatDate(log.createdAt)} ({formatRelativeTime(log.createdAt)})
+            ) : (
+              <div className="space-y-3">
+                {recentLeads.map((lead) => (
+                  <div
+                    key={lead.id}
+                    className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  >
+                    <div>
+                      <div className="text-sm font-bold text-[#0A1628]">
+                        {lead.fullName}
+                        {lead.company ? ` • ${lead.company}` : ''}
+                      </div>
+                      <div className="text-xs text-slate-600">
+                        {lead.service} {lead.budget ? `(${lead.budget})` : ''}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                        {lead.status}
+                      </span>
+                      <span className="text-[11px] font-mono text-slate-400">
+                        {new Date(lead.createdAt).toLocaleDateString('en-IN')}
+                      </span>
+                    </div>
+                  </div>
+                ))}
               </div>
+            )}
+          </div>
+
+          <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+            <div className="flex items-center gap-2 mb-4">
+              <Activity className="w-4 h-4 text-blue-600" />
+              <h2 className="text-base font-bold text-[#0A1628]">Server Audit Trail</h2>
             </div>
-          ))}
+
+            {recentLogs.length === 0 ? (
+              <div className="py-10 text-center text-xs text-slate-500">
+                No audit events logged yet.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {recentLogs.map((log) => (
+                  <div
+                    key={log.id}
+                    className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono font-bold text-[#0A1628]">{log.action}</span>
+                      <span className="text-[10px] font-mono text-slate-400 flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {new Date(log.createdAt).toLocaleDateString('en-IN')}
+                      </span>
+                    </div>
+                    <div className="text-slate-600 truncate">
+                      {log.entity} • by {log.performedBy || 'system'}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

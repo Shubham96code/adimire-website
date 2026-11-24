@@ -1,24 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { getSessionFromRequest } from '@/lib/auth';
+import { requireApiRole } from '@/lib/rbac';
+
+const VALID_STATUSES = new Set([
+  'NEW',
+  'CONTACTED',
+  'IN_DISCUSSION',
+  'PROPOSAL_SENT',
+  'WON',
+  'CLOSED',
+]);
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  try {
-    const session = await getSessionFromRequest(req);
-    if (!session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+  const { user, errorResponse } = await requireApiRole(req, ['ADMIN']);
+  if (errorResponse) return errorResponse;
 
+  try {
     const { id } = params;
     const body = await req.json();
     const { status, assignedTo, notes, newActivityNote } = body;
 
-    const existingLead = await prisma.lead.findUnique({ where: { id } });
-    if (!existingLead) {
-      return NextResponse.json({ error: 'Lead not found' }, { status: 404 });
+    if (status !== undefined && !VALID_STATUSES.has(status)) {
+      return NextResponse.json({ error: 'Invalid inquiry status value.' }, { status: 400 });
     }
 
-    const updateData: any = {};
+    const existingLead = await prisma.lead.findUnique({ where: { id } });
+    if (!existingLead) {
+      return NextResponse.json({ error: 'Inquiry not found.' }, { status: 404 });
+    }
+
+    const updateData: Record<string, unknown> = {};
     if (status !== undefined) updateData.status = status;
     if (assignedTo !== undefined) updateData.assignedTo = assignedTo;
     if (notes !== undefined) updateData.notes = notes;
@@ -28,36 +39,44 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       data: updateData,
     });
 
-    // Record activity note if provided or if status changed
     if (newActivityNote || (status && status !== existingLead.status)) {
       await prisma.leadActivity.create({
         data: {
           leadId: id,
-          action: status && status !== existingLead.status ? `Status changed to ${status}` : 'Note Added',
+          action: status && status !== existingLead.status ? `Status changed to ${status}` : 'Admin Note Added',
           notes: newActivityNote || `Status updated from ${existingLead.status} to ${status}`,
-          performedBy: session.name || 'Admin',
+          performedBy: user.name,
         },
       });
     }
 
     return NextResponse.json({ success: true, lead: updatedLead });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to update lead' }, { status: 500 });
+  } catch (error) {
+    console.error('Update lead error:', error);
+    return NextResponse.json({ error: 'Failed to update inquiry.' }, { status: 500 });
   }
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+  const { user, errorResponse } = await requireApiRole(req, ['ADMIN']);
+  if (errorResponse) return errorResponse;
+
   try {
-    const session = await getSessionFromRequest(req);
-    if (!session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    await prisma.lead.delete({ where: { id: params.id } });
+    try {
+      await prisma.auditLog.create({
+        data: {
+          action: 'INQUIRY_DELETED',
+          entity: 'Lead',
+          entityId: params.id,
+          performedBy: user.email,
+        },
+      });
+    } catch {
+      // ignore
     }
-
-    const { id } = params;
-    await prisma.lead.delete({ where: { id } });
-
-    return NextResponse.json({ success: true, message: 'Lead deleted' });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to delete lead' }, { status: 500 });
+    return NextResponse.json({ success: true, message: 'Inquiry deleted.' });
+  } catch {
+    return NextResponse.json({ error: 'Failed to delete inquiry.' }, { status: 500 });
   }
 }

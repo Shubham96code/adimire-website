@@ -1,138 +1,180 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import SectionHeading from '@/components/ui/SectionHeading';
 import {
   Sparkles,
   ShieldCheck,
   Zap,
-  Globe2,
-  Users2,
   Cpu,
   Target,
   Compass,
   ArrowRight,
-  CheckCircle2,
+  MapPin,
+  Phone,
+  Mail,
 } from 'lucide-react';
 
 export const metadata = {
-  title: 'About Adimire Ent — Transforming Ideas Into Intelligent Digital Solutions',
+  title: 'About Adimire Ent — Engineering Philosophy & Pune Studio',
   description:
-    'Learn about our engineering philosophy, mission, and the digital solutions driving Adimire Ent.',
+    'Learn about Adimire Ent, our software engineering methodology, security standards, and our studio at Narhe, Pune.',
 };
 
 export default function AboutPage() {
   return (
-    <div className="py-12 md:py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Hero Banner */}
-        <div className="text-center max-w-3xl mx-auto mb-16 md:mb-20">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-accent-peach border border-orange-200 text-accent-orange text-xs font-mono font-semibold tracking-wide mb-4 shadow-sm">
-            <Compass className="w-3.5 h-3.5 text-accent-orange" />
-            <span>Corporate Philosophy</span>
+    <div className="py-12 md:py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+        {/* Hero */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-6 space-y-5">
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-xs font-mono font-semibold">
+              <Compass className="w-3.5 h-3.5" />
+              <span>About Adimire Ent</span>
+            </div>
+            <h1 className="text-4xl sm:text-5xl font-extrabold text-[#0A1628] tracking-tight leading-tight">
+              Engineering Digital Platforms Built for{' '}
+              <span className="bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] bg-clip-text text-transparent">
+                Clarity &amp; Ownership.
+              </span>
+            </h1>
+            <p className="text-base text-slate-600 leading-relaxed">
+              Adimire Ent operates from Narhe, Pune to design and engineer web applications, mobile platforms, cloud architectures, and internal business systems. We focus on clean engineering fundamentals, honest communication, and durable software that organizations own completely.
+            </p>
+            <div className="pt-2 flex flex-wrap gap-3">
+              <Link
+                href="/services"
+                className="px-6 py-3 rounded-full bg-[#0A1628] hover:bg-[#2563EB] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+              >
+                <span>Explore Capabilities</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/contact"
+                className="px-6 py-3 rounded-full bg-white border border-slate-200 hover:border-blue-300 text-[#0A1628] text-xs sm:text-sm font-semibold transition-colors"
+              >
+                Visit or Contact Us
+              </Link>
+            </div>
           </div>
-          <h1 className="text-4xl sm:text-6xl font-extrabold text-brand-dark leading-tight">
-            Pioneering Digital Solutions with{' '}
-            <span className="bg-gradient-to-r from-accent-orange to-accent-amber bg-clip-text text-transparent">
-              Precision & Scale.
-            </span>
-          </h1>
-          <p className="mt-5 text-base sm:text-lg text-text-muted leading-relaxed">
-            Adimire Ent was founded to engineer high-performance software products, scalable enterprise platforms, and digital experiences that eliminate operational bottlenecks and help businesses move forward.
-          </p>
+
+          <div className="lg:col-span-6">
+            <div className="relative aspect-[16/10] rounded-3xl overflow-hidden border border-slate-200 shadow-subtle-lg">
+              <Image
+                src="/images/team-engineering.webp"
+                alt="Adimire Ent Software Engineering Collaboration"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
+              />
+            </div>
+          </div>
         </div>
 
-        {/* Mission & Vision Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-20">
-          <div className="editorial-card p-8 sm:p-10 bg-white border border-black/[0.06] shadow-subtle-md">
-            <div className="w-12 h-12 rounded-2xl bg-accent-peach text-accent-orange flex items-center justify-center mb-6 shadow-sm">
+        {/* Mission & Craft Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="editorial-card p-8 sm:p-10">
+            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-6">
               <Target className="w-6 h-6" />
             </div>
-            <h3 className="text-2xl font-bold text-brand-dark mb-3">Our Core Mission</h3>
-            <p className="text-text-muted text-sm sm:text-base leading-relaxed">
-              To empower organizations across agriculture, real estate, healthcare, retail, and finance with robust software that streamlines workflows, reduces human error, and delivers measurable ROI from day one.
+            <h2 className="text-2xl font-bold text-[#0A1628] mb-3">Practical Engineering Mission</h2>
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+              We build reliable software across real estate, agriculture, healthcare administration, retail commerce, and internal enterprise workflows—prioritizing real usability and clear data modeling over hype.
             </p>
           </div>
 
-          <div className="editorial-card p-8 sm:p-10 bg-white border border-black/[0.06] shadow-subtle-md">
-            <div className="w-12 h-12 rounded-2xl bg-orange-50 text-accent-orange flex items-center justify-center mb-6 shadow-sm">
+          <div className="editorial-card p-8 sm:p-10">
+            <div className="w-12 h-12 rounded-2xl bg-sky-50 text-[#0EA5E9] flex items-center justify-center mb-6">
               <Sparkles className="w-6 h-6" />
             </div>
-            <h3 className="text-2xl font-bold text-brand-dark mb-3">The Modern Design Vision</h3>
-            <p className="text-text-muted text-sm sm:text-base leading-relaxed">
-              We believe enterprise tools should be as elegant and frictionless as the world&apos;s best consumer applications. Through modern glassmorphic accents and clean visual hierarchies, we make complex data effortless to operate.
+            <h2 className="text-2xl font-bold text-[#0A1628] mb-3">Design &amp; Interface Discipline</h2>
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Enterprise software should feel calm and immediate. Guided by high whitespace, refined typography, and selective interactive 3D visuals, we simplify complex daily operations cleanly.
             </p>
           </div>
         </div>
 
-        {/* Four Architectural Tenets */}
-        <div className="mb-20">
+        {/* Four Tenets */}
+        <div>
           <SectionHeading
-            badge="Engineering Manifesto"
-            title="Our Four Non-Negotiable"
-            highlight="Engineering Tenets"
-            subtitle="The fundamental standards applied to every line of code we write."
+            badge="Engineering Principles"
+            title="Four Standards Across"
+            highlight="Every Build"
+            subtitle="Foundational engineering principles enforced across public sites, client portals, and internal tooling."
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-10">
             {[
               {
                 icon: Zap,
-                title: 'High Velocity',
-                desc: 'Sub-second page speeds, optimized server rendering, and instant edge responses.',
+                title: 'Performance Restraint',
+                desc: 'Server-first rendering, lazy-loaded 3D canvases, and responsive layouts optimized for everyday mobile networks.',
               },
               {
                 icon: ShieldCheck,
-                title: 'Zero-Trust Security',
-                desc: 'Encrypted communication, role-based permissions, and strict data isolation.',
+                title: 'Server-Enforced RBAC',
+                desc: 'Middleware route guards, Zod input validation, bcrypt password hashing, and database isolation.',
               },
               {
                 icon: Cpu,
-                title: 'Modular Foundations',
-                desc: 'Domain-driven modular software designed to grow seamlessly as your traffic scales.',
+                title: 'Modular Architecture',
+                desc: 'Clean TypeScript boundaries and typed relational SQL schemas built for long-term maintainability.',
               },
               {
-                icon: Users2,
-                title: 'Human-Centered UX',
-                desc: 'Clean typography, intuitive navigation, and beautiful frosted glass accents.',
+                icon: Compass,
+                title: 'Honest Transparency',
+                desc: 'Prototypes and concept blueprints are labeled openly; milestones track transparently inside the Client Dashboard.',
               },
-            ].map((tenet, idx) => {
+            ].map((tenet) => {
               const Icon = tenet.icon;
               return (
-                <div
-                  key={idx}
-                  className="editorial-card p-6 bg-white border border-black/[0.06] shadow-subtle-sm"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-accent-peach text-accent-orange flex items-center justify-center mb-4 shadow-sm">
+                <div key={tenet.title} className="editorial-card p-6">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-4">
                     <Icon className="w-5 h-5" />
                   </div>
-                  <h4 className="text-lg font-bold text-brand-dark mb-2">{tenet.title}</h4>
-                  <p className="text-xs text-text-muted leading-relaxed">{tenet.desc}</p>
+                  <h3 className="text-base font-bold text-[#0A1628] mb-2">{tenet.title}</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">{tenet.desc}</p>
                 </div>
               );
             })}
           </div>
         </div>
 
-        {/* Bottom CTA */}
-        <div className="editorial-card p-8 sm:p-12 bg-brand-dark text-white shadow-dark-float border-white/10 text-center max-w-3xl mx-auto">
-          <h3 className="text-2xl sm:text-3xl font-extrabold text-white mb-3">
-            Partner with Adimire Ent Today
-          </h3>
-          <p className="text-sm text-text-light-muted mb-6 max-w-xl mx-auto">
-            Discuss your technical goals with our senior engineering team and discover how our platforms can elevate your organization.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+        {/* Pune Office Box (Verified Details) */}
+        <div className="rounded-3xl bg-[#0A1628] text-white p-8 sm:p-12 border border-white/10 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <span className="text-xs font-mono uppercase tracking-wider text-sky-400 font-semibold">
+              Corporate Headquarters
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold">Adimire Ent — Pune Studio</h2>
+            <div className="space-y-2.5 text-sm text-slate-300 pt-2">
+              <div className="flex items-start gap-2.5">
+                <MapPin className="w-4 h-4 text-sky-400 shrink-0 mt-1" />
+                <span>Office No. 201, Navale Icon, Near Navale Bridge, Narhe, Pune – 411041</span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Phone className="w-4 h-4 text-sky-400 shrink-0" />
+                <span>+91 9766188988 / +91 9975960000</span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Mail className="w-4 h-4 text-sky-400 shrink-0" />
+                <span>hrd@adimire.com</span>
+              </div>
+            </div>
+          </div>
+          <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-3">
             <Link
               href="/contact"
-              className="px-8 py-3.5 rounded-full font-semibold text-white bg-accent-orange hover:bg-accent-orange-hover shadow-orange-soft transition-all"
+              className="px-6 py-3.5 rounded-full bg-[#2563EB] hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2"
             >
-              Start a Conversation
+              <span>Schedule Discussion</span>
+              <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              href="/products"
-              className="px-8 py-3.5 rounded-full font-semibold text-white/80 hover:text-white hover:bg-white/10 border border-white/10 transition-all"
+              href="/careers"
+              className="px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/15 text-white text-xs sm:text-sm font-semibold border border-white/15"
             >
-              Explore Products
+              View Open Roles
             </Link>
           </div>
         </div>

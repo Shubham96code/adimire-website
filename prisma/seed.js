@@ -4,275 +4,475 @@ const bcrypt = require('bcryptjs');
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('--- Starting Adimire Database Seed ---');
+  console.log('--- Starting Adimire Enterprise 2.0 Database Seed ---');
 
-  // 1. Seed Admin User
-  const salt = await bcrypt.genSalt(10);
-  const passwordHash = await bcrypt.hash('admin123', salt);
+  // 1. Seed RBAC Users (ADMIN, EDITOR, CLIENT)
+  const adminHash = await bcrypt.hash('admin123', 12);
+  const editorHash = await bcrypt.hash('Editor@2026', 12);
+  const clientHash = await bcrypt.hash('Client@2026', 12);
 
-  await prisma.user.upsert({
+  const adminUser = await prisma.user.upsert({
     where: { email: 'admin@adimire.com' },
-    update: {},
-    create: {
-      email: 'admin@adimire.com',
-      passwordHash,
+    update: {
       name: 'Adimire Master Admin',
       role: 'ADMIN',
+      emailVerified: true,
+      emailVerifiedAt: new Date(),
+      isActive: true,
+      jobTitle: 'Principal System Administrator',
+      company: 'Adimire Ent',
+    },
+    create: {
+      email: 'admin@adimire.com',
+      passwordHash: adminHash,
+      name: 'Adimire Master Admin',
+      role: 'ADMIN',
+      emailVerified: true,
+      emailVerifiedAt: new Date(),
+      isActive: true,
+      jobTitle: 'Principal System Administrator',
+      company: 'Adimire Ent',
     },
   });
-  console.log('Admin user seeded: admin@adimire.com / admin123');
 
-  // 2. Seed Services
+  await prisma.user.upsert({
+    where: { email: 'editor@adimire.com' },
+    update: {
+      name: 'Adimire Content Editor',
+      role: 'EDITOR',
+      emailVerified: true,
+      emailVerifiedAt: new Date(),
+      isActive: true,
+      jobTitle: 'Editorial & Portfolio Manager',
+      company: 'Adimire Ent',
+    },
+    create: {
+      email: 'editor@adimire.com',
+      passwordHash: editorHash,
+      name: 'Adimire Content Editor',
+      role: 'EDITOR',
+      emailVerified: true,
+      emailVerifiedAt: new Date(),
+      isActive: true,
+      jobTitle: 'Editorial & Portfolio Manager',
+      company: 'Adimire Ent',
+    },
+  });
+
+  const demoClient = await prisma.user.upsert({
+    where: { email: 'client@adimire.com' },
+    update: {
+      name: 'Demo Client Account',
+      role: 'CLIENT',
+      emailVerified: true,
+      emailVerifiedAt: new Date(),
+      isActive: true,
+      company: 'Evaluation Workspace',
+      jobTitle: 'Product Stakeholder',
+      phone: '+91 9766188988',
+    },
+    create: {
+      email: 'client@adimire.com',
+      passwordHash: clientHash,
+      name: 'Demo Client Account',
+      role: 'CLIENT',
+      emailVerified: true,
+      emailVerifiedAt: new Date(),
+      isActive: true,
+      company: 'Evaluation Workspace',
+      jobTitle: 'Product Stakeholder',
+      phone: '+91 9766188988',
+    },
+  });
+
+  console.log('Seeded RBAC Users: admin@adimire.com (ADMIN), editor@adimire.com (EDITOR), client@adimire.com (CLIENT)');
+
+  // 2. Clean obsolete service slugs and upsert the 8 canonical Enterprise 2.0 Services
+  const canonicalServiceSlugs = [
+    'web-development',
+    'mobile-app-development',
+    'ai-ml',
+    'cloud-computing',
+    'devops',
+    'saas-development',
+    'ui-ux-design',
+    'custom-software',
+  ];
+
+  await prisma.service.deleteMany({
+    where: { slug: { notIn: canonicalServiceSlugs } },
+  });
+
   const servicesData = [
     {
-      slug: 'website-development',
-      title: 'High-Performance Website Development',
+      slug: 'web-development',
+      title: 'Web Development',
+      tagline: 'Fast, resilient web platforms engineered with modern App Router architecture',
       category: 'Core Engineering',
-      shortDesc: 'Ultra-fast, SEO-engineered digital storefronts and corporate websites built on Next.js with sub-second page loads and spatial aesthetics.',
-      fullDesc: 'We build enterprise-grade websites that combine surgical performance, modern headless architecture, and immersive spatial design. From high-converting digital flagships to complex corporate portals, our web applications achieve perfect Lighthouse scores and benchmark-shattering conversion rates.',
+      shortDesc: 'High-speed, SEO-ready web applications, corporate platforms, and headless commerce storefronts engineered on Next.js, TypeScript, and Edge CDN delivery.',
+      fullDesc: 'We architect production web platforms designed for clarity, accessibility, and fast loading across desktop and mobile networks. Every route is engineered cleanly with typed APIs, validated inputs, and semantic markup.',
       icon: 'Globe',
+      layoutVariant: 'web-split',
       features: JSON.stringify([
         'Next.js App Router Architecture with Server Components',
-        'Sub-second Core Web Vitals optimization',
-        'Custom WebGL and Spatial 3D interactive elements',
-        'Headless CMS integration with instant live preview',
-        'Automated edge deployment, CDN caching, and SSL',
-        'Accessible, semantic HTML conforming to WCAG 2.1 AA'
+        'Zod Client & Server Validation',
+        'Structured JSON-LD Metadata, Sitemap & Robots.txt',
+        'Accessible Semantic HTML with Responsive Fluid Layouts',
       ]),
       deliverables: JSON.stringify([
-        'Production Next.js code repository',
-        'Full Figma Design System with UI kit',
-        'Automated CI/CD pipeline configuration',
-        'SEO & Performance audit report'
+        'Production Next.js & TypeScript Repository',
+        'Relational Database Schema & Seed Scripts',
+        'CMS & Inquiry Management Workflows',
+        'Vercel / Cloud Deployment Configuration',
       ]),
-      pricingGuide: 'Starting from $2,500 / Project',
+      businessProblems: JSON.stringify([
+        { title: 'Slow Monolithic Themes', desc: 'Heavy bundles hurt search rankings and mobile conversions.' },
+        { title: 'Hardcoded Marketing Pages', desc: 'Non-technical editors need safe CMS workflows without editing source code.' },
+        { title: 'Unvalidated Lead Pipelines', desc: 'Contact submissions need server validation and reliable persistence.' },
+      ]),
+      approachSteps: JSON.stringify([
+        { title: 'Server-First Architecture', desc: 'Deliver crisp HTML quickly with Server Components and targeted caching.' },
+        { title: 'Strict Type Contracts', desc: 'Validate every form and API payload end to end with TypeScript and Zod.' },
+      ]),
+      techStack: JSON.stringify(['Next.js 14', 'TypeScript', 'React 18', 'Tailwind CSS', 'Prisma ORM', 'PostgreSQL']),
+      processSteps: JSON.stringify([
+        { phase: '01', title: 'Information Architecture', desc: 'Define routes, metadata, and user journeys.' },
+        { phase: '02', title: 'UI System & Components', desc: 'Build accessible design tokens and responsive layouts.' },
+        { phase: '03', title: 'Backend Integration', desc: 'Wire validated APIs, RBAC, and database models.' },
+        { phase: '04', title: 'Optimization & Release', desc: 'Verify Core Web Vitals, SEO, and security headers.' },
+      ]),
+      useCases: JSON.stringify([
+        { title: 'Enterprise Corporate Flagships', desc: 'Multi-page digital headquarters with insights, careers, and client portals.' },
+        { title: 'Headless Commerce Storefronts', desc: 'Clean product discovery, cart workflows, and ERP inventory integration.' },
+      ]),
+      faqs: JSON.stringify([
+        { question: 'Can internal editors update site content?', answer: 'Yes, authorized Editors and Admins manage blogs and portfolio entries directly via the dashboard.' },
+      ]),
+      pricingGuide: 'Scoped by milestone & architecture requirements',
       isFeatured: true,
       order: 1,
     },
     {
       slug: 'mobile-app-development',
-      title: 'Native & Cross-Platform Mobile Apps',
-      category: 'Core Engineering',
-      shortDesc: 'Fluid, high-retention iOS and Android applications developed with React Native and Flutter, powered by resilient offline-first backends.',
-      fullDesc: 'From consumer apps with millions of users to mission-critical enterprise field apps, we engineer mobile applications that deliver native performance, tactile haptic feedback, real-time sync, and intuitive spatial UI paradigms.',
+      title: 'Mobile App Development',
+      tagline: 'Reliable cross-platform iOS & Android applications built for real-world connectivity',
+      category: 'Mobile Engineering',
+      shortDesc: 'Intuitive iOS and Android mobile experiences built with React Native and Flutter, featuring local persistence, biometric security, and clean API synchronization.',
+      fullDesc: 'We engineer cross-platform mobile applications that operate smoothly even under constrained cellular coverage, combining offline-first caching with clean REST APIs.',
       icon: 'Smartphone',
+      layoutVariant: 'mobile-showcase',
       features: JSON.stringify([
         'Cross-platform React Native & Flutter architecture',
-        'Offline-first data sync with local SQLite cache',
-        'Native push notifications and biometrics integration',
-        'Hardware acceleration and 60fps gesture physics',
-        'App Store and Google Play publishing and review support',
-        'Real-time analytics and crash telemetry'
+        'Offline-first SQLite local persistence & sync queues',
+        'Secure OS Keychain / Keystore token handling',
+        'Push notifications & deep-link routing',
       ]),
       deliverables: JSON.stringify([
-        'iOS and Android signed production builds',
-        'Full source code and API documentation',
-        'App store compliance submission package',
-        'Post-launch 60-day telemetry monitoring'
+        'iOS & Android Application Source Code',
+        'Signed Build Configurations & Store Checklists',
+        'Unified Backend API Contracts',
       ]),
-      pricingGuide: 'Starting from $4,000 / Project',
+      businessProblems: JSON.stringify([
+        { title: 'Network Drop Failures', desc: 'Field apps must persist unsynced actions safely in low-coverage zones.' },
+        { title: 'Dual Codebase Overhead', desc: 'Separate iOS/Android silos double engineering maintenance.' },
+      ]),
+      approachSteps: JSON.stringify([
+        { title: 'Offline-First Sync Engine', desc: 'Queue actions locally and reconcile seamlessly on reconnect.' },
+        { title: 'Shared API Contracts', desc: 'Synchronize mobile and web portals against one database.' },
+      ]),
+      techStack: JSON.stringify(['React Native', 'Flutter', 'TypeScript', 'SQLite', 'REST / GraphQL', 'Firebase']),
+      processSteps: JSON.stringify([
+        { phase: '01', title: 'Field Journey Mapping', desc: 'Identify connectivity limits and core daily workflows.' },
+        { phase: '02', title: 'Prototype & UX Validation', desc: 'Verify thumb-zone ergonomics before engineering.' },
+        { phase: '03', title: 'App & API Development', desc: 'Build offline storage, auth flows, and native integrations.' },
+        { phase: '04', title: 'Device QA & Publishing', desc: 'Test across screen form factors and release cleanly.' },
+      ]),
+      useCases: JSON.stringify([
+        { title: 'Field Collection & AgriTech Apps', desc: 'Streamlined produce listing and route tracking on rural networks.' },
+        { title: 'Hospital & Property Companions', desc: 'Queue alerts, site visit check-ins, and status notifications.' },
+      ]),
+      faqs: JSON.stringify([
+        { question: 'Can mobile and web share one backend?', answer: 'Yes, both clients communicate with the same authenticated API and PostgreSQL database.' },
+      ]),
+      pricingGuide: 'Scoped by platform complexity & offline requirements',
       isFeatured: true,
       order: 2,
     },
     {
-      slug: 'ui-ux-design',
-      title: 'Spatial UI/UX & Digital Product Design',
-      category: 'Design & Strategy',
-      shortDesc: 'Next-generation design systems, spatial computing interfaces, and hyper-intuitive user journeys engineered for maximum user delight.',
-      fullDesc: 'We bridge human psychology and futuristic digital aesthetics. Our design team crafts multi-layered glassmorphism interfaces, spatial depth layouts, micro-interactions, and comprehensive design systems in Figma that streamline development velocity.',
-      icon: 'Palette',
+      slug: 'ai-ml',
+      title: 'AI & Machine Learning',
+      tagline: 'Pragmatic AI workflows, retrieval pipelines, and human-supervised automation',
+      category: 'Intelligent Systems',
+      shortDesc: 'Production-focused LLM integrations, Retrieval-Augmented Generation (RAG), document extraction, and decision-support workflows with strict privacy boundaries.',
+      fullDesc: 'We build grounded RAG pipelines, structured schema extractors, and human-reviewed automation tools that accelerate real business workflows cleanly.',
+      icon: 'Cpu',
+      layoutVariant: 'ai-pipeline',
       features: JSON.stringify([
-        'Spatial depth, glassmorphism, and ambient lighting systems',
-        'Comprehensive multi-brand design tokens & component libraries',
-        'Interactive high-fidelity prototypes with realistic physics',
-        'End-to-end user journey mapping and UX research',
-        'Accessibility-first color contrast and typography scales',
-        'Seamless developer handoff with automated CSS variables'
+        'Citation-grounded Retrieval-Augmented Generation (RAG)',
+        'Deterministic Zod / Pydantic JSON output validation',
+        'Human-in-the-loop review queues & audit trails',
+        'PII redaction & server-only API key isolation',
       ]),
       deliverables: JSON.stringify([
-        'Interactive Figma Prototype and Design System',
-        'Component specification documentation',
-        'Design tokens export (JSON, Tailwind config)',
-        'User usability testing synthesis report'
+        'Containerized AI Service or API Routes',
+        'Vector Indexing & Document Ingestion Pipeline',
+        'Evaluation Dataset & Fallback Safeguards',
       ]),
-      pricingGuide: 'Starting from $2,000 / Project',
+      businessProblems: JSON.stringify([
+        { title: 'Manual Document Extraction', desc: 'Staff spend hours transcribing structured fields from PDFs and forms.' },
+        { title: 'Ungrounded Hallucinations', desc: 'Generic chat wrappers invent policies without document citations.' },
+      ]),
+      approachSteps: JSON.stringify([
+        { title: 'Citation Grounding', desc: 'Retrieve verified context chunks before generating responses.' },
+        { title: 'Human Approval Gates', desc: 'Keep humans in control of critical operational actions.' },
+      ]),
+      techStack: JSON.stringify(['Python', 'FastAPI', 'TypeScript', 'pgvector', 'LangChain', 'Docker']),
+      processSteps: JSON.stringify([
+        { phase: '01', title: 'Workflow Audit', desc: 'Target high-leverage bottlenecks.' },
+        { phase: '02', title: 'Data Hygiene & Vector Index', desc: 'Prepare sanitized document stores.' },
+        { phase: '03', title: 'Benchmark & Guardrails', desc: 'Test edge cases and schema accuracy.' },
+        { phase: '04', title: 'Monitored Integration', desc: 'Deploy with quotas and human overrides.' },
+      ]),
+      useCases: JSON.stringify([
+        { title: 'Inquiry Triage Assistance', desc: 'Summarize technical briefs cleanly for engineering review.' },
+        { title: 'Structured PDF Extraction', desc: 'Parse structured entities into review queues.' },
+      ]),
+      faqs: JSON.stringify([
+        { question: 'How do you keep company data private?', answer: 'Credentials stay server-side, PII filters run pre-inference, and open-weight self-hosted options remain supported.' },
+      ]),
+      pricingGuide: 'Scoped by workflow integration & evaluation depth',
       isFeatured: true,
       order: 3,
     },
     {
-      slug: 'ecommerce-development',
-      title: 'Headless E-commerce & Scalable Marketplaces',
-      category: 'Digital Transformation',
-      shortDesc: 'Omnichannel commerce platforms with instant checkout, real-time inventory management, and multi-currency international billing.',
-      fullDesc: 'Unlock unprecedented cart conversion with headless e-commerce. We build lightning-fast web stores connected to Shopify Plus, Medusa, or custom backends, integrated with Stripe, Razorpay, dynamic shipping calculators, and automated ERP sync.',
-      icon: 'ShoppingBag',
+      slug: 'cloud-computing',
+      title: 'Cloud Computing',
+      tagline: 'Resilient cloud architectures, managed databases, and right-sized infrastructure',
+      category: 'Cloud & Infrastructure',
+      shortDesc: 'Scalable cloud architectures across AWS, GCP, Supabase, and Vercel designed for predictable cost, high availability, and encrypted data persistence.',
+      fullDesc: 'We design clean cloud topologies isolating public stateless compute from private relational databases, object storage, and encrypted secrets.',
+      icon: 'Cloud',
+      layoutVariant: 'cloud-topology',
       features: JSON.stringify([
-        'Instant 1-click checkout with Stripe and UPI support',
-        'Real-time automated multi-warehouse inventory tracking',
-        'Personalized AI product recommendations and upselling',
-        'Automated abandoned cart recovery and WhatsApp notifications',
-        'Multi-currency and localized taxation compliance',
-        'Integrated B2B wholesale pricing and credit limits'
+        'Infrastructure as Code with Terraform modules',
+        'Managed PostgreSQL pooling & scheduled snapshots',
+        'Private object storage with signed downloads',
+        'Least-privilege IAM & TLS 1.3 security defaults',
       ]),
       deliverables: JSON.stringify([
-        'Complete Headless E-commerce Web Application',
-        'Payment gateway & logistics aggregator integration',
-        'Product catalog upload & migration pipeline',
-        'Admin dashboard for sales, discounts, and dispatch'
+        'Architecture Blueprint & IaC Configuration',
+        'Database Migration & Backup Verification SOP',
+        'Environment Secret Isolation Checklist',
       ]),
-      pricingGuide: 'Starting from $3,500 / Project',
+      businessProblems: JSON.stringify([
+        { title: 'Single-Point-of-Failure Hosting', desc: 'Unreproducible server setups break during traffic surges or upgrades.' },
+        { title: 'Escalating Idle Spend', desc: 'Over-sized instances burn monthly budgets unnecessarily.' },
+      ]),
+      approachSteps: JSON.stringify([
+        { title: 'Stateless + Managed Persistence', desc: 'Pair edge compute with durable cloud databases.' },
+        { title: 'Least-Privilege Policies', desc: 'Keep service-role keys strictly inside server runtimes.' },
+      ]),
+      techStack: JSON.stringify(['AWS', 'Google Cloud', 'Vercel Edge', 'Supabase PostgreSQL', 'Terraform', 'Cloudflare']),
+      processSteps: JSON.stringify([
+        { phase: '01', title: 'Workload Assessment', desc: 'Review traffic, data growth, and compliance boundaries.' },
+        { phase: '02', title: 'Topology Design', desc: 'Specify VPC, CDN, storage, and database tiers.' },
+        { phase: '03', title: 'Automated Provisioning', desc: 'Apply IaC configurations and verify backups.' },
+        { phase: '04', title: 'Security & Handover', desc: 'Audit access keys and document runbooks.' },
+      ]),
+      useCases: JSON.stringify([
+        { title: 'Prototype-to-Postgres Migrations', desc: 'Move early SQLite MVPs cleanly onto pooled PostgreSQL.' },
+        { title: 'Protected Document Vaults', desc: 'Authenticated download endpoints for resumes and client files.' },
+      ]),
+      faqs: JSON.stringify([
+        { question: 'Do we keep full ownership of cloud accounts?', answer: 'Yes—everything deploys directly into your company cloud accounts.' },
+      ]),
+      pricingGuide: 'Scoped by infrastructure complexity & SLA scope',
       isFeatured: true,
       order: 4,
     },
     {
-      slug: 'cloud-computing',
-      title: 'Cloud Architecture, DevOps & Kubernetes',
-      category: 'Infrastructure',
-      shortDesc: 'Resilient cloud infrastructure on AWS, GCP, and Azure with automated Kubernetes orchestration, zero-downtime CI/CD, and cost optimization.',
-      fullDesc: 'We architect cloud environments that effortlessly handle traffic surges while eliminating idle overhead. Our DevOps certified engineers implement infrastructure as code (Terraform), container orchestration, and continuous security scanning.',
-      icon: 'Cloud',
+      slug: 'devops',
+      title: 'DevOps & Automation',
+      tagline: 'Automated CI/CD pipelines, container orchestration, and observable releases',
+      category: 'Cloud & Infrastructure',
+      shortDesc: 'Streamlined GitHub Actions workflows, Docker containerization, automated test gates, preview deployments, and proactive production monitoring.',
+      fullDesc: 'We turn fragile manual deployments into automated, verifiable pipelines with branch previews, type checks, security audits, and instant rollbacks.',
+      icon: 'Server',
+      layoutVariant: 'devops-matrix',
       features: JSON.stringify([
-        'Infrastructure as Code (Terraform, CloudFormation)',
-        'Kubernetes container orchestration and auto-scaling',
-        'Zero-downtime blue/green CI/CD deployment pipelines',
-        'Cloud cost optimization reducing monthly bills by up to 40%',
-        'SOC2 and ISO 27001 compliant security hardening',
-        '24/7 automated health monitoring and PagerDuty integration'
+        'GitHub Actions CI checks (TSC, Lint, Build, Test)',
+        'Multi-stage Docker & Kubernetes configurations',
+        'Isolated branch preview environments',
+        'Structured health telemetry & audit logs',
       ]),
       deliverables: JSON.stringify([
-        'Automated Terraform repository for all infrastructure',
-        'Production Kubernetes cluster with Helm charts',
-        'Prometheus & Grafana observability dashboards',
-        'Disaster recovery and failover playbook'
+        'CI/CD Workflow Definitions',
+        'Containerization & Compose Blueprints',
+        'Incident Response & Rollback Checklist',
       ]),
-      pricingGuide: 'Starting from $2,500 / Month',
+      businessProblems: JSON.stringify([
+        { title: 'Manual Server Deployments', desc: 'Hand-running build commands causes downtime and drift.' },
+        { title: 'Undetected Regressions', desc: 'Missing automated checks allow broken changes into production.' },
+      ]),
+      approachSteps: JSON.stringify([
+        { title: 'Automated Gatekeeping', desc: 'Validate builds before merging to protected main branches.' },
+        { title: 'Atomic Rollbacks', desc: 'Maintain immutable artifacts for immediate recovery.' },
+      ]),
+      techStack: JSON.stringify(['GitHub Actions', 'Docker', 'Kubernetes', 'Vercel CI/CD', 'Prometheus', 'Nginx']),
+      processSteps: JSON.stringify([
+        { phase: '01', title: 'Pipeline Audit', desc: 'Spot manual friction in current release flows.' },
+        { phase: '02', title: 'CI Test Gates', desc: 'Automate type checks, linting, and production builds.' },
+        { phase: '03', title: 'Preview Workflows', desc: 'Enable per-branch testing before merge.' },
+        { phase: '04', title: 'Observability Setup', desc: 'Monitor runtime health cleanly.' },
+      ]),
+      useCases: JSON.stringify([
+        { title: 'Next.js GitHub-to-Vercel Flows', desc: 'Clean branching, protected production domains, and automated checks.' },
+        { title: 'Dockerized API Stacks', desc: 'Consistent runtime containers across local and cloud hosts.' },
+      ]),
+      faqs: JSON.stringify([
+        { question: 'Do you modify existing production domains during pipeline setup?', answer: 'Never without explicit confirmation—we preserve existing domains and remote Git history.' },
+      ]),
+      pricingGuide: 'Scoped by repository count & deployment targets',
       isFeatured: false,
       order: 5,
     },
     {
-      slug: 'ai-solutions',
-      title: 'Enterprise AI & Intelligent Automation',
-      category: 'Digital Transformation',
-      shortDesc: 'Custom LLM agents, predictive machine learning models, and automated document processing pipelines that multiply human output.',
-      fullDesc: 'Transform legacy business processes into autonomous intelligence engines. We deploy fine-tuned open-source and proprietary models for customer support agents, document parsing, predictive supply chain forecasting, and smart knowledge bases.',
-      icon: 'Cpu',
+      slug: 'saas-development',
+      title: 'SaaS Development',
+      tagline: 'Multi-tenant software products built for subscriptions, RBAC, and rapid iteration',
+      category: 'Product Engineering',
+      shortDesc: 'End-to-end engineering of B2B and vertical SaaS products featuring multi-tenant isolation, role-based access control, billing architecture, and client portals.',
+      fullDesc: 'We design multi-tenant software products with disciplined modular monoliths, PostgreSQL Row Level Security, role-based admin/client dashboards, and audit trails.',
+      icon: 'Layers',
+      layoutVariant: 'saas-multi-tenant',
       features: JSON.stringify([
-        'Retrieval-Augmented Generation (RAG) on private enterprise data',
-        'Autonomous AI agents for customer service and internal operations',
-        'Predictive business analytics and demand forecasting',
-        'OCR and computer vision document extraction pipelines',
-        'Data privacy safeguards with on-premise model deployment options',
-        'API connectors to Slack, WhatsApp, CRM, and ERP'
+        'Multi-tenant PostgreSQL Row Level Security (RLS)',
+        'Hierarchical RBAC (Admin, Editor, Client)',
+        'Audit trail tracking & server validation',
+        'Client self-service dashboards & Admin consoles',
       ]),
       deliverables: JSON.stringify([
-        'Deployed AI API endpoints with token usage controls',
-        'Vector database setup and embeddings ingestion pipeline',
-        'Interactive AI chat and agent management interface',
-        'Model evaluation and guardrail safety documentation'
+        'Full-Stack SaaS Codebase & Database Migrations',
+        'Authenticated Client Portal & Admin Console',
+        'RBAC Policy & Tenant Security Guide',
       ]),
-      pricingGuide: 'Starting from $4,500 / Project',
+      businessProblems: JSON.stringify([
+        { title: 'Tenant Data Exposure', desc: 'Missing row-level checks leak private inquiries between organizations.' },
+        { title: 'Premature Microservice Sprawl', desc: 'Over-fragmented backends stall early product velocity.' },
+      ]),
+      approachSteps: JSON.stringify([
+        { title: 'Modular Monolith Core', desc: 'Deliver ACID data integrity and clear domain module boundaries.' },
+        { title: 'Defense-in-Depth RBAC', desc: 'Verify identity and role on middleware, API handlers, and database.' },
+      ]),
+      techStack: JSON.stringify(['Next.js', 'PostgreSQL', 'Supabase RLS', 'Prisma ORM', 'TypeScript', 'Redis']),
+      processSteps: JSON.stringify([
+        { phase: '01', title: 'Tenant Modeling', desc: 'Architect data isolation and role boundaries.' },
+        { phase: '02', title: 'Authentication & Verification', desc: 'Implement signup, reset, and session protection.' },
+        { phase: '03', title: 'Workspace Interfaces', desc: 'Build clean admin and client portals.' },
+        { phase: '04', title: 'Pilot Launch', desc: 'Deploy and gather real stakeholder feedback.' },
+      ]),
+      useCases: JSON.stringify([
+        { title: 'Real Estate SaaS Accelerators (PropSpace™)', desc: 'Unified builder, broker, and buyer pipelines.' },
+        { title: 'Operations & Client Portals (CoreSync™)', desc: 'Centralized inquiries, milestone tracking, and content control.' },
+      ]),
+      faqs: JSON.stringify([
+        { question: 'Can users modify their own permissions?', answer: 'Never. Role updates require server-verified Admin authorization and cannot be escalated from client profiles.' },
+      ]),
+      pricingGuide: 'Scoped by MVP / multi-tenant module roadmap',
       isFeatured: true,
       order: 6,
     },
     {
-      slug: 'seo-digital-marketing',
-      title: 'Algorithmic SEO & Growth Engineering',
-      category: 'Growth & Strategy',
-      shortDesc: 'Data-driven search engine dominance, technical programmatic SEO, and precision customer acquisition funnels.',
-      fullDesc: 'Rise to the top of Google and AI search engines with technical SEO, semantic structured data, programmatic landing page generation, and ROI-focused digital campaigns.',
-      icon: 'TrendingUp',
+      slug: 'ui-ux-design',
+      title: 'UI/UX Design',
+      tagline: 'Editorial interfaces, clear information hierarchy, and disciplined design systems',
+      category: 'Design & Experience',
+      shortDesc: 'Human-centered product design, interactive Figma prototypes, responsive design tokens, and subtle motion choreography inspired by international engineering standards.',
+      fullDesc: 'We craft light-first editorial interfaces pairing crisp whitespace, deep navy authority, electric-blue accents, and accessible component systems that engineers can implement accurately.',
+      icon: 'Palette',
+      layoutVariant: 'ux-craft',
       features: JSON.stringify([
-        'Comprehensive technical SEO architecture & Core Web Vitals',
-        'Programmatic SEO generating high-ranking directory pages',
-        'Targeted Google Search, LinkedIn, and Meta acquisition campaigns',
-        'Conversion Rate Optimization (CRO) and heatmapping audits',
-        'High-authority backlink outreach and digital PR',
-        'Automated weekly ROI attribution and organic ranking reports'
+        'Tokenized Figma & Tailwind CSS design systems',
+        'Crisp light interfaces with subtle glass accents',
+        'WCAG-conscious contrast & keyboard navigation',
+        'Selective 3D WebGL with reduced-motion fallbacks',
       ]),
       deliverables: JSON.stringify([
-        'Comprehensive Technical SEO Architecture Audit',
-        'Monthly keyword ranking and traffic growth reports',
-        'Optimized schema markup and robots/sitemap strategy',
-        'Full conversion funnel optimization report'
+        'Figma Component Kit & Interactive Prototypes',
+        'Synchronized Tailwind Design Tokens',
+        'Accessibility & Responsive Layout Spec',
       ]),
-      pricingGuide: 'Starting from $1,200 / Month',
-      isFeatured: false,
+      businessProblems: JSON.stringify([
+        { title: 'Visual Clutter', desc: 'Unstructured cards and heavy gradients obscure key actions.' },
+        { title: 'Design-Code Mismatch', desc: 'Ad-hoc styling drifts away from system standards.' },
+      ]),
+      approachSteps: JSON.stringify([
+        { title: 'Hierarchy Through Whitespace', desc: 'Let typography and clear structure guide user focus.' },
+        { title: 'Systematized Tokens', desc: 'Keep colors, shadows, and radii uniform across every route.' },
+      ]),
+      techStack: JSON.stringify(['Figma', 'Tailwind CSS', 'Framer Motion', 'GSAP', 'React Three Fiber', 'WCAG AA']),
+      processSteps: JSON.stringify([
+        { phase: '01', title: 'Journey Audit', desc: 'Streamline navigation and reduce form friction.' },
+        { phase: '02', title: 'Wireframes & Grids', desc: 'Structure desktop and mobile layouts cleanly.' },
+        { phase: '03', title: 'Visual Tokens & 3D Craft', desc: 'Apply palette, typography, and micro-interactions.' },
+        { phase: '04', title: 'Production Polish', desc: 'Verify design fidelity directly in code.' },
+      ]),
+      useCases: JSON.stringify([
+        { title: 'International B2B Portals', desc: 'High-trust interfaces inspired by Apple, Stripe, Linear, and Vercel quality.' },
+        { title: 'Complex Admin & Client Workspaces', desc: 'Scannable tables and uncluttered editing forms.' },
+      ]),
+      faqs: JSON.stringify([
+        { question: 'Do 3D visuals slow down mobile phones?', answer: 'No—mobile and reduced-motion devices receive clean static architectural graphics automatically.' },
+      ]),
+      pricingGuide: 'Scoped by screen count & design system depth',
+      isFeatured: true,
       order: 7,
     },
     {
-      slug: 'branding-creative-design',
-      title: 'Brand Identity & Visual Storytelling',
-      category: 'Design & Strategy',
-      shortDesc: 'Memorable brand guidelines, 3D motion graphics, logos, and digital collateral that position your business as an industry category leader.',
-      fullDesc: 'We define cohesive brand identities that command authority in saturated markets. From kinetic logos and bespoke 3D assets to comprehensive brand books and marketing collateral, we shape how the world perceives your tech vision.',
-      icon: 'Sparkles',
-      features: JSON.stringify([
-        'Distinctive logo identity with responsive digital variations',
-        'Comprehensive brand guidelines (color, typography, voice)',
-        '3D product renders, spatial illustrations, and iconography',
-        'Marketing collateral, pitch decks, and social media kits',
-        'Motion design guidelines for web and video animations',
-        'Trademark-ready visual asset exports in vector formats'
-      ]),
-      deliverables: JSON.stringify([
-        'Master Brand Book (PDF & web)',
-        'Vector logo master files (.SVG, .AI, .PNG)',
-        'Custom 3D visual assets and icon pack',
-        'Investor pitch deck template in Figma'
-      ]),
-      pricingGuide: 'Starting from $1,800 / Project',
-      isFeatured: false,
-      order: 8,
-    },
-    {
-      slug: 'custom-software-development',
-      title: 'Custom Enterprise Software & ERP',
+      slug: 'custom-software',
+      title: 'Custom Software',
+      tagline: 'Tailored internal systems, workflow automation, and full-ownership architectures',
       category: 'Core Engineering',
-      shortDesc: 'Bespoke workflow automation, distributed microservices, and specialized internal tools tailored to proprietary operational needs.',
-      fullDesc: 'When off-the-shelf software falls short, we build custom enterprise platforms engineered specifically for your exact business logic. Scalable, secure, and built to evolve with zero vendor lock-in.',
+      shortDesc: 'Bespoke web, API, and operational software built specifically around your organization’s domain rules, legacy integrations, and data security needs.',
+      fullDesc: 'We replace fragmented spreadsheets and inflexible tools with clean, full-ownership software tailored specifically to your workflows, permissions, and audit requirements.',
       icon: 'Code2',
+      layoutVariant: 'custom-blueprint',
       features: JSON.stringify([
-        'Domain-Driven Design (DDD) with clean modular architecture',
-        'Multi-tenant architecture with strict data isolation',
-        'Complex role-based permissions and granular access audit trails',
-        'Third-party legacy software and hardware API integrations',
-        'Automated PDF, Excel, and regulatory report generation',
-        'Comprehensive unit, integration, and end-to-end automated tests'
+        'Domain-driven relational schemas & typed APIs',
+        'Granular Admin / Editor / Client authorization',
+        'Validated file handling & activity audit logs',
+        'Zero proprietary runtime lock-in',
       ]),
       deliverables: JSON.stringify([
-        'Enterprise source code with comprehensive test suite',
-        'Database architecture schema and migration files',
-        'API documentation with Swagger/OpenAPI specifications',
-        'Admin user manual and technical handover workshops'
+        'Client-Owned TypeScript & SQL Repository',
+        'Entity Relationship Diagram & API Docs',
+        'Operational Handover & Admin Training Guide',
       ]),
-      pricingGuide: 'Starting from $5,000 / Project',
+      businessProblems: JSON.stringify([
+        { title: 'Spreadsheet Version Chaos', desc: 'Teams lose visibility when key records circulate offline.' },
+        { title: 'Ill-Fitting Off-the-Shelf Tools', desc: 'Generic software forces awkward workarounds on specialized teams.' },
+      ]),
+      approachSteps: JSON.stringify([
+        { title: 'Domain Alignment First', desc: 'Model entities cleanly around how your team actually works.' },
+        { title: 'Maintainable Standards', desc: 'Write clean modular TypeScript and documented SQL schemas.' },
+      ]),
+      techStack: JSON.stringify(['TypeScript', 'Next.js', 'Node.js', 'PostgreSQL', 'Prisma ORM', 'Docker']),
+      processSteps: JSON.stringify([
+        { phase: '01', title: 'Specification Workshop', desc: 'Clarify roles, edge cases, and integration boundaries.' },
+        { phase: '02', title: 'Architecture & Schema', desc: 'Lock relational models and API validation contracts.' },
+        { phase: '03', title: 'Sprint Delivery', desc: 'Ship reviewed milestones continuously.' },
+        { phase: '04', title: 'Handover', desc: 'Transfer repository ownership and documentation.' },
+      ]),
+      useCases: JSON.stringify([
+        { title: 'Internal Approvals & Ops Portals', desc: 'Unified dashboards replacing disparate spreadsheets.' },
+        { title: 'Customer Inquiry & Milestone Portals', desc: 'Authenticated portals connecting clients directly with project updates.' },
+      ]),
+      faqs: JSON.stringify([
+        { question: 'How do clients track progress?', answer: 'Through milestone updates visible inside the Client Dashboard and regular staging previews.' },
+      ]),
+      pricingGuide: 'Scoped after technical discovery workshop',
       isFeatured: true,
-      order: 9,
-    },
-    {
-      slug: 'maintenance-support',
-      title: '24/7 SLA Maintenance & Technical Support',
-      category: 'Infrastructure',
-      shortDesc: 'Continuous uptime monitoring, proactive security patching, dependency upgrades, and guaranteed response SLAs for peace of mind.',
-      fullDesc: 'Protect your digital investment with our dedicated technical support team. We proactively monitor production environments, resolve anomalies before they impact customers, and ensure continuous peak performance.',
-      icon: 'ShieldCheck',
-      features: JSON.stringify([
-        '24/7/365 synthetic monitoring and alerting',
-        'Sub-15-minute response SLA for critical production incidents',
-        'Weekly automated dependency and security vulnerability patching',
-        'Automated database backups with point-in-time recovery verification',
-        'Monthly performance optimization and resource tuning',
-        'Dedicated Slack or Teams channel with lead engineers'
-      ]),
-      deliverables: JSON.stringify([
-        'Monthly SLA Uptime and Incident Report',
-        'Verified offsite backup archives',
-        'Security vulnerability mitigation logs',
-        'Guaranteed engineer availability contract'
-      ]),
-      pricingGuide: 'Starting from $800 / Month',
-      isFeatured: false,
-      order: 10,
+      order: 8,
     },
   ];
 
@@ -283,229 +483,148 @@ async function main() {
       create: s,
     });
   }
-  console.log(`Seeded ${servicesData.length} services.`);
+  console.log(`Seeded ${servicesData.length} canonical services.`);
 
-  // 3. Seed Flagship Software Products
+  // 3. Seed Proprietary Solution Prototypes (Zero Fabricated Metrics)
   const productsData = [
     {
       slug: 'real-estate-management',
       name: 'Adimire PropSpace™',
-      tagline: 'Next-Generation Real Estate & Builder Sales Ecosystem',
-      category: 'PropTech',
-      overview: 'Adimire PropSpace is our flagship real estate operating platform engineered for modern property developers, brokerage firms, and asset managers. It combines interactive 3D floorplan visualizers, automated lead distribution, agent commission tracking, and dynamic customer portals into one unified spatial software suite.',
+      tagline: 'Real Estate Listings, Inquiry CRM & Project Pipeline Prototype',
+      category: 'PropTech Prototype',
+      overview: 'An internal real estate operating system prototype designed for property developers and brokerage teams, unifying searchable unit catalogs, multi-role agent access, and milestone tracking.',
       features: JSON.stringify([
-        {
-          title: '3D Interactive Property Showcase',
-          desc: 'Immersive virtual site walkthroughs, interactive floor plans, and real-time inventory unit availability with instant booking holds.',
-          icon: 'Layers'
-        },
-        {
-          title: 'Lead & Agent Pipeline CRM',
-          desc: 'Automated lead ingestion from 99acres, MagicBricks, Meta ads with AI lead scoring and smart agent call routing.',
-          icon: 'Users'
-        },
-        {
-          title: 'Builder Milestones & Payment Demands',
-          desc: 'Automated construction stage payment demand generation with payment gateway link and instant digitally signed receipts.',
-          icon: 'CreditCard'
-        },
-        {
-          title: 'Channel Partner & Broker Portal',
-          desc: 'Granular broker commission tracking, registered walk-ins verification, and white-labeled marketing collateral distribution.',
-          icon: 'Briefcase'
-        },
-        {
-          title: 'RERA Compliance & Legal Audit Trail',
-          desc: 'Built-in document verification repository for allotment letters, agreements for sale, and mandatory RERA regulatory reporting.',
-          icon: 'FileCheck'
-        }
+        { title: 'Interactive Floorplan Explorer', desc: 'Browse tower layouts, unit specs, and inquiry availability in a spatial browser view.', icon: 'Layers' },
+        { title: 'Agent & Inquiry CRM Pipeline', desc: 'Structured lead assignment, follow-up timelines, and site-visit tracking.', icon: 'Users' },
+        { title: 'Builder Milestone Tracking', desc: 'Digital demand documentation and installment schedule templates.', icon: 'CreditCard' },
+        { title: 'Document Compliance Vault', desc: 'Centralized storage for allotment drafts and verification records.', icon: 'FileCheck' },
       ]),
-      techStack: JSON.stringify(['Next.js', 'PostgreSQL', 'Three.js', 'Prisma', 'Stripe', 'AWS S3', 'Redis']),
+      techStack: JSON.stringify(['Next.js', 'PostgreSQL', 'Three.js', 'Prisma', 'Tailwind CSS']),
       metrics: JSON.stringify([
-        { label: 'Units Sold Digitally', value: '4,200+' },
-        { label: 'Lead Response Time', value: '< 90 sec' },
-        { label: 'Booking Acceleration', value: '+38%' },
-        { label: 'Active Projects Managed', value: '180+' }
+        { label: 'Maturity', value: 'Internal Prototype' },
+        { label: 'Architecture', value: 'Multi-Role RBAC' },
+        { label: 'Interface', value: '3D + Responsive Web' },
+        { label: 'Deployment', value: 'Cloud / Custom' },
       ]),
-      status: 'ACTIVE',
+      status: 'PROTOTYPE',
       priority: 1,
       isFeatured: true,
       demoUrl: '/demo?product=real-estate-management',
     },
     {
       slug: 'farmer-connect-platform',
-      name: 'Adimire KisanSetu™ (Farmer Connect)',
-      tagline: 'Direct Agricultural Marketplace & Mandi Logistics Network',
-      category: 'AgriTech',
-      overview: 'Adimire KisanSetu eliminates predatory middlemen by connecting farmers directly with bulk institutional buyers, food processors, and mandi wholesalers. Featuring multilingual voice queries, live mandi market price indices, crop disease diagnosis, and coordinated farmgate logistics.',
+      name: 'Adimire KisanSetu™',
+      tagline: 'Agricultural Produce Marketplace & Logistics Concept',
+      category: 'AgriTech Prototype',
+      overview: 'A mobile-ready marketplace prototype engineered to connect agricultural producers directly with bulk buyers, incorporating transparent price boards and scheduled collection logistics.',
       features: JSON.stringify([
-        {
-          title: 'Direct Farmgate Produce Listing',
-          desc: 'Farmers can list produce lots with photo, expected tonnage, harvest date, and minimum acceptable price via voice or touch.',
-          icon: 'ShoppingBag'
-        },
-        {
-          title: 'Live Mandi Price Index & AI Trends',
-          desc: 'Real-time price intelligence across 500+ APMC mandis with predictive 14-day price trend forecasts.',
-          icon: 'TrendingUp'
-        },
-        {
-          title: 'Bulk Buyer Escrow & Smart Contracting',
-          desc: 'Buyer deposit escrow protection ensures 100% payment security before trucks leave the farmgate.',
-          icon: 'ShieldCheck'
-        },
-        {
-          title: 'Cold Storage & Logistics Aggregation',
-          desc: 'Integrated truck booking, shared cold-chain transport, and drop-off scheduling at regional aggregation hubs.',
-          icon: 'Truck'
-        },
-        {
-          title: 'Agronomy Advisor & Soil Health Cards',
-          desc: 'AI crop advisory tailored to soil conditions, weather alerts, and recommended organic fertilizers.',
-          icon: 'Sprout'
-        }
+        { title: 'Farmgate Lot Publishing', desc: 'Simple produce lot entry with quantity, harvest timing, and quality notes.', icon: 'ShoppingBag' },
+        { title: 'Regional Price Board', desc: 'Structured commodity price feed design for clearer buyer-seller discovery.', icon: 'TrendingUp' },
+        { title: 'Escrow Workflow Concept', desc: 'Milestone-based settlement blueprint before cargo dispatch.', icon: 'ShieldCheck' },
+        { title: 'Logistics Coordination', desc: 'Shared haulage scheduling and cold-storage hub matching.', icon: 'Truck' },
       ]),
-      techStack: JSON.stringify(['React Native', 'Node.js', 'PostgreSQL', 'Python AI', 'Twilio Voice', 'Leaflet Maps']),
+      techStack: JSON.stringify(['React Native', 'Next.js', 'PostgreSQL', 'Node.js']),
       metrics: JSON.stringify([
-        { label: 'Registered Farmers', value: '35,000+' },
-        { label: 'Farmer Income Increase', value: '+24%' },
-        { label: 'Tons Produce Traded', value: '82,000+' },
-        { label: 'Payment Settlement Time', value: 'Instant' }
+        { label: 'Maturity', value: 'Internal Prototype' },
+        { label: 'Network Mode', value: 'Offline-Resilient' },
+        { label: 'Localization', value: 'Multilingual Ready' },
+        { label: 'Customization', value: 'Open API' },
       ]),
-      status: 'ACTIVE',
+      status: 'PROTOTYPE',
       priority: 1,
       isFeatured: true,
       demoUrl: '/demo?product=farmer-connect-platform',
     },
     {
       slug: 'hospital-management-system',
-      name: 'Adimire MedPulse™ EHR & Hospital OS',
-      tagline: 'Integrated Clinical EHR, OPD/IPD & Healthcare Intelligence',
-      category: 'HealthTech',
-      overview: 'A HIPAA/ABDM-compliant hospital information system unifying patient electronic health records, doctor appointment scheduling, bed allocation, pharmacy dispensary, radiology PACS, and automated insurance TPA billing.',
+      name: 'Adimire MedPulse™',
+      tagline: 'Clinical Records, OPD Queue & Ward Workflow System Concept',
+      category: 'HealthTech Concept',
+      overview: 'A role-segmented hospital and clinic software architecture unifying outpatient scheduling, longitudinal electronic records, pharmacy inventory workflows, and audit trails.',
       features: JSON.stringify([
-        {
-          title: 'Unified Electronic Health Records (EHR)',
-          desc: 'Longitudinal clinical records with diagnosis history, lab values, prescriptions, and allergy alerts.',
-          icon: 'Activity'
-        },
-        {
-          title: 'Smart OPD Queuing & Doctor Scheduler',
-          desc: 'Self-check-in kiosk tokens, dynamic waiting room displays, and teleconsultation video rooms.',
-          icon: 'Calendar'
-        },
-        {
-          title: 'IPD Ward & ICU Bed Management',
-          desc: 'Visual bed occupancy grid with nursing station notes, vitals telemetry, and discharge workflow.',
-          icon: 'Bed'
-        },
-        {
-          title: 'Integrated Pharmacy & Barcode Dispensing',
-          desc: 'Inventory batch tracking, expiry alerts, doctor order sync, and automated billing integration.',
-          icon: 'Package'
-        },
-        {
-          title: 'Cashless Insurance & TPA Pre-Auth',
-          desc: 'Digital claims processing, pre-authorization document vault, and co-pay calculation engine.',
-          icon: 'FileText'
-        }
+        { title: 'Electronic Health Record Schema', desc: 'Structured visit history, prescriptions, lab notes, and allergy flags.', icon: 'Activity' },
+        { title: 'OPD Scheduling & Queue Display', desc: 'Appointment token generation and doctor roster coordination.', icon: 'Calendar' },
+        { title: 'Ward & Bed Availability View', desc: 'Real-time occupancy overview with nursing handover notes.', icon: 'Bed' },
+        { title: 'Pharmacy Stock & Billing Workflow', desc: 'Batch expiry tracking synchronized cleanly with consultation orders.', icon: 'Package' },
       ]),
-      techStack: JSON.stringify(['Next.js', 'NestJS', 'PostgreSQL', 'Redis', 'HL7/FHIR Standards', 'Docker']),
+      techStack: JSON.stringify(['Next.js', 'TypeScript', 'PostgreSQL', 'RBAC', 'Docker']),
       metrics: JSON.stringify([
-        { label: 'Patient Records Managed', value: '1.2M+' },
-        { label: 'Bed Turnaround Time', value: '-35%' },
-        { label: 'Billing Error Reduction', value: '99.4%' },
-        { label: 'Hospitals Powered', value: '45+' }
+        { label: 'Maturity', value: 'Concept Platform' },
+        { label: 'Standards Focus', value: 'HL7 / ABDM Ready' },
+        { label: 'Access Control', value: 'Strict RBAC + Audit' },
+        { label: 'Hosting', value: 'On-Prem or VPC' },
       ]),
-      status: 'ACTIVE',
+      status: 'IN_DEVELOPMENT',
       priority: 2,
       isFeatured: true,
       demoUrl: '/demo?product=hospital-management-system',
     },
     {
-      slug: 'restaurant-billing-pos',
-      name: 'Adimire DineFlow™ Cloud POS',
-      tagline: 'High-Speed Restaurant POS, Kitchen Display & Table QR System',
-      category: 'FoodTech',
-      overview: 'Engineered for fast-paced dining establishments, cloud kitchens, and multi-outlet cafes. DineFlow handles instant table ordering, wireless kitchen display tickets (KDT), recipe inventory costing, and automated UPI billing in 3 taps.',
+      slug: 'commercial-ecommerce',
+      name: 'Adimire CommerceCraft™',
+      tagline: 'Headless Storefront & Multi-Vendor Reference Architecture',
+      category: 'Commerce Architecture',
+      overview: 'A fast headless digital storefront architecture featuring filtered catalog search, multi-warehouse stock synchronization, and structured checkout validation.',
       features: JSON.stringify([
-        {
-          title: 'Ultra-Fast 3-Tap Billing & Split Check',
-          desc: 'Supports offline billing during internet drops, touch optimized interface, and instant thermal printing.',
-          icon: 'Zap'
-        },
-        {
-          title: 'Interactive QR Table Ordering',
-          desc: 'Guests scan table QR code to browse visual menu, customize items, and place direct orders to kitchen.',
-          icon: 'QrCode'
-        },
-        {
-          title: 'Kitchen Display System (KDS)',
-          desc: 'Color-coded cook time timers, order prep routing between bar and kitchen, and bump bar support.',
-          icon: 'Utensils'
-        },
-        {
-          title: 'Recipe Costing & Raw Material Inventory',
-          desc: 'Real-time deduction of cheese, tomatoes, and ingredients as dishes are ordered to prevent pilferage.',
-          icon: 'PieChart'
-        },
-        {
-          title: 'Swiggy & Zomato Aggregator Sync',
-          desc: 'Centralized menu catalog sync and single-dashboard order acceptance with automated courier handoff.',
-          icon: 'Share2'
-        }
+        { title: 'Sub-Second Product Discovery', desc: 'Server-rendered catalog filters optimized for search and mobile.', icon: 'ShoppingBag' },
+        { title: 'Inventory & Variant Engine', desc: 'Track SKUs, stock reservations, and vendor dispatch queues.', icon: 'Boxes' },
+        { title: 'Flexible Payment Integrations', desc: 'Modular gateway adapters for Razorpay, Stripe, and UPI flows.', icon: 'CreditCard' },
+        { title: 'Editorial Storefront CMS', desc: 'Publish seasonal collections and lookbooks directly from the console.', icon: 'Sparkles' },
       ]),
-      techStack: JSON.stringify(['React', 'Node.js', 'SQLite/Postgres', 'WebSockets', 'Electron', 'Thermal SDK']),
+      techStack: JSON.stringify(['Next.js App Router', 'PostgreSQL', 'Tailwind CSS', 'Zod']),
       metrics: JSON.stringify([
-        { label: 'Orders Processed Daily', value: '95,000+' },
-        { label: 'Average Table Turn Time', value: '-14 min' },
-        { label: 'Food Waste Reduction', value: '18%' },
-        { label: 'Restaurant Outlets', value: '320+' }
+        { label: 'Maturity', value: 'Reference Build' },
+        { label: 'Rendering', value: 'SSR + Edge Cache' },
+        { label: 'Extensibility', value: 'Modular Adapters' },
+        { label: 'SEO', value: 'Structured Schema' },
       ]),
       status: 'ACTIVE',
+      priority: 2,
+      isFeatured: true,
+      demoUrl: '/demo?product=commercial-ecommerce',
+    },
+    {
+      slug: 'restaurant-billing-pos',
+      name: 'Adimire DineFlow™',
+      tagline: 'Hospitality Table QR & Kitchen Ticket Workflow Prototype',
+      category: 'Hospitality Concept',
+      overview: 'A modular restaurant POS and Kitchen Display workflow prototype supporting table QR browsing, live ticket routing, and recipe inventory tracking.',
+      features: JSON.stringify([
+        { title: 'Touch POS & Split Checks', desc: 'Fast order entry with offline queue resilience during network drops.', icon: 'Zap' },
+        { title: 'QR Table Menu Flow', desc: 'Browser-based menu customization routing straight to kitchen stations.', icon: 'QrCode' },
+        { title: 'Kitchen Display Routing', desc: 'Station-separated preparation boards for kitchen and beverage bars.', icon: 'Utensils' },
+        { title: 'Ingredient Stock Deduction', desc: 'Map menu recipes directly to raw inventory items.', icon: 'PieChart' },
+      ]),
+      techStack: JSON.stringify(['React', 'Node.js', 'WebSockets', 'SQLite / Postgres']),
+      metrics: JSON.stringify([
+        { label: 'Maturity', value: 'Internal Prototype' },
+        { label: 'Sync Layer', value: 'WebSockets' },
+        { label: 'Resilience', value: 'Offline Queue' },
+        { label: 'Footprint', value: 'Browser / Tablet' },
+      ]),
+      status: 'PROTOTYPE',
       priority: 3,
       isFeatured: false,
       demoUrl: '/demo?product=restaurant-billing-pos',
     },
     {
       slug: 'crm-erp-solutions',
-      name: 'Adimire CoreSync™ Enterprise ERP',
-      tagline: 'Modular Business Suite: CRM, Supply Chain, Accounting & HRMS',
-      category: 'Enterprise',
-      overview: 'CoreSync replaces disconnected spreadsheets and legacy ERPs with a unified real-time operational engine. Connect customer pipelines, purchase orders, inventory warehouses, GST accounting, and employee payroll in one place.',
+      name: 'Adimire CoreSync™',
+      tagline: 'Modular Internal Operations, CRM & Milestone Portal',
+      category: 'Enterprise Suite',
+      overview: 'The modular operational core powering Adimire’s internal admin workflows—combining inquiry pipelines, client portal milestones, role permissions, and security audit logs.',
       features: JSON.stringify([
-        {
-          title: '360° Customer Pipeline CRM',
-          desc: 'Lead scoring, automated email cadence, deal stage probability, and quotation to invoice generation.',
-          icon: 'BarChart3'
-        },
-        {
-          title: 'Double-Entry Accounting & GST Invoicing',
-          desc: 'Automated bank reconciliation, tax filing reports (GSTR 1/3B), and instant profit & loss statements.',
-          icon: 'DollarSign'
-        },
-        {
-          title: 'Multi-Warehouse Inventory & POs',
-          desc: 'Serial/batch number tracking, re-order level triggers, and automated vendor purchase requisitions.',
-          icon: 'Boxes'
-        },
-        {
-          title: 'HRMS, Attendance & Automated Payroll',
-          desc: 'Biometric device sync, leave policies, salary slip generation, and statutory tax deductions.',
-          icon: 'UserCheck'
-        },
-        {
-          title: 'Configurable Executive Dashboards',
-          desc: 'Custom KPI cards, cash flow projections, and cross-department operational analytics.',
-          icon: 'LayoutDashboard'
-        }
+        { title: 'Inquiry & Pipeline Console', desc: 'Filter, assign, note, and update client inquiry lifecycles.', icon: 'BarChart3' },
+        { title: 'RBAC & User Provisioning', desc: 'Strictly separated Admin, Editor, and Client permission scopes.', icon: 'ShieldCheck' },
+        { title: 'Client Milestone Transparency', desc: 'Publish real-time project updates visible inside client dashboards.', icon: 'LayoutDashboard' },
+        { title: 'Comprehensive Audit Trail', desc: 'Track authentication events, role changes, and record updates.', icon: 'FileCheck' },
       ]),
-      techStack: JSON.stringify(['Next.js', 'Node.js', 'PostgreSQL', 'Redis', 'Tailwind', 'Prisma']),
+      techStack: JSON.stringify(['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'Zod']),
       metrics: JSON.stringify([
-        { label: 'Operational Efficiency', value: '+42%' },
-        { label: 'Monthly Invoices Processed', value: '250K+' },
-        { label: 'System Uptime SLA', value: '99.98%' },
-        { label: 'Enterprises Active', value: '85+' }
+        { label: 'Maturity', value: 'Active Core' },
+        { label: 'Authorization', value: '3-Tier RBAC + RLS' },
+        { label: 'Compliance', value: 'Audit Logged' },
+        { label: 'Customization', value: 'Domain Modular' },
       ]),
       status: 'ACTIVE',
       priority: 2,
@@ -514,45 +633,24 @@ async function main() {
     },
     {
       slug: 'society-management-software',
-      name: 'Adimire ResidentOS™ Smart Community',
-      tagline: 'Gated Society Management, Security Gate Pass & Automated Billing',
-      category: 'PropTech',
-      overview: 'ResidentOS transforms residential societies and commercial complexes into smart communities. Handles visitor digital authorization, automated maintenance billing with UPI reconciliation, amenity booking, and complaint resolution.',
+      name: 'Adimire ResidentOS™',
+      tagline: 'Residential Community Portal & Facility Workflow Prototype',
+      category: 'PropTech Concept',
+      overview: 'A community portal architecture organizing visitor check-ins, recurring maintenance invoice schedules, amenity reservations, and resident maintenance tickets.',
       features: JSON.stringify([
-        {
-          title: 'Security Gatekeeper & Visitor Pass',
-          desc: 'Resident instant notification for guests, delivery agents, cabs, and maid entry verification.',
-          icon: 'ShieldCheck'
-        },
-        {
-          title: 'Automated Maintenance Dues & Receipts',
-          desc: 'Auto-calculates flat square-foot dues, sends WhatsApp reminders, and reconciles payments directly.',
-          icon: 'Receipt'
-        },
-        {
-          title: 'Amenity & Clubhouse Reservation',
-          desc: 'Slot booking for swimming pool, banquet hall, and tennis courts with dynamic deposit collection.',
-          icon: 'Key'
-        },
-        {
-          title: 'Complaint Ticketing & Vendor Dispatch',
-          desc: 'Tenants log plumbing/electrical tickets with photo; committee monitors resolution SLA and costs.',
-          icon: 'Wrench'
-        },
-        {
-          title: 'Digital Noticeboard & AGM Voting',
-          desc: 'Secure polling for resident decisions, minutes of meeting repository, and emergency SOS broadcast.',
-          icon: 'Megaphone'
-        }
+        { title: 'Digital Visitor Check-In', desc: 'Structured gate authorization and resident notification workflow.', icon: 'ShieldCheck' },
+        { title: 'Maintenance Billing Engine', desc: 'Automated monthly dues calculation and payment receipt history.', icon: 'Receipt' },
+        { title: 'Facility Slot Booking', desc: 'Calendar reservation system for shared community spaces.', icon: 'Key' },
+        { title: 'Ticket & Noticeboard Portal', desc: 'Track repair requests and committee announcements transparently.', icon: 'Wrench' },
       ]),
-      techStack: JSON.stringify(['React Native', 'Next.js', 'PostgreSQL', 'Firebase Cloud Messaging', 'Razorpay']),
+      techStack: JSON.stringify(['Next.js', 'React Native', 'PostgreSQL', 'RBAC']),
       metrics: JSON.stringify([
-        { label: 'Homes Connected', value: '65,000+' },
-        { label: 'Maintenance Collection Rate', value: '97.5%' },
-        { label: 'Gate Security Passes', value: '2.5M+' },
-        { label: 'Communities Onboarded', value: '240+' }
+        { label: 'Maturity', value: 'Concept Blueprint' },
+        { label: 'Multi-Role', value: 'Committee / Resident' },
+        { label: 'Portals', value: 'Web + Mobile' },
+        { label: 'Architecture', value: 'Tenant Scoped' },
       ]),
-      status: 'ACTIVE',
+      status: 'PROTOTYPE',
       priority: 3,
       isFeatured: false,
       demoUrl: '/demo?product=society-management-software',
@@ -566,34 +664,34 @@ async function main() {
       create: p,
     });
   }
-  console.log(`Seeded ${productsData.length} software products.`);
+  console.log(`Seeded ${productsData.length} solution prototypes.`);
 
-  // 4. Seed Industries
+  // 4. Seed Industries (Honest operational challenges & architectures — zero fake metrics)
   const industriesData = [
     {
       slug: 'real-estate',
       name: 'Real Estate & Infrastructure',
       icon: 'Building2',
-      headline: 'Digitizing the Physical World with Spatial Real Estate Platforms',
-      description: 'We build end-to-end PropTech platforms, virtual 3D leasing suites, CRM pipelines, and facility automation tools that compress transaction cycles from months to days.',
+      headline: 'Spatial Listings, Broker CRM & Construction Milestone Portals',
+      description: 'Digital architecture tailored for property developers and brokerages—unifying floorplan visualization, lead follow-ups, and structured buyer communication.',
       challenges: JSON.stringify([
-        'Fragmented lead sources leading to delayed broker follow-ups',
-        'Inefficient offline construction milestone billing and manual receipts',
-        'Lack of immersive remote viewing tools for overseas investors'
+        'Fragmented inquiries split across listing portals and spreadsheets',
+        'Manual payment schedule tracking across construction phases',
+        'Outdated brochure PDFs that fail remote buyers',
       ]),
       solutions: JSON.stringify([
-        'Centralized multi-channel lead ingestion with sub-90-second SLA',
-        'Automated demand letter generation connected to banking gateways',
-        'Interactive 3D WebGL unit floorplans with spatial sun-path visualization'
+        'Centralized multi-source lead capture with structured status pipelines',
+        'Interactive web unit explorers with 3D spatial layouts',
+        'Dedicated buyer portals for milestone schedules and documents',
       ]),
       keyBenefits: JSON.stringify([
-        '38% faster property sales velocity',
-        'Zero manual reconciliation errors in builder escrow accounts',
-        'Complete regulatory RERA compliance archiving'
+        'Clean single source of truth for unit availability',
+        'Faster remote buyer walkthroughs via interactive web views',
+        'Audit-logged document and inquiry history',
       ]),
       stats: JSON.stringify([
-        { label: 'Units Digitized', value: '14,000+' },
-        { label: 'Client Sales Growth', value: '+35%' }
+        { label: 'Accelerator', value: 'PropSpace™' },
+        { label: 'Focus', value: '3D + Broker CRM' },
       ]),
       order: 1,
     },
@@ -601,26 +699,26 @@ async function main() {
       slug: 'agriculture',
       name: 'Agriculture & Agri-Business',
       icon: 'Sprout',
-      headline: 'Empowering Farmers with Transparent Marketplaces & Supply Chain Telemetry',
-      description: 'Bridging the divide between agrarian producers and institutional markets through mobile-first marketplace platforms, IoT crop telemetry, and automated mandi pricing.',
+      headline: 'Accessible Producer Platforms & Supply Chain Coordination',
+      description: 'Offline-resilient mobile and web software bridging agricultural producers, collection hubs, and institutional procurement teams.',
       challenges: JSON.stringify([
-        'Opaque price discovery dominated by intermediaries',
-        'High post-harvest losses due to uncoordinated logistics and cold-chain',
-        'Limited digital literacy requiring intuitive voice/visual interfaces'
+        'Unreliable cellular bandwidth in rural agricultural zones',
+        'Fragmented coordination between harvest lots and transport',
+        'Complex interfaces unsuitable for field conditions',
       ]),
       solutions: JSON.stringify([
-        'Multilingual voice-driven mobile marketplace with live APMC mandi indices',
-        'Coordinated cold-storage booking and shared transport aggregation',
-        'Escrow buyer protection ensuring verified settlement on delivery'
+        'Offline-queued mobile apps with clean regional UI patterns',
+        'Transparent lot listing and scheduled haulage aggregation',
+        'Structured settlement status tracking from pickup to payout',
       ]),
       keyBenefits: JSON.stringify([
-        '24% average direct income boost for registered farmers',
-        '30% reduction in farm-to-table transit spoilage',
-        'Guaranteed next-day payment settlement'
+        'Usable workflows even during intermittent connectivity',
+        'Clearer procurement coordination across collection hubs',
+        'Accessible multilingual-ready UI foundations',
       ]),
       stats: JSON.stringify([
-        { label: 'Farmers Impacted', value: '35,000+' },
-        { label: 'Produce Traded', value: '82,000T' }
+        { label: 'Accelerator', value: 'KisanSetu™' },
+        { label: 'Focus', value: 'Offline Mobile' },
       ]),
       order: 2,
     },
@@ -628,53 +726,53 @@ async function main() {
       slug: 'healthcare',
       name: 'Healthcare & Life Sciences',
       icon: 'HeartPulse',
-      headline: 'Mission-Critical Digital Health Systems with Zero Downtime',
-      description: 'Engineering compliant EHR systems, clinical decision support tools, OPD queuing platforms, and pharmacy inventory management built to modern ABDM and HIPAA standards.',
+      headline: 'Role-Secured Clinical Portals & Scheduling Workflows',
+      description: 'Structured clinical web systems emphasizing strict role-based authorization, audit logging, outpatient queuing, and interoperable data models.',
       challenges: JSON.stringify([
-        'Siloed diagnostic reports and fragmented medical history records',
-        'Severe OPD crowding and lengthy outpatient waiting intervals',
-        'Complex insurance pre-authorization delays holding back discharges'
+        'Disconnected appointment desks, diagnostics, and pharmacy systems',
+        'High outpatient waiting room congestion without live queue visibility',
+        'Strict confidentiality requirements around clinical records',
       ]),
       solutions: JSON.stringify([
-        'FHIR-compliant unified longitudinal electronic health record repositories',
-        'Smart patient queuing tokens with live hallway displays and mobile alerts',
-        'Digital TPA insurance claims workflow with automated document vaults'
+        'Role-scoped Electronic Health Record schemas with audit logs',
+        'Digital OPD check-in tokens and appointment rosters',
+        'Unified ward occupancy and pharmacy inventory modules',
       ]),
       keyBenefits: JSON.stringify([
-        '35% reduction in patient hospital discharge cycle time',
-        'Zero patient medication transcription errors',
-        '100% statutory data privacy and audit compliance'
+        'Granular clinician, pharmacist, and admin permission isolation',
+        'Consistent longitudinal patient record layout',
+        'Traceable access audit events across modules',
       ]),
       stats: JSON.stringify([
-        { label: 'Patients Managed', value: '1.2M+' },
-        { label: 'Hospital Partners', value: '45+' }
+        { label: 'Accelerator', value: 'MedPulse™' },
+        { label: 'Focus', value: 'RBAC + EHR' },
       ]),
       order: 3,
     },
     {
       slug: 'retail',
-      name: 'Retail & Quick Commerce',
+      name: 'Retail & Headless Commerce',
       icon: 'ShoppingBag',
-      headline: 'High-Converting Omnichannel Platforms and Real-Time Inventory',
-      description: 'Architecting ultra-fast headless e-commerce flagships, micro-fulfillment warehouse logic, and personalized loyalty platforms that drive repeat lifetime customer value.',
+      headline: 'High-Speed Digital Storefronts & Multi-Warehouse Inventory',
+      description: 'Modern Next.js storefronts and inventory synchronization services built for fast mobile browsing and clean checkout flows.',
       challenges: JSON.stringify([
-        'Slow mobile checkout causing high shopping cart abandonment',
-        'Inventory desynchronization between physical stores and digital shops',
-        'Rising customer acquisition costs requiring higher lifetime value'
+        'Sluggish storefront templates driving mobile cart abandonment',
+        'Inventory mismatches between physical branches and online stores',
+        'Rigid monolithic checkout customization limits',
       ]),
       solutions: JSON.stringify([
-        'Sub-second headless storefronts with instant 1-click checkout',
-        'Real-time multi-node inventory sync with low stock auto-reorders',
-        'AI-driven predictive recommendations and hyper-personalized bundles'
+        'Server-rendered headless catalogs with fast filter URLs',
+        'Real-time inventory ledger synchronization across branches',
+        'Flexible payment and logistics webhook pipelines',
       ]),
       keyBenefits: JSON.stringify([
-        '28% increase in mobile checkout conversion rate',
-        'Elimination of overselling and stockout cancellations',
-        '3.4x faster catalog search response times'
+        'Instant catalog navigation across mobile connections',
+        'Unified stock accuracy between store and web',
+        'Modular checkout adapters with zero platform lock-in',
       ]),
       stats: JSON.stringify([
-        { label: 'Transactions/mo', value: '$12M+' },
-        { label: 'Average Cart Lift', value: '+22%' }
+        { label: 'Accelerator', value: 'CommerceCraft™' },
+        { label: 'Focus', value: 'Headless Web' },
       ]),
       order: 4,
     },
@@ -682,26 +780,26 @@ async function main() {
       slug: 'hospitality',
       name: 'Hospitality & Food Service',
       icon: 'Utensils',
-      headline: 'Seamless Guest Experiences from Table Ordering to Cloud Kitchens',
-      description: 'Empowering restaurants, luxury hotels, and cloud kitchen networks with high-speed cloud POS systems, kitchen display units, contactless QR ordering, and ingredient inventory costing.',
+      headline: 'Cloud POS Workflows, QR Ordering & Kitchen Dispatch',
+      description: 'Fast browser and tablet systems unifying front-of-house ordering, table QR menus, kitchen display routing, and recipe inventory.',
       challenges: JSON.stringify([
-        'Kitchen order ticket delays during peak rush hours causing guest dissatisfaction',
-        'High 30% commission drain from food aggregator platforms',
-        'Raw material wastage and ingredient shrinkage eating margins'
+        'Peak-hour ordering bottlenecks between tables and kitchen',
+        'Connectivity hiccups disrupting counter billing',
+        'Manual ingredient stock reconciliation after service hours',
       ]),
       solutions: JSON.stringify([
-        'Sub-second touch POS and wireless Kitchen Display Systems (KDS)',
-        'Direct guest table QR ordering with 0% commission direct payments',
-        'Recipe-based automated inventory batch deduction'
+        'Low-latency POS views paired with offline transaction queues',
+        'Browser-native table QR ordering flowing into KDS boards',
+        'Automated ingredient deduction linked to menu recipes',
       ]),
       keyBenefits: JSON.stringify([
-        '14 minutes shaved off average table dining turnaround',
-        '18% reduction in raw kitchen ingredient waste',
-        'Direct ordering growth of over 40%'
+        'Smoother communication between dining floor and kitchen',
+        'Resilient counter billing during brief Wi-Fi drops',
+        'Clearer raw material visibility for outlet managers',
       ]),
       stats: JSON.stringify([
-        { label: 'Meals Served', value: '3.8M+' },
-        { label: 'Outlets Live', value: '320+' }
+        { label: 'Accelerator', value: 'DineFlow™' },
+        { label: 'Focus', value: 'WebSockets POS' },
       ]),
       order: 5,
     },
@@ -709,53 +807,53 @@ async function main() {
       slug: 'education',
       name: 'Education & EdTech',
       icon: 'GraduationCap',
-      headline: 'Interactive Learning Ecosystems and Institute Administration OS',
-      description: 'Building modern LMS portals, student fee management, automated examination workflows, and live interactive virtual classrooms for colleges and modern academies.',
+      headline: 'Interactive Learning Platforms & Institute Portals',
+      description: 'Clean web portals supporting structured course delivery, assessment tracking, fee administration, and student-faculty workspaces.',
       challenges: JSON.stringify([
-        'Low student engagement in passive video-based e-learning',
-        'Manual fee collection and tedious paper-based report cards',
-        'Complex accreditation compliance reporting'
+        'Dated LMS interfaces with poor mobile usability',
+        'Fragmented attendance, fee receipts, and exam schedules',
+        'Manual report compilation for administrative staff',
       ]),
       solutions: JSON.stringify([
-        'Gamified learning management with real-time coding labs and quizzes',
-        'Automated parent fee payment reminders with instant digital receipts',
-        'One-click NAAC/NIRF regulatory accreditation report generation'
+        'Modular curriculum, quiz, and assignment portals in Next.js',
+        'Role-separated student, faculty, and registrar dashboards',
+        'Structured receipt history and exportable academic records',
       ]),
       keyBenefits: JSON.stringify([
-        '45% higher course completion rates',
-        '98% timely fee collection through digital channels',
-        '80 hours saved per semester on administrative reporting'
+        'Accessible study workspaces on desktop and mobile phones',
+        'Centralized student records and administrative approvals',
+        'Maintainable open-standard web architecture',
       ]),
       stats: JSON.stringify([
-        { label: 'Students Enrolled', value: '75,000+' },
-        { label: 'Institutes Powered', value: '60+' }
+        { label: 'Focus', value: 'LMS + Admin OS' },
+        { label: 'Delivery', value: 'Custom Web' },
       ]),
       order: 6,
     },
     {
       slug: 'finance',
-      name: 'Finance & FinTech',
+      name: 'Finance & Enterprise Ops',
       icon: 'Landmark',
-      headline: 'Ultra-Secure Financial Platforms, Lending Portals & Payment Rails',
-      description: 'Developing high-throughput fintech platforms, automated loan origination systems (LOS), investment portfolio dashboards, and regulatory compliance engines with bank-grade encryption.',
+      headline: 'Security-First Portals, Audit Trails & Document Workflows',
+      description: 'Role-protected operational portals, encrypted document handling, approval pipelines, and transparent customer dashboards.',
       challenges: JSON.stringify([
-        'Tedious manual KYC verification causing high loan drop-offs',
-        'Security vulnerabilities and stringent RBI/PCI-DSS compliance requirements',
-        'Complex reconciliation across multiple banking payment gateways'
+        'Sensitive onboarding documents exchanged over insecure email threads',
+        'Weak authorization checks risking cross-client data access',
+        'Lack of clear audit trails for compliance reviews',
       ]),
       solutions: JSON.stringify([
-        'Instant digital video KYC and automated credit bureau scoring',
-        'End-to-end encrypted microservice architecture with SOC2 controls',
-        'Automated ledger reconciliation with real-time settlement APIs'
+        'Server-enforced RBAC with Row Level Security policies',
+        'Validated file handling with authenticated download routes',
+        'Comprehensive immutable audit logs for sensitive state changes',
       ]),
       keyBenefits: JSON.stringify([
-        'Instant loan underwriting in under 3 minutes',
-        'Zero security breaches and 100% compliance record',
-        'Seamless multi-bank payment routing'
+        'Strict client-by-client data isolation on server and database',
+        'Clear milestone & inquiry status tracking for clients',
+        'Reproducible TypeScript validation across every form',
       ]),
       stats: JSON.stringify([
-        { label: 'Loan Volume', value: '$80M+' },
-        { label: 'Verification Speed', value: '180 sec' }
+        { label: 'Accelerator', value: 'CoreSync™' },
+        { label: 'Focus', value: 'Zero-Trust RBAC' },
       ]),
       order: 7,
     },
@@ -768,121 +866,152 @@ async function main() {
       create: ind,
     });
   }
-  console.log(`Seeded ${industriesData.length} industries.`);
+  console.log(`Seeded ${industriesData.length} industry blueprints.`);
 
-  // 5. Seed Portfolio Case Studies
+  // 5. Audited Portfolio Projects (Clearly labeled Internal Prototypes / Concept Platforms / Reference Architectures — ZERO fake external clients or fabricated revenue/metrics)
+  const canonicalProjectSlugs = [
+    'propspace-real-estate-platform',
+    'kisansetu-agritech-platform',
+    'medpulse-clinical-os',
+    'commercecraft-headless-storefront',
+    'coresync-enterprise-erp',
+    'cloudops-observability-blueprint',
+  ];
+
+  await prisma.project.deleteMany({
+    where: { slug: { notIn: canonicalProjectSlugs } },
+  });
+
   const projectsData = [
     {
-      slug: 'aurora-luxury-realty',
-      title: 'Aurora Spatial Realty — 3D Luxury Real Estate Platform',
-      clientName: 'Aurora Horizon Properties',
-      category: 'PropTech & Spatial UI',
+      slug: 'propspace-real-estate-platform',
+      title: 'PropSpace™ — Spatial Real Estate & CRM Prototype',
+      clientName: 'Adimire Ent — Internal Prototype',
+      projectType: 'INTERNAL_PROTOTYPE',
+      status: 'PROTOTYPE',
+      category: 'SaaS Development & 3D WebGL',
       industry: 'Real Estate',
-      description: 'A cutting-edge WebGL-powered spatial real estate platform engineered for ultra-luxury residential towers in South Mumbai and Dubai, featuring real-time sunlight simulations and interactive 3D floor navigation.',
-      challenge: 'High-net-worth buyers living overseas struggled to understand spatial layouts and views from unfinished high-rise penthouses, leading to protracted sales cycles exceeding 9 months.',
-      solution: 'We engineered a WebGL 3D architectural viewer within a Next.js spatial interface, giving buyers the ability to inspect floor plans, observe realistic day/night lighting at varying altitudes, and book units directly with bank escrow.',
+      description: 'An internal PropTech prototype built at Adimire Ent demonstrating interactive 3D architectural exploration, unit catalog filtering, and multi-role agent inquiry workflows.',
+      challenge: 'Real estate developers often rely on static PDFs and disconnected spreadsheets, making unit availability unclear for distributed sales teams and remote buyers.',
+      solution: 'Engineered a full-stack Next.js and Three.js prototype connecting interactive tower/floorplan previews directly to a role-scoped PostgreSQL inquiry CRM.',
       results: JSON.stringify([
-        '$42M in off-plan luxury penthouses booked in first 60 days',
-        'Average customer engagement time increased from 1.5 min to 9.2 min',
-        'Won 2 International Property Web Design awards'
+        'Demonstrates multi-role separation (Developer Admin, Broker, Prospective Buyer)',
+        'Integrates WebGL spatial preview panels with lightweight mobile fallbacks',
+        'Validated lead routing and unit reservation state machine in Prisma',
       ]),
-      techStack: JSON.stringify(['Next.js', 'Three.js', 'Tailwind CSS', 'PostgreSQL', 'Stripe']),
-      liveUrl: 'https://adimire.com/portfolio/aurora-luxury-realty',
+      techStack: JSON.stringify(['Next.js', 'Three.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'Tailwind CSS']),
+      screenshots: JSON.stringify(['/images/modern-architecture.webp', '/images/enterprise-partnership.webp']),
+      liveUrl: '/solutions',
       isFeatured: true,
       order: 1,
     },
     {
-      slug: 'krishi-direct-agri-network',
-      title: 'KrishiDirect — Pan-Regional Farm-to-Enterprise Marketplace',
-      clientName: 'AgroVanguard Producers Ltd.',
-      category: 'AgriTech Platform',
+      slug: 'kisansetu-agritech-platform',
+      title: 'KisanSetu™ — Direct Agri-Supply Marketplace Prototype',
+      clientName: 'Adimire Ent — Internal Prototype',
+      projectType: 'INTERNAL_PROTOTYPE',
+      status: 'PROTOTYPE',
+      category: 'Mobile & Marketplace Architecture',
       industry: 'Agriculture',
-      description: 'A mobile-first agricultural procurement platform enabling 20,000+ smallholder farmers to negotiate fair market prices directly with nationwide supermarket chains and food processors.',
-      challenge: 'Traditional agricultural supply chains lost up to 35% produce in transit, while farmers received less than 40% of the terminal consumer rupee due to multi-layered mandi cartels.',
-      solution: 'Constructed an offline-first mobile progressive application with speech-to-text produce listings, combined with an automated bulk buyer escrow settlement framework and shared truck haulage scheduling.',
+      description: 'An internal AgriTech reference build modeling simplified produce lot publishing, regional price boards, and transport hub coordination tailored for low-bandwidth environments.',
+      challenge: 'Standard urban e-commerce flows assume fast fiber connections and complex multi-step forms that break down in rural field operations.',
+      solution: 'Designed a streamlined listing model backed by offline-friendly validation schemas, clear price indexing tables, and escrow state milestones.',
       results: JSON.stringify([
-        '28% net income improvement across 20,000 onboarded farming families',
-        'Over 45,000 metric tons of fresh produce traded seamlessly',
-        'Truckload utilization increased by 44% with shared aggregation routes'
+        'Compact data payloads engineered for intermittent cellular networks',
+        'Clean workflow separating farmer listings, logistics scheduling, and bulk buyers',
+        'Verified relational tracking of lot grades and pickup schedules',
       ]),
-      techStack: JSON.stringify(['React Native', 'Node.js', 'PostgreSQL', 'Redis', 'Twilio Voice']),
-      liveUrl: 'https://adimire.com/portfolio/krishi-direct-agri-network',
+      techStack: JSON.stringify(['React Native', 'Next.js', 'Node.js', 'PostgreSQL', 'Tailwind CSS']),
+      screenshots: JSON.stringify(['/images/logistics-industry.webp']),
+      liveUrl: '/solutions',
       isFeatured: true,
       order: 2,
     },
     {
-      slug: 'apex-health-hospital-os',
-      title: 'Apex Hospital OS — Multi-Facility Clinical Operating System',
-      clientName: 'Apex Healthcare Consortium',
-      category: 'HealthTech Enterprise',
+      slug: 'medpulse-clinical-os',
+      title: 'MedPulse™ — Role-Secured Clinical Portal Concept',
+      clientName: 'Adimire Ent — Concept Platform',
+      projectType: 'CONCEPT_PLATFORM',
+      status: 'IN_DEVELOPMENT',
+      category: 'Healthcare & Security Architecture',
       industry: 'Healthcare',
-      description: 'Full digital transformation of a 4-hospital network with 1,200 beds, unifying doctor scheduling, ICU telemetry, pharmacy stock dispatch, and paperless ABDM insurance claims.',
-      challenge: 'Fragmented legacy software caused frequent medication communication delays, 4-hour patient discharge queues, and severe pharmacy stockout incidents.',
-      solution: 'Engineered a modern microservice-backed Hospital OS with HL7/FHIR compliance, real-time tablet bedside notes, and automated TPA insurance authorization workflows.',
+      description: 'A security-focused healthcare administration concept modeling outpatient queue rosters, longitudinal clinical encounter logs, and strict role-based data boundaries.',
+      challenge: 'Clinical software demands strict separation between receptionists, physicians, pharmacists, and administrators while keeping daily intake workflows fast.',
+      solution: 'Structured a relational clinical schema paired with server-side RBAC enforcement, audit logging on sensitive reads/writes, and clear UI hierarchy.',
       results: JSON.stringify([
-        'Discharge process compressed from 4.2 hours down to 48 minutes',
-        'Pharmacy stock discrepancies reduced by 99.2%',
-        '100% compliance with national digital health mission standards'
+        'Models strict least-privilege RBAC across clinical and admin personas',
+        'Includes immutable audit trail logging on record updates',
+        'Clean OPD roster and medication stock synchronization schema',
       ]),
-      techStack: JSON.stringify(['Next.js', 'NestJS', 'PostgreSQL', 'Redis', 'Docker']),
-      liveUrl: 'https://adimire.com/portfolio/apex-health-hospital-os',
+      techStack: JSON.stringify(['Next.js', 'TypeScript', 'PostgreSQL', 'Supabase RLS', 'Prisma']),
+      screenshots: JSON.stringify(['/images/collaboration-meeting.webp']),
+      liveUrl: '/solutions',
       isFeatured: true,
       order: 3,
     },
     {
-      slug: 'lumina-retail-flagship',
-      title: 'Lumina Home — Headless Spatial E-Commerce Flagship',
-      clientName: 'Lumina Living Furnishings',
-      category: 'E-commerce & WebGL',
+      slug: 'commercecraft-headless-storefront',
+      title: 'CommerceCraft™ — Headless Storefront Architecture',
+      clientName: 'Adimire Ent — Reference Architecture',
+      projectType: 'REFERENCE_ARCHITECTURE',
+      status: 'LIVE_DEMO',
+      category: 'Web Development & UI/UX Design',
       industry: 'Retail',
-      description: 'A headless e-commerce store with integrated WebGL AR room visualization, instant checkout, and real-time inventory sync across 14 brick-and-mortar showrooms.',
-      challenge: 'High return rates on oversized furniture items because buyers could not accurately gauge scale and material textures in their residential living rooms.',
-      solution: 'Developed a WebGL 3D model configurator allowing customers to preview fabrics and customize wooden finishes, combined with an Apple QuickLook AR preview directly on mobile browsers.',
+      description: 'A reference headless commerce implementation built to showcase sub-second Next.js Server Component catalog rendering, clean variant filtering, and payment adapter hooks.',
+      challenge: 'Over-engineered monolithic e-commerce themes ship bloated JavaScript payloads and struggle to maintain crisp visual layouts across devices.',
+      solution: 'Constructed an App Router storefront pairing Server Components with typed Zod cart validation, semantic SEO metadata, and edge-ready caching headers.',
       results: JSON.stringify([
-        'Product return rates decreased by 34%',
-        'Conversion rate increased by 2.4x compared to legacy Shopify theme',
-        'Sub-800ms page load speeds across all global regions'
+        'Server-rendered catalog filters with clean URL query state',
+        'Accessible responsive UI components designed on Figma tokens',
+        'Modular checkout interface decoupled from specific payment vendors',
       ]),
-      techStack: JSON.stringify(['Next.js', 'Three.js', 'Shopify Storefront API', 'Tailwind CSS']),
-      liveUrl: 'https://adimire.com/portfolio/lumina-retail-flagship',
+      techStack: JSON.stringify(['Next.js 14', 'TypeScript', 'Tailwind CSS', 'Zod', 'PostgreSQL']),
+      screenshots: JSON.stringify(['/images/showcase-feature.webp']),
+      liveUrl: '/products/commercial-ecommerce',
       isFeatured: true,
       order: 4,
     },
     {
-      slug: 'velox-fintech-lending',
-      title: 'Velox Capital — Instant SME Working Capital Platform',
-      clientName: 'Velox Financial Solutions',
-      category: 'FinTech Platform',
-      industry: 'Finance',
-      description: 'An AI-powered digital lending portal providing small and medium businesses with working capital approvals in under 180 seconds using GST and banking statement analysis.',
-      challenge: 'Manual SME loan underwriting took 12 to 14 days, causing over 60% of time-sensitive business borrowers to drop out of the loan application funnel.',
-      solution: 'Engineered a automated loan origination system that parses PDF bank statements and GST filings with OCR algorithms to generate instant credit offers.',
+      slug: 'coresync-enterprise-erp',
+      title: 'CoreSync™ — Unified Operations & RBAC Portal',
+      clientName: 'Adimire Ent — Internal Platform',
+      projectType: 'INTERNAL_PROTOTYPE',
+      status: 'LIVE_DEMO',
+      category: 'SaaS & Custom Software',
+      industry: 'Enterprise',
+      description: 'The live operations portal powering Adimire’s web platform—demonstrating authenticated Client Dashboards, Admin/Editor RBAC consoles, inquiry pipelines, and audit logs.',
+      challenge: 'Organizations need one secure workspace where external clients track inquiries and milestones while internal admins manage content, careers, and permissions safely.',
+      solution: 'Implemented JWT + Supabase-ready RBAC middleware, PostgreSQL/Prisma models, Zod schema validation, and separate Client (`/dashboard`) and Admin (`/admin`) consoles.',
       results: JSON.stringify([
-        '$85M in working capital disbursed within first 12 months',
-        'Zero fraudulent identity applications due to video KYC checks',
-        'Underwriting turnaround time slashed from 14 days to 3 minutes'
+        'Enforces 3-tier role permissions (ADMIN, EDITOR, CLIENT) on the server',
+        'Connects public inquiry and career forms directly to admin triage views',
+        'Provides live database-backed client milestone updates',
       ]),
-      techStack: JSON.stringify(['Next.js', 'Python FastAPI', 'PostgreSQL', 'Docker', 'AWS KMS']),
-      liveUrl: 'https://adimire.com/portfolio/velox-fintech-lending',
+      techStack: JSON.stringify(['Next.js 14', 'Prisma ORM', 'Jose JWT', 'Bcrypt', 'Zod', 'Tailwind CSS']),
+      screenshots: JSON.stringify(['/images/enterprise-partnership.webp', '/images/team-engineering.webp']),
+      liveUrl: '/login',
       isFeatured: false,
       order: 5,
     },
     {
-      slug: 'clouddine-pos-ecosystem',
-      title: 'CloudDine — Cloud POS & Digital Ordering Network',
-      clientName: 'Epicurean Restaurant Group',
-      category: 'FoodTech & POS',
-      industry: 'Hospitality',
-      description: 'A multi-outlet restaurant management ecosystem serving 45 dining venues with table QR ordering, lightning-fast KDS kitchen ticket routing, and unified menu management.',
-      challenge: 'Waitstaff shortages during weekend rush hours led to 20-minute table ordering wait times and lost high-margin drink and dessert upsells.',
-      solution: 'Deployed self-service QR table menus with live kitchen display sync, automatic table billing, and automated UPI split payments directly at the table.',
+      slug: 'cloudops-observability-blueprint',
+      title: 'CloudOps — Reproducible CI/CD & Cloud Blueprint',
+      clientName: 'Adimire Ent — Reference Architecture',
+      projectType: 'REFERENCE_ARCHITECTURE',
+      status: 'PROTOTYPE',
+      category: 'Cloud Computing & DevOps',
+      industry: 'Technology',
+      description: 'A standardized deployment and database portability architecture enabling clean transitions between zero-cost Vercel/SQLite prototypes and production Supabase PostgreSQL clusters.',
+      challenge: 'Early-stage engineering teams frequently waste weeks migrating local prototypes onto cloud infrastructure with proper RLS security and automated checks.',
+      solution: 'Engineered dual Prisma + Supabase PostgreSQL SQL migrations with Row Level Security, hardened Next.js security headers, and automated verification checks.',
       results: JSON.stringify([
-        'Average guest check size increased by 19% via automated visual upselling',
-        'Kitchen order preparation speed accelerated by 26%',
-        'Saved an average of 42 labor hours per restaurant per month'
+        'Includes full 9-table Supabase PostgreSQL DDL and RLS policy scripts',
+        'Supports zero-cost local/Vercel deployment alongside enterprise Postgres scale-up',
+        'Enforces server-only service-role secret boundaries',
       ]),
-      techStack: JSON.stringify(['React', 'Node.js', 'WebSockets', 'PostgreSQL', 'Electron']),
-      liveUrl: 'https://adimire.com/portfolio/clouddine-pos-ecosystem',
+      techStack: JSON.stringify(['Supabase', 'PostgreSQL', 'Vercel', 'Prisma', 'GitHub Actions', 'Docker']),
+      screenshots: JSON.stringify(['/images/cloud-technology.webp']),
+      liveUrl: '/technology',
       isFeatured: false,
       order: 6,
     },
@@ -895,109 +1024,82 @@ async function main() {
       create: pr,
     });
   }
-  console.log(`Seeded ${projectsData.length} portfolio case studies.`);
+  console.log(`Seeded ${projectsData.length} audited portfolio entries.`);
 
-  // 6. Seed Blog Posts
+  // 6. Seed Insights / Blog Posts (Authored honestly by Adimire Engineering Team)
   const blogsData = [
     {
-      slug: 'the-rise-of-spatial-ui-in-enterprise-software',
-      title: 'The Rise of Spatial UI: Why Enterprise Software is Abandoning Flat Design',
-      excerpt: 'How spatial computing depth, layered glassmorphism, and 3D micro-interactions are transforming complex enterprise workflows into intuitive, cognitive-friendly interfaces.',
-      content: `Enterprise software has long been plagued by dense tables, claustrophobic dashboards, and cognitive exhaustion. For over a decade, flat design stripped interfaces of depth cues, requiring users to decode visual hierarchies purely through typography and borders.
+      slug: 'architecting-modular-monoliths-for-fast-growing-platforms',
+      title: 'Why the Modular Monolith Beats Microservices for Emerging Software Platforms',
+      excerpt: 'A pragmatic architectural analysis of why clean TypeScript modules and shared ACID schemas accelerate delivery while lowering operational complexity.',
+      content: `Over-splitting a young software product into dozens of microservices often slows down small engineering teams with distributed debugging, network latency, and duplicated configuration.
 
-Today, inspired by spatial computing paradigms pioneered by Apple VisionOS and leading-edge web technologies like WebGL and Three.js, software architecture is undergoing a quiet revolution: **Spatial UI**.
+At Adimire Ent, we advocate **The Modular Monolith First**.
 
-### 1. Depth as an Information Hierarchy
-In traditional flat dashboards, 20 different widgets compete for equal visual prominence. Spatial interfaces introduce a Z-axis:
-- Primary operational focus sits on elevated, luminous glass layers.
-- Background telemetry resides on recessed, dark navy surfaces.
-- Ambient illumination and soft dynamic shadows convey state changes naturally without jarring popups.
-
-### 2. Micro-Interactions that Signal System State
-When an enterprise operator interacts with a financial ledger or a hospital bed tracking node, subtle haptic-like visual resistance, glowing border reactions, and physics-based card movements confirm receipt of input before server roundtrips complete.
-
-### 3. Spatial Software at Adimire Ent
-At Adimire, we do not view 3D as a decorative gimmick. Whether engineering our **PropSpace Real Estate Suite** or our **MedPulse Hospital OS**, spatial depth helps operators process hundreds of data points simultaneously with zero visual fatigue.`,
-      coverImage: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80',
-      author: 'Sameer Joshi, Head of Creative Tech',
+### Key Architectural Principles
+1. **Strict Domain Boundaries**: Authentication, Inquiries, Content CMS, and Careers expose clear TypeScript service interfaces rather than tangled cross-module imports.
+2. **ACID Transactional Integrity**: Related updates—such as creating a user inquiry alongside an audit log entry—execute atomically within one database engine.
+3. **Clean Extraction Later**: When a compute-heavy workload (such as document OCR or ML inference) genuinely demands independent scaling, clean module boundaries make extracting it straightforward.`,
+      coverImage: '/images/cloud-technology.webp',
+      author: 'Adimire Engineering Team',
       readTime: '6 min read',
-      tags: JSON.stringify(['Spatial UI', 'Design Systems', 'Three.js', 'Enterprise UX']),
-      category: 'Design & UX',
+      tags: JSON.stringify(['Architecture', 'TypeScript', 'Prisma', 'PostgreSQL']),
+      category: 'Engineering',
       isPublished: true,
       publishedAt: new Date(),
     },
     {
-      slug: 'architecting-modular-monoliths-for-fast-growing-platforms',
-      title: 'Why the Modular Monolith Beats Microservices for Early Stage Enterprise Software',
-      excerpt: 'A pragmatic architectural analysis of why starting with a clean modular monolith accelerates time-to-market, simplifies transactional integrity, and lowers cloud bills.',
-      content: `The tech industry has spent the last 8 years over-engineering solutions. Teams with 5 developers routinely attempt to build 20 independent microservices connected by Kafka, only to find themselves drowning in distributed transaction failures, network latency, and sky-high AWS bills.
+      slug: 'spatial-ui-and-performance-restraint-on-the-modern-web',
+      title: '3D WebGL with Discipline: Balancing Visual Craft and Core Web Vitals',
+      excerpt: 'How to pair selective React Three Fiber scenes with strict DPR limits, lazy mounting, and reduced-motion fallbacks so premium design never hurts mobile speed.',
+      content: `Interactive WebGL elevates enterprise storytelling when used selectively to illustrate software topology, cloud layers, and data flow. However, unbounded 3D loops can drain laptop batteries and block mobile page interaction.
 
-At Adimire Ent, our engineering doctrine advocates for **The Modular Monolith First**.
-
-### What is a True Modular Monolith?
-A modular monolith is NOT spaghetti code. It is an architecture where:
-1. Each business domain (e.g., Billing, Inventory, Authentication) has strict boundary isolation.
-2. Inter-module communication occurs via defined TypeScript interfaces and domain services, not direct internal table queries.
-3. Code resides in a single, high-velocity repository sharing a unified database schema.
-
-### The Concrete Advantages
-- **Instant Local Development**: A new engineer can run the entire platform locally in 30 seconds with a single command.
-- **ACID Transactions by Default**: No need for two-phase commit sagas when creating an invoice and updating stock.
-- **Zero Network Serialization Overhead**: In-process function calls execute in microseconds.
-- **Effortless Future Extraction**: When a single module (such as video transcoding or OCR extraction) reaches genuine high scale, its strict boundaries make extracting it into a separate microservice straightforward and low-risk.`,
-      coverImage: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80',
-      author: 'Vikram Deshmukh, Chief Architect',
-      readTime: '8 min read',
-      tags: JSON.stringify(['Architecture', 'Node.js', 'Prisma', 'Microservices', 'PostgreSQL']),
-      category: 'Engineering',
+### Our WebGL Engineering Checklist
+- **Capability Detection**: Automatically detect \`prefers-reduced-motion\`, smaller mobile viewports, and missing WebGL contexts to serve lightweight SVG/editorial fallbacks.
+- **Lazy Hydration**: Load Three.js bundles asynchronously with \`next/dynamic({ ssr: false })\` and render frames only when the canvas enters the viewport.
+- **Clamped Pixel Ratios**: Cap device pixel ratio at \`[1, 1.5]\` to keep frames smooth across Retina displays without unnecessary GPU fill-rate load.`,
+      coverImage: '/images/modern-architecture.webp',
+      author: 'Adimire Engineering Team',
+      readTime: '5 min read',
+      tags: JSON.stringify(['Three.js', 'WebGL', 'Performance', 'UI/UX']),
+      category: 'Design & UX',
       isPublished: true,
       publishedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
     },
     {
-      slug: 'agritech-digitization-challenges-indian-farming',
-      title: 'Digitizing the Farmgate: Overcoming Logistics and Trust Hurdles in Agritech',
-      excerpt: 'Lessons learned building KisanSetu: How voice-first interfaces, transparent mandi indexing, and escrow settlement are finally bridging the rural-urban technology gap.',
-      content: `India's agriculture represents over 18% of GDP and employs nearly half the national workforce, yet rural farmers continue to face crippling price opacity at traditional APMC mandis.
+      slug: 'server-enforced-rbac-and-row-level-security-in-nextjs',
+      title: 'Defense in Depth: Implementing Server-Enforced RBAC and Row Level Security',
+      excerpt: 'Why hiding buttons in React is never authorization—and how edge middleware, server route checks, and PostgreSQL RLS protect multi-role applications.',
+      content: `Checking \`user.role === 'ADMIN'\` solely inside a frontend component only hides a button; anyone inspecting network traffic can still invoke unprotected API endpoints directly.
 
-When we engineered **Adimire KisanSetu**, we realized that standard Silicon Valley mobile UI patterns fail completely in rural field environments.
-
-### Lesson 1: Voice and Dialect Over Complex Forms
-A farmer examining crops under the midday sun cannot navigate a 6-step text form. KisanSetu incorporates regional voice transcription so a farmer can simply speak: *"I have 4 tons of grade-A onions harvesting this Friday in Nashik,"* and the system automatically structures the listing.
-
-### Lesson 2: Trust is Built on Guaranteed Escrow
-Farmers have been burned for generations by middlemen promising payments that take months to arrive. By integrating instant institutional buyer escrow accounts, the farmer receives guaranteed bank transfer notification the instant produce weight is verified at the pickup truck.
-
-### The Future of Rural Digital Commerce
-Technology will only succeed in agriculture when it respects field realities and provides tangible financial improvements within the very first transaction cycle.`,
-      coverImage: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1200&q=80',
-      author: 'Ananya Patil, Agritech Product Lead',
-      readTime: '5 min read',
-      tags: JSON.stringify(['AgriTech', 'Rural Economy', 'Mobile UX', 'Supply Chain']),
-      category: 'Industry Insights',
+### Three Mandatory Authorization Layers
+1. **Edge Route Guards**: Next.js middleware inspects verified JWT session claims before rendering protected \`/admin\` or \`/dashboard\` segments.
+2. **Server Handler Validation**: Every API handler re-queries fresh user state and enforces role permissions (never trusting client-submitted \`role\` fields on profile updates or signup).
+3. **Database Row Level Security (RLS)**: PostgreSQL policies guarantee that even direct query layers enforce tenant and user ownership boundaries.`,
+      coverImage: '/images/enterprise-partnership.webp',
+      author: 'Adimire Engineering Team',
+      readTime: '7 min read',
+      tags: JSON.stringify(['Cybersecurity', 'RBAC', 'Next.js', 'Supabase RLS']),
+      category: 'Security',
       isPublished: true,
-      publishedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+      publishedAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
     },
     {
-      slug: 'ai-agents-vs-chatbots-the-next-decade-of-automation',
-      title: 'Beyond Chatbots: How Autonomous AI Agents Execute Real Business Operations',
-      excerpt: 'Static chatbots answered FAQ questions. Next-gen autonomous AI agents parse invoices, negotiate vendor delivery timelines, and update ERP ledgers without human intervention.',
-      content: `The era of the simple FAQ chatbot is dead. Businesses no longer want conversational widgets that regurgitate canned responses. What modern enterprises need are **action-oriented AI agents** capable of reading unformatted inputs, making probabilistic decisions, and executing API calls across legacy systems.
+      slug: 'agritech-digitization-offline-first-patterns',
+      title: 'Designing Offline-Resilient Mobile Workflows for Agricultural Networks',
+      excerpt: 'Practical lessons in reducing form friction, validating inputs locally, and building dependable mobile tools for variable cellular connectivity.',
+      content: `Rural logistics and farmgate markets cannot assume uninterrupted high-speed connectivity. Software designed only for studio Wi-Fi breaks immediately in the field.
 
-### Anatomy of an Autonomous Agent
-An intelligent agent consists of four core building blocks:
-1. **Perception**: Extracting intent from unstructured emails, WhatsApp voice notes, or scanned bills.
-2. **Context Engine (RAG)**: Grounding decisions on private company databases and historic pricing agreements.
-3. **Reasoning & Tool Selection**: Determining which specific API (e.g. create PO, verify tax ID, send approval prompt) to trigger.
-4. **Safety Guardrails**: Human-in-the-loop triggers whenever transaction values exceed predefined risk thresholds.
-
-At Adimire, our AI solutions division is already deploying these autonomous workflows across healthcare scheduling, real estate lead triage, and supply chain re-ordering.`,
-      coverImage: 'https://images.unsplash.com/photo-1677442136019-21780efad99a?auto=format&fit=crop&w=1200&q=80',
-      author: 'Rohan Sen, AI Research Lead',
-      readTime: '7 min read',
-      tags: JSON.stringify(['Artificial Intelligence', 'LLM Agents', 'Automation', 'Enterprise AI']),
-      category: 'AI & Automation',
+### Field-First Mobile Design
+- **Local Queue Persistence**: Store form drafts and critical catalog reads in local SQLite storage before syncing securely over HTTPS when connectivity returns.
+- **Minimalist Screens**: Prioritize high-contrast typography, concise choices, and clear confirmation banners over dense desktop-ported tables.`,
+      coverImage: '/images/logistics-industry.webp',
+      author: 'Adimire Engineering Team',
+      readTime: '5 min read',
+      tags: JSON.stringify(['Mobile UX', 'Offline Sync', 'AgriTech', 'Architecture']),
+      category: 'Product Engineering',
       isPublished: true,
-      publishedAt: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000),
+      publishedAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
     },
   ];
 
@@ -1008,151 +1110,145 @@ At Adimire, our AI solutions division is already deploying these autonomous work
       create: b,
     });
   }
-  console.log(`Seeded ${blogsData.length} blog posts.`);
+  console.log(`Seeded ${blogsData.length} technical insights.`);
 
-  // 7. Seed Career Openings
+  // 7. Seed Accurate Careers & Internships (NO guaranteed PPO / NO fabricated perks or stipends)
+  const canonicalCareerSlugs = [
+    'senior-full-stack-engineer',
+    'ui-ux-product-designer',
+    'ai-ml-solutions-engineer',
+    'frontend-developer-intern',
+    'devops-cloud-engineer',
+  ];
+
+  await prisma.careerOpening.deleteMany({
+    where: { slug: { notIn: canonicalCareerSlugs } },
+  });
+
   const careersData = [
     {
       slug: 'senior-full-stack-engineer',
-      title: 'Senior Full-Stack Engineer (Next.js & Node.js)',
-      department: 'Engineering',
-      location: 'Pune, India / Hybrid / Remote',
+      title: 'Full-Stack Software Engineer (Next.js & TypeScript)',
+      department: 'Core Engineering',
+      location: 'Narhe, Pune / Hybrid',
       type: 'FULL_TIME',
-      experience: '4–7 Years',
-      description: 'We are seeking an exceptional Senior Full-Stack Engineer to lead the architecture and development of our flagship software products (PropSpace, KisanSetu, MedPulse). You will work directly with our leadership to build scalable, spatial web platforms.',
+      experience: '2–5 Years',
+      description: 'Join our Narhe, Pune engineering team to design, build, and maintain full-stack Next.js, TypeScript, and PostgreSQL web platforms with clean security and testing practices.',
       requirements: JSON.stringify([
-        'Deep mastery of Next.js 14/15, TypeScript, React Server Components, and Tailwind CSS',
-        'Strong backend experience with Node.js, Prisma, PostgreSQL, and Redis caching',
-        'Proven track record of designing high-scale REST & GraphQL APIs with clean architectural patterns',
-        'Familiarity with WebGL, Three.js, or complex Framer Motion animation physics is a strong plus',
-        'Passionate about writing clean, self-documenting code with comprehensive automated tests'
+        'Strong hands-on proficiency in TypeScript, React 18, and Next.js App Router',
+        'Experience designing relational schemas and APIs with Prisma and PostgreSQL',
+        'Solid understanding of authentication, RBAC authorization, and input validation',
+        'Familiarity with Tailwind CSS and accessible responsive frontend craft',
       ]),
       responsibilities: JSON.stringify([
-        'Architect end-to-end features for core enterprise products and high-profile client applications',
-        'Optimize database queries, indexing, and edge caching for sub-second global response times',
-        'Mentor junior developers and participate in thorough peer code reviews',
-        'Collaborate with UI/UX designers to translate Figma spatial concepts into pixel-perfect code'
+        'Build modular frontend pages, API routes, and administrative tools',
+        'Participate in code reviews, type safety improvements, and performance testing',
+        'Collaborate with designers and project stakeholders on clear technical specs',
       ]),
       perks: JSON.stringify([
-        'Competitive salary with generous performance bonuses and equity options',
-        'Top-of-the-line Apple Silicon MacBook Pro hardware setup',
-        'Flexible hybrid or remote work arrangements',
-        'Annual learning stipend for conferences, courses, and certifications',
-        'Comprehensive health insurance for you and your dependents'
+        'Direct architectural ownership on real web and SaaS engineering projects',
+        'Structured code reviews and collaborative Pune workspace environment',
+        'Transparent growth path aligned with project contributions',
       ]),
       isActive: true,
     },
     {
-      slug: 'spatial-ui-ux-designer',
-      title: 'Senior Spatial UI/UX & Product Designer',
-      department: 'Design & Creative',
-      location: 'Pune, India / Hybrid',
+      slug: 'ui-ux-product-designer',
+      title: 'UI/UX & Digital Product Designer',
+      department: 'Design & Experience',
+      location: 'Narhe, Pune / Hybrid',
       type: 'FULL_TIME',
-      experience: '3–6 Years',
-      description: 'Design the future of spatial computing and digital enterprise interfaces. You will craft layered glassmorphic design systems, 3D interaction physics, and world-class product experiences for our global clientele.',
+      experience: '2–4 Years',
+      description: 'Craft refined editorial interfaces, design systems, and clean dashboard workflows in Figma for client web applications and internal software suites.',
       requirements: JSON.stringify([
-        'Extensive portfolio demonstrating mastery of modern digital interfaces (Linear, Apple, Vercel aesthetic)',
-        'Expertise in Figma design systems, auto-layout, variables, and interactive component prototyping',
-        'Understanding of 3D design tools (Blender, Spline) and how 3D translates into WebGL/Three.js',
-        'Strong grasp of visual hierarchy, typography, dark mode ergonomics, and micro-interactions',
-        'Ability to communicate design rationales clearly to engineers and executive stakeholders'
+        'Portfolio showcasing clean, modern web applications and component systems in Figma',
+        'Strong command of typography hierarchy, whitespace, and accessibility contrast',
+        'Practical understanding of how Figma tokens map to Tailwind CSS',
       ]),
       responsibilities: JSON.stringify([
-        'Own the visual language and design system tokens for Adimire Ent and its flagship software products',
-        'Produce interactive prototypes that showcase realistic gesture physics and spatial depth',
-        'Conduct usability sessions and iterate rapidly based on qualitative user feedback',
-        'Work hand-in-hand with frontend developers to ensure 100% design fidelity in production'
+        'Create wireframes, design tokens, and interactive prototypes for client & internal apps',
+        'Partner closely with frontend engineers to maintain design precision in code',
+        'Conduct usability walkthroughs and simplify complex multi-step user journeys',
       ]),
       perks: JSON.stringify([
-        'Competitive compensation package with design innovation incentives',
-        'High-end 4K Studio Display and Apple hardware',
-        'Collaborative, ego-free design culture that celebrates creative risks',
-        'Generous paid time off and annual design retreats'
+        'High-impact design ownership from discovery through shipped product',
+        'Close collaboration with engineering teams',
+        'Supportive studio environment in Narhe, Pune',
       ]),
       isActive: true,
     },
     {
       slug: 'ai-ml-solutions-engineer',
-      title: 'AI/ML Solutions & Agentic Systems Engineer',
-      department: 'AI & Data Science',
-      location: 'Pune, India / Remote',
+      title: 'AI & Automation Software Engineer',
+      department: 'Intelligent Systems',
+      location: 'Narhe, Pune / Hybrid',
       type: 'FULL_TIME',
-      experience: '3–5 Years',
-      description: 'Build autonomous AI agents, enterprise RAG pipelines, and predictive machine learning models integrated directly into our commercial software suites.',
+      experience: '1–4 Years',
+      description: 'Engineer grounded retrieval (RAG) workflows, structured document processing APIs, and safe LLM integrations backed by Python and TypeScript services.',
       requirements: JSON.stringify([
-        'Strong proficiency with Python, LangChain/LlamaIndex, OpenAI/Anthropic/Gemini APIs, and HuggingFace',
-        'Hands-on experience deploying vector databases (Pinecone, Qdrant, pgvector) with optimized embeddings',
-        'Solid background in fine-tuning open-source LLMs and setting up robust evaluation guardrails',
-        'Experience building production REST APIs with FastAPI and containerizing with Docker',
-        'Understanding of enterprise data security, PII redaction, and compliance frameworks'
+        'Experience building Python (FastAPI) or TypeScript backend services',
+        'Practical understanding of embeddings, vector search, and structured JSON extraction',
+        'Focus on validation guardrails, PII protection, and reliable error handling',
       ]),
       responsibilities: JSON.stringify([
-        'Design and deploy intelligent LLM agents capable of autonomous multi-step tool execution',
-        'Implement low-latency document extraction and OCR pipelines for healthcare and banking clients',
-        'Benchmark and optimize model inference costs, latency, and hallucination rates',
-        'Collaborate with software teams to integrate AI capabilities seamlessly into web and mobile apps'
+        'Design and integrate document indexing and retrieval pipelines cleanly into web apps',
+        'Build evaluation test suites to benchmark output schema accuracy',
+        'Maintain clear security and API cost boundaries across deployments',
       ]),
       perks: JSON.stringify([
-        'Attractive compensation with cloud GPU computing allowances for personal research',
-        'Direct involvement in cutting-edge enterprise AI deployments',
-        'Support for publishing technical papers and speaking at major AI conferences'
+        'Focused applied engineering rather than hype-driven experimentation',
+        'Opportunity to ship complete AI features into real web applications',
+        'Collaborative team culture in Pune',
       ]),
       isActive: true,
     },
     {
       slug: 'frontend-developer-intern',
-      title: 'Frontend Developer Intern (React & Next.js)',
-      department: 'Engineering (Internship)',
-      location: 'Pune, India / On-Site or Hybrid',
+      title: 'Frontend Development Intern (React & Next.js)',
+      department: 'Engineering Internship',
+      location: 'Narhe, Pune (On-Site / Hybrid)',
       type: 'INTERNSHIP',
-      experience: '0–1 Year / Freshers Welcome',
-      description: 'A paid 6-month intensive internship for passionate emerging developers eager to master Next.js, TypeScript, Tailwind CSS, and modern interactive animation under the mentorship of senior engineers. High probability of PPO (Pre-Placement Offer).',
+      experience: 'Students & Recent Graduates',
+      description: 'A structured training and project internship focused on practical React, TypeScript, Tailwind CSS, and Next.js development under senior developer mentorship. Note: Selection for future full-time roles is evaluated strictly on performance and open headcount; no PPO or placement guarantee is implied.',
       requirements: JSON.stringify([
-        'Solid foundational knowledge of HTML, modern JavaScript (ES6+), CSS, and React basics',
-        'Familiarity with Git and GitHub collaborative workflows',
-        'Enthusiasm for building visually polished, responsive web interfaces',
-        'Curiosity to learn Next.js App Router, Tailwind CSS, and Framer Motion',
-        'Strong problem-solving attitude and eagerness to receive constructive feedback'
+        'Working fundamentals of HTML, CSS, JavaScript (ES6+), and React components',
+        'Basic familiarity with Git version control and REST API consumption',
+        'Willingness to write clean code, accept code review feedback, and learn systematically',
       ]),
       responsibilities: JSON.stringify([
-        'Assist in building modular UI components for client websites and internal products',
-        'Implement responsive mobile layouts and cross-browser bug fixes',
-        'Write clean, well-commented code following team style guidelines',
-        'Participate in daily standups and sprint planning sessions'
+        'Implement responsive UI components and test cross-browser layout behavior',
+        'Assist engineers with bug fixes, form validation, and documentation',
+        'Participate in structured sprint standups and review sessions',
       ]),
       perks: JSON.stringify([
-        'Generous monthly stipend (₹25,000 – ₹35,000 / month)',
-        'Direct 1-on-1 mentorship from senior tech leads',
-        'Fast-track full-time employment conversion upon internship completion',
-        'Free team lunches, snacks, and collaborative workspace perks'
+        'Hands-on code review and guided mentorship on real software practices',
+        'Exposure to TypeScript, Next.js App Router, Tailwind CSS, and Git workflows',
+        'Official internship completion certificate upon successful term completion',
       ]),
       isActive: true,
     },
     {
       slug: 'devops-cloud-engineer',
-      title: 'DevOps & Cloud Infrastructure Engineer',
+      title: 'Cloud & DevOps Engineer',
       department: 'Infrastructure',
-      location: 'Pune, India / Remote',
+      location: 'Narhe, Pune / Hybrid',
       type: 'FULL_TIME',
-      experience: '3–5 Years',
-      description: 'Manage our multi-cloud Kubernetes clusters, automated CI/CD pipelines, and zero-trust infrastructure security across AWS and GCP environments.',
+      experience: '2–4 Years',
+      description: 'Build and maintain reproducible CI/CD pipelines, Dockerized environments, PostgreSQL backups, and cloud deployment security across client applications.',
       requirements: JSON.stringify([
-        'Proficiency in Terraform for Infrastructure as Code (IaC)',
-        'Production experience managing Kubernetes (EKS/GKE), Helm charts, and ingress controllers',
-        'Hands-on expertise with GitHub Actions, Docker, and zero-downtime deployment strategies',
-        'Experience configuring Prometheus, Grafana, Loki, and automated alerting systems',
-        'Knowledge of database replication, automated backup policies, and disaster recovery'
+        'Experience configuring GitHub Actions, Docker containers, and reverse proxies (Nginx)',
+        'Working knowledge of AWS/GCP/Vercel/Supabase deployment architectures',
+        'Solid Linux fundamentals, TLS management, and database backup automation',
       ]),
       responsibilities: JSON.stringify([
-        'Maintain 99.95%+ uptime across all client applications and internal software platforms',
-        'Automate container build, test, and release pipelines for instant developer shipping velocity',
-        'Audit cloud resource utilization and execute ongoing infrastructure cost optimizations',
-        'Implement security compliance controls and participate in routine penetration testing audits'
+        'Maintain reliable CI build/test checks and deployment workflows',
+        'Configure database backups, environment secret boundaries, and uptime checks',
+        'Support engineering teams with clean container and cloud setups',
       ]),
       perks: JSON.stringify([
-        'Competitive salary and on-call compensation premiums',
-        'Top-tier Apple hardware and home office ergonomics budget',
-        'Complete certification sponsorship (AWS Solutions Architect, CKA, etc.)'
+        'Direct influence over infrastructure architecture and security practices',
+        'Modern TypeScript & Postgres engineering stack',
+        'Collaborative Pune office culture',
       ]),
       isActive: true,
     },
@@ -1165,140 +1261,108 @@ At Adimire, our AI solutions division is already deploying these autonomous work
       create: c,
     });
   }
-  console.log(`Seeded ${careersData.length} career openings.`);
+  console.log(`Seeded ${careersData.length} accurate career openings.`);
 
-  // 8. Seed Sample Leads (To ensure Admin Lead Management is fully testable immediately)
-  const leadsData = [
-    {
-      fullName: 'Vikram Singhania',
-      email: 'vikram@singhaniagroup.com',
-      phone: '+91 98220 12345',
-      company: 'Singhania Real Estate Developers',
-      service: 'Custom Software Development',
-      budget: '$15,000 - $30,000',
-      message: 'We are launching three township residential towers in Pune and need an interactive 3D spatial booking platform and CRM for our 120-agent network.',
-      status: 'IN_DISCUSSION',
-      assignedTo: 'Sameer Joshi',
-      notes: 'Initial discovery call completed on Nov 8. Client requested customized demo of PropSpace with virtual 3D floor plans.',
-    },
-    {
-      fullName: 'Dr. Radhika Nair',
-      email: 'rnair@metrocarehospitals.org',
-      phone: '+91 94470 56789',
-      company: 'MetroCare Multi-Speciality Hospitals',
-      service: 'AI Solutions',
-      budget: '$25,000 - $50,000',
-      message: 'Looking to replace our legacy hospital software across 2 locations (600 beds total). Need modern OPD appointment queuing, EHR records, and ABDM compliance.',
-      status: 'PROPOSAL_SENT',
-      assignedTo: 'Vikram Deshmukh',
-      notes: 'Sent detailed RFP response and security compliance package on Nov 6. Follow-up meeting scheduled for Thursday.',
-    },
-    {
-      fullName: 'Kishore Bhende',
-      email: 'kishore@maharashtraagri.co',
-      phone: '+91 98901 23456',
-      company: 'Kisan Samruddhi Producer Co.',
-      service: 'Mobile Application Development',
-      budget: '$10,000 - $20,000',
-      message: 'We represent 8,500 onion and soybean farmers across Maharashtra. We need a direct marketplace app with regional Marathi voice search and mandi price alerts.',
-      status: 'NEW',
-      assignedTo: null,
-      notes: 'High priority lead. Requires immediate phone follow-up within 24 hours.',
-    },
-    {
-      fullName: 'Elena Rostova',
-      email: 'elena@veloxfin.io',
-      phone: '+44 20 7946 0912',
-      company: 'Velox Global FinTech',
-      service: 'Cloud Computing',
-      budget: '$30,000 - $60,000',
-      message: 'Migrating our UK microservices to automated Kubernetes with SOC2 compliance. Require DevOps architectural guidance and CI/CD automation.',
-      status: 'WON',
-      assignedTo: 'Vikram Deshmukh',
-      notes: 'Contract signed! Onboarding phase initiated with kickoff sprint planned next Monday.',
-    },
-  ];
+  // 8. Clean fabricated legacy leads/demos and ensure honest Client evaluation records exist
+  const existingClientLead = await prisma.lead.findFirst({
+    where: { userId: demoClient.id },
+  });
 
-  for (const l of leadsData) {
-    const createdLead = await prisma.lead.create({
+  if (!existingClientLead) {
+    await prisma.lead.create({
       data: {
-        ...l,
+        userId: demoClient.id,
+        fullName: 'Demo Client Account',
+        email: 'client@adimire.com',
+        phone: '+91 9766188988',
+        company: 'Evaluation Workspace',
+        service: 'Web Development',
+        budget: 'Under $15,000',
+        message: 'Sample evaluation inquiry connected to the demo CLIENT dashboard so you can inspect how submitted inquiries appear for authenticated users.',
+        source: 'seed_demo',
+        status: 'IN_DISCUSSION',
+        assignedTo: adminUser.name,
+        notes: 'Sample evaluation record.',
         activities: {
-          create: [
-            {
-              action: 'Lead Created',
-              notes: 'Lead captured through online project inquiry form.',
-              performedBy: 'System',
-            },
-            {
-              action: 'Status Updated',
-              notes: `Lead updated to status: ${l.status}`,
-              performedBy: 'System',
-            },
-          ],
+          create: {
+            action: 'Inquiry Logged',
+            notes: 'Initial evaluation inquiry seeded for Client Dashboard demonstration.',
+            performedBy: 'System Seed',
+          },
         },
       },
     });
   }
-  console.log(`Seeded ${leadsData.length} leads.`);
 
-  // 9. Seed Sample Demo Requests
-  const demosData = [
-    {
-      fullName: 'Arjun Mehta',
-      email: 'arjun@mehtarealty.com',
-      phone: '+91 98200 44556',
-      company: 'Mehta Skyline Builders',
-      product: 'Adimire PropSpace™',
-      teamSize: '25-50 users',
-      preferredDate: '2026-11-15',
-      message: 'Interested in the 3D unit selector and WhatsApp automated payment reminders for our upcoming luxury township.',
-      status: 'CONFIRMED',
-      notes: 'Demo booked on Google Meet. Calendar invite sent.',
-    },
-    {
-      fullName: 'Pooja Iyer',
-      email: 'pooja.iyer@sanjivanicare.in',
-      phone: '+91 97654 33221',
-      company: 'Sanjivani Life Sciences',
-      product: 'Adimire MedPulse™ EHR',
-      teamSize: '100+ users',
-      preferredDate: '2026-11-18',
-      message: 'Need a demo for our medical superintendents focusing on the emergency ICU bed transfer workflow.',
-      status: 'PENDING',
-      notes: 'Waiting for client to confirm available time slot.',
-    },
-    {
-      fullName: 'Dinesh Sawant',
-      email: 'dinesh@krishicoop.org',
-      phone: '+91 94220 88990',
-      company: 'Sahyadri Agri Federation',
-      product: 'Adimire KisanSetu™',
-      teamSize: '50-100 users',
-      preferredDate: '2026-11-20',
-      message: 'Requesting walk-through of the bulk buyer escrow payment module and cold storage logistics tracking.',
-      status: 'PENDING',
-      notes: 'Inquiry received through product page CTA.',
-    },
-  ];
+  const existingUpdate = await prisma.projectUpdate.findFirst({
+    where: { userId: demoClient.id },
+  });
 
-  for (const d of demosData) {
-    await prisma.demoRequest.create({
-      data: d,
+  if (!existingUpdate) {
+    await prisma.projectUpdate.createMany({
+      data: [
+        {
+          userId: demoClient.id,
+          projectName: 'Adimire Sample Client Workspace',
+          status: 'IN_PROGRESS',
+          milestone: 'Phase 1 — Architecture & RBAC Verification',
+          summary: 'Demonstration project update entry showing how administrators publish milestone progress directly to a client account.',
+          updatedBy: adminUser.name,
+        },
+        {
+          userId: demoClient.id,
+          projectName: 'Adimire Sample Client Workspace',
+          status: 'DISCOVERY',
+          milestone: 'Discovery & Requirements Sign-off',
+          summary: 'Initial technical discovery checklist completed for demonstration workspace.',
+          updatedBy: adminUser.name,
+        },
+      ],
     });
   }
-  console.log(`Seeded ${demosData.length} demo requests.`);
 
-  // 10. Seed Site Settings
+  // Delete clearly fabricated sample leads/demos from v1 seed if untouched
+  await prisma.lead.deleteMany({
+    where: {
+      email: {
+        in: [
+          'vikram@singhaniagroup.com',
+          'rnair@metrocarehospitals.org',
+          'kishore@maharashtraagri.co',
+          'elena@veloxfin.io',
+        ],
+      },
+    },
+  });
+
+  await prisma.demoRequest.deleteMany({
+    where: {
+      email: {
+        in: [
+          'arjun@mehtarealty.com',
+          'pooja.iyer@sanjivanicare.in',
+          'dinesh@krishicoop.org',
+        ],
+      },
+    },
+  });
+
+  // 9. Site Settings (Verified Company Facts Only)
   const settingsData = [
-    { key: 'site_title', value: 'Adimire Ent — Next-Generation Digital Experience & IT Solutions' },
-    { key: 'site_tagline', value: 'Engineering the Future of Digital Business' },
+    { key: 'site_title', value: 'Adimire Ent — Software Engineering, Cloud & AI Systems' },
+    { key: 'site_tagline', value: 'Transforming Ideas Into Intelligent Digital Solutions' },
     { key: 'contact_email', value: 'hrd@adimire.com' },
     { key: 'contact_phone', value: '+91 9766188988 / +91 9975960000' },
     { key: 'office_address', value: 'Office No. 201, Navale Icon, Near Navale Bridge, Narhe, Pune – 411041' },
     { key: 'website_url', value: 'https://www.adimire.com' },
-    { key: 'meta_description', value: 'Adimire Ent is a world-class IT services, software products, and digital transformation company building spatial web experiences, enterprise software, and scalable platforms.' },
-    { key: 'announcement_banner', value: '🚀 Introducing PropSpace™ & KisanSetu™ — Next-generation spatial platforms for real estate and agriculture.' },
+    {
+      key: 'meta_description',
+      value: 'Adimire Ent is a Pune-based software engineering studio building custom web applications, mobile apps, AI workflows, cloud infrastructure, and SaaS platforms.',
+    },
+    {
+      key: 'announcement_banner',
+      value: 'Adimire Ent — Web, Mobile, AI, Cloud & Custom Software Engineering from Narhe, Pune.',
+    },
   ];
 
   for (const st of settingsData) {
@@ -1308,14 +1372,13 @@ At Adimire, our AI solutions division is already deploying these autonomous work
       create: st,
     });
   }
-  console.log(`Seeded ${settingsData.length} site settings.`);
 
-  console.log('--- Database Seeding Completed Successfully! ---');
+  console.log('--- Database Seed Completed Successfully! ---');
 }
 
 main()
   .catch((e) => {
-    console.error('Seed Error:', e);
+    console.error(e);
     process.exit(1);
   })
   .finally(async () => {

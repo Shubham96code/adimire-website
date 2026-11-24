@@ -1,6 +1,7 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import prisma from '@/lib/prisma';
 import { parseJsonSafe } from '@/lib/utils';
 import LeadForm from '@/components/forms/LeadForm';
@@ -11,6 +12,7 @@ import {
   Lightbulb,
   Award,
   ArrowRight,
+  ExternalLink,
 } from 'lucide-react';
 
 export const revalidate = 60;
@@ -20,10 +22,10 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     where: { slug: params.slug },
   });
 
-  if (!project) return { title: 'Case Study Not Found | Adimire Ent' };
+  if (!project) return { title: 'Project Not Found' };
 
   return {
-    title: `${project.title} | Adimire Ent Case Study`,
+    title: `${project.title} — Portfolio`,
     description: project.description,
   };
 }
@@ -37,8 +39,9 @@ export default async function PortfolioDetailPage({ params }: { params: { slug: 
     notFound();
   }
 
-  const results = parseJsonSafe<string[]>(project.results, []);
+  const highlights = parseJsonSafe<string[]>(project.results, []);
   const tech = parseJsonSafe<string[]>(project.techStack, []);
+  const screenshots = parseJsonSafe<string[]>(project.screenshots, []);
 
   const otherProjects = await prisma.project.findMany({
     where: { slug: { not: project.slug } },
@@ -47,121 +50,158 @@ export default async function PortfolioDetailPage({ params }: { params: { slug: 
   });
 
   return (
-    <div className="py-12 md:py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
+    <div className="py-12 md:py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+        <div>
           <Link
             href="/portfolio"
-            className="inline-flex items-center gap-2 text-xs font-mono text-text-secondary hover:text-accent-orange transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-mono text-slate-500 hover:text-[#2563EB] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to All Case Studies</span>
+            <span>Back to Portfolio</span>
           </Link>
         </div>
 
         {/* Hero */}
-        <div className="mb-16 md:mb-20">
-          <div className="flex flex-wrap items-center gap-3 mb-4">
-            <span className="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-accent-peach text-accent-orange border border-orange-200">
-              {project.industry}
-            </span>
-            <span className="text-xs font-mono text-text-secondary">{project.category}</span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-blue-50 text-[#2563EB] border border-blue-200">
+                {project.projectType.replace(/_/g, ' ')}
+              </span>
+              <span className="px-3 py-1 rounded-full text-xs font-mono bg-slate-100 text-slate-700">
+                Status: {project.status}
+              </span>
+              <span className="text-xs font-mono text-slate-500">
+                {project.industry} • {project.category}
+              </span>
+            </div>
+
+            <h1 className="text-3xl sm:text-5xl font-extrabold text-[#0A1628] leading-tight">
+              {project.title}
+            </h1>
+
+            <p className="text-xs font-mono text-slate-500">
+              Classification: <span className="text-[#0A1628] font-semibold">{project.clientName}</span>
+            </p>
+
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+              {project.description}
+            </p>
+
+            {project.liveUrl && (
+              <div className="pt-2">
+                <Link
+                  href={project.liveUrl}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0A1628] hover:bg-[#2563EB] text-white text-xs font-semibold transition-colors"
+                >
+                  <span>Open Related Demo / Blueprint</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            )}
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-text-primary leading-tight mb-4">
-            {project.title}
-          </h1>
-
-          <p className="text-sm font-mono text-text-secondary mb-6">
-            Client Organization: <span className="text-text-primary font-semibold">{project.clientName}</span>
-          </p>
-
-          <p className="text-base sm:text-xl text-text-secondary leading-relaxed max-w-4xl">
-            {project.description}
-          </p>
+          {/* Screenshots Showcase */}
+          <div className="lg:col-span-5 space-y-4">
+            {(screenshots.length > 0 ? screenshots : ['/images/modern-architecture.webp']).map((shot, idx) => (
+              <div
+                key={shot + idx}
+                className="relative aspect-[16/10] rounded-3xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100"
+              >
+                <Image
+                  src={shot}
+                  alt={`${project.title} preview ${idx + 1}`}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="object-cover"
+                />
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Challenge vs Solution */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
-          <div className="glass-panel rounded-3xl p-8 sm:p-10 border border-rose-200/60 shadow-glass-sm">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2.5 rounded-2xl bg-rose-50 text-rose-600 shadow-sm">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2.5 rounded-xl bg-rose-50 text-rose-600">
                 <AlertTriangle className="w-5 h-5" />
               </div>
-              <h3 className="text-xl font-bold text-text-primary">The Core Challenge</h3>
+              <h2 className="text-xl font-bold text-[#0A1628]">Core Problem Space</h2>
             </div>
-            <p className="text-sm sm:text-base text-text-secondary leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
               {project.challenge}
             </p>
           </div>
 
-          <div className="glass-panel-heavy rounded-3xl p-8 sm:p-10 border border-emerald-200/60 shadow-glass-md">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2.5 rounded-2xl bg-emerald-50 text-emerald-600 shadow-sm">
+          <div className="bg-white rounded-3xl p-8 border border-blue-200 shadow-sm">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2.5 rounded-xl bg-blue-50 text-[#2563EB]">
                 <Lightbulb className="w-5 h-5" />
               </div>
-              <h3 className="text-xl font-bold text-text-primary">The Engineered Solution</h3>
+              <h2 className="text-xl font-bold text-[#0A1628]">Engineered Solution</h2>
             </div>
-            <p className="text-sm sm:text-base text-text-secondary leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
               {project.solution}
             </p>
           </div>
         </div>
 
-        {/* Outcomes & Tech */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-20">
-          <div className="lg:col-span-7 glass-panel-heavy rounded-3xl p-8 sm:p-10 border border-white shadow-glass-md">
-            <div className="flex items-center gap-3 mb-6">
-              <Award className="w-6 h-6 text-accent-orange" />
-              <h3 className="text-2xl font-bold text-text-primary">Measured Outcomes</h3>
+        {/* Architectural Highlights & Tech Stack */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-7 bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-5">
+            <div className="flex items-center gap-2.5">
+              <Award className="w-5 h-5 text-[#2563EB]" />
+              <h2 className="text-xl font-bold text-[#0A1628]">Architectural Highlights</h2>
             </div>
-            <div className="space-y-4">
-              {results.map((r, i) => (
-                <div key={i} className="flex items-start gap-3 text-sm text-text-secondary">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <span className="text-text-primary font-medium">{r}</span>
+            <div className="space-y-3">
+              {highlights.map((h) => (
+                <div key={h} className="flex items-start gap-3 text-sm text-slate-700">
+                  <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+                  <span>{h}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="lg:col-span-5 glass-panel rounded-3xl p-8 border border-white shadow-glass-sm">
-            <h4 className="text-lg font-bold text-text-primary mb-4">Technologies Employed</h4>
-            <div className="flex flex-wrap gap-2 mb-6">
+          <div className="lg:col-span-5 bg-[#0A1628] text-white rounded-3xl p-8 space-y-5">
+            <h2 className="text-lg font-bold">Technologies Employed</h2>
+            <div className="flex flex-wrap gap-2">
               {tech.map((t) => (
                 <span
                   key={t}
-                  className="px-3 py-1.5 rounded-xl bg-white text-xs font-mono font-medium text-text-primary border border-slate-200 shadow-sm"
+                  className="px-3 py-1.5 rounded-xl bg-white/10 border border-white/10 text-xs font-mono"
                 >
                   {t}
                 </span>
               ))}
             </div>
-            <div className="p-4 rounded-2xl bg-white border border-slate-100 text-xs text-text-secondary leading-relaxed shadow-sm">
-              All infrastructure provisioned through automated CI/CD pipelines and monitored under continuous 24/7 SLA telemetry.
-            </div>
+            <p className="text-xs text-slate-300 leading-relaxed pt-2 border-t border-white/10">
+              This entry reflects verified capabilities implemented inside our codebase and prototype blueprints without fabricated external metrics.
+            </p>
           </div>
         </div>
 
         {/* Inquiry Form */}
-        <div className="max-w-3xl mx-auto mb-20">
-          <div className="text-center mb-8">
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-text-primary mb-2">
-              Ready to Achieve Similar Results?
-            </h3>
-            <p className="text-sm text-text-secondary">
-              Consult with our principal architects on designing a next-generation platform for your business.
+        <div className="max-w-3xl mx-auto">
+          <div className="text-center mb-8 space-y-2">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0A1628]">
+              Interested in a Similar Architecture?
+            </h2>
+            <p className="text-sm text-slate-600">
+              Adapt these proven patterns around your organization&apos;s workflows and security goals.
             </p>
           </div>
-          <LeadForm initialService={`Inquiry based on case study: ${project.title}`} />
+          <LeadForm initialService={project.category} source={`portfolio_${project.slug}`} />
         </div>
 
-        {/* Other Projects */}
-        <div className="pt-12 border-t border-slate-200">
-          <div className="flex items-center justify-between mb-8">
-            <h4 className="text-lg font-bold text-text-primary">Explore Additional Studies</h4>
-            <Link href="/portfolio" className="text-xs font-mono text-accent-orange hover:underline">
-              All Case Studies →
+        {/* Other Studies */}
+        <div className="pt-10 border-t border-slate-200 space-y-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-bold text-[#0A1628]">Additional Prototypes &amp; Reference Work</h3>
+            <Link href="/portfolio" className="text-xs font-mono text-[#2563EB] hover:underline">
+              All Portfolio Items →
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
@@ -169,17 +209,19 @@ export default async function PortfolioDetailPage({ params }: { params: { slug: 
               <Link
                 key={op.id}
                 href={`/portfolio/${op.slug}`}
-                className="glass-panel rounded-3xl p-6 border border-white hover:border-orange-200 transition-all flex flex-col justify-between glass-hover shadow-sm"
+                className="editorial-card p-6 flex flex-col justify-between group"
               >
                 <div>
-                  <span className="text-[10px] font-mono text-accent-orange uppercase mb-2 block font-semibold">
-                    {op.industry}
+                  <span className="text-[10px] font-mono text-[#2563EB] uppercase font-semibold block mb-1.5">
+                    {op.projectType.replace(/_/g, ' ')}
                   </span>
-                  <h5 className="font-bold text-text-primary text-base mb-1">{op.title}</h5>
-                  <p className="text-xs text-text-secondary line-clamp-2">{op.description}</p>
+                  <h4 className="font-bold text-[#0A1628] group-hover:text-[#2563EB] text-base mb-1.5">
+                    {op.title}
+                  </h4>
+                  <p className="text-xs text-slate-600 line-clamp-2">{op.description}</p>
                 </div>
-                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center gap-1 text-xs font-semibold text-accent-orange">
-                  <span>Read Study</span>
+                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center gap-1 text-xs font-semibold text-[#2563EB]">
+                  <span>Inspect Details</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>
               </Link>

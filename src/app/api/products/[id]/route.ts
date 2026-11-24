@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { getSessionFromRequest } from '@/lib/auth';
+import { requireApiRole } from '@/lib/rbac';
 
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
-  try {
-    const session = await getSessionFromRequest(req);
-    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const { user, errorResponse } = await requireApiRole(req, ['ADMIN', 'EDITOR']);
+  if (errorResponse) return errorResponse;
 
+  try {
     const body = await req.json();
     const updated = await prisma.product.update({
       where: { id: params.id },
@@ -18,25 +18,38 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
         overview: body.overview,
         status: body.status,
         priority: Number(body.priority) || 1,
-        isFeatured: body.isFeatured,
+        isFeatured: Boolean(body.isFeatured),
         demoUrl: body.demoUrl,
       },
     });
 
+    try {
+      await prisma.auditLog.create({
+        data: {
+          action: 'PRODUCT_UPDATED',
+          entity: 'Product',
+          entityId: updated.id,
+          performedBy: user.email,
+        },
+      });
+    } catch {
+      // ignore
+    }
+
     return NextResponse.json({ success: true, product: updated });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Failed to update product.' }, { status: 500 });
   }
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
-  try {
-    const session = await getSessionFromRequest(req);
-    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const { user, errorResponse } = await requireApiRole(req, ['ADMIN']);
+  if (errorResponse) return errorResponse;
 
+  try {
     await prisma.product.delete({ where: { id: params.id } });
-    return NextResponse.json({ success: true, message: 'Product deleted' });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ success: true, message: 'Product deleted.' });
+  } catch {
+    return NextResponse.json({ error: 'Failed to delete product.' }, { status: 500 });
   }
 }

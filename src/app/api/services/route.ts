@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { getSessionFromRequest } from '@/lib/auth';
+import { requireApiRole } from '@/lib/rbac';
 
 export async function GET() {
   try {
@@ -8,35 +8,55 @@ export async function GET() {
       orderBy: { order: 'asc' },
     });
     return NextResponse.json({ services });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Failed to fetch services.' }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
-  try {
-    const session = await getSessionFromRequest(req);
-    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const { user, errorResponse } = await requireApiRole(req, ['ADMIN', 'EDITOR']);
+  if (errorResponse) return errorResponse;
 
+  try {
     const body = await req.json();
+    if (!body.slug || !body.title || !body.shortDesc || !body.fullDesc) {
+      return NextResponse.json({ error: 'Slug, title, and descriptions are required.' }, { status: 400 });
+    }
+
     const service = await prisma.service.create({
       data: {
-        slug: body.slug,
-        title: body.title,
-        category: body.category || 'Core Engineering',
-        shortDesc: body.shortDesc,
-        fullDesc: body.fullDesc,
-        icon: body.icon || 'Sparkles',
+        slug: String(body.slug).trim().toLowerCase(),
+        title: String(body.title).trim(),
+        tagline: body.tagline ? String(body.tagline).trim() : null,
+        category: String(body.category || 'Core Engineering').trim(),
+        shortDesc: String(body.shortDesc).trim(),
+        fullDesc: String(body.fullDesc).trim(),
+        icon: String(body.icon || 'Sparkles').trim(),
+        layoutVariant: String(body.layoutVariant || 'standard'),
         features: typeof body.features === 'string' ? body.features : JSON.stringify(body.features || []),
         deliverables: typeof body.deliverables === 'string' ? body.deliverables : JSON.stringify(body.deliverables || []),
         pricingGuide: body.pricingGuide || null,
-        isFeatured: body.isFeatured ?? false,
+        isFeatured: Boolean(body.isFeatured),
         order: Number(body.order) || 0,
       },
     });
 
-    return NextResponse.json({ success: true, service });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    try {
+      await prisma.auditLog.create({
+        data: {
+          action: 'SERVICE_CREATED',
+          entity: 'Service',
+          entityId: service.id,
+          performedBy: user.email,
+        },
+      });
+    } catch {
+      // ignore
+    }
+
+    return NextResponse.json({ success: true, service }, { status: 201 });
+  } catch (error) {
+    console.error('Create service error:', error);
+    return NextResponse.json({ error: 'Failed to create service.' }, { status: 500 });
   }
 }

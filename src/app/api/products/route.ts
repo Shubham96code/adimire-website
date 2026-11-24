@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { getSessionFromRequest } from '@/lib/auth';
+import { requireApiRole } from '@/lib/rbac';
 
 export async function GET() {
   try {
@@ -8,36 +8,49 @@ export async function GET() {
       orderBy: { priority: 'asc' },
     });
     return NextResponse.json({ products });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Failed to fetch products.' }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
-  try {
-    const session = await getSessionFromRequest(req);
-    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const { user, errorResponse } = await requireApiRole(req, ['ADMIN', 'EDITOR']);
+  if (errorResponse) return errorResponse;
 
+  try {
     const body = await req.json();
     const product = await prisma.product.create({
       data: {
-        slug: body.slug,
-        name: body.name,
-        tagline: body.tagline,
-        category: body.category || 'PropTech',
-        overview: body.overview,
+        slug: String(body.slug).trim().toLowerCase(),
+        name: String(body.name).trim(),
+        tagline: String(body.tagline).trim(),
+        category: String(body.category || 'Prototype').trim(),
+        overview: String(body.overview).trim(),
         features: typeof body.features === 'string' ? body.features : JSON.stringify(body.features || []),
         techStack: typeof body.techStack === 'string' ? body.techStack : JSON.stringify(body.techStack || []),
         metrics: typeof body.metrics === 'string' ? body.metrics : JSON.stringify(body.metrics || []),
-        status: body.status || 'ACTIVE',
+        status: String(body.status || 'PROTOTYPE'),
         priority: Number(body.priority) || 1,
-        isFeatured: body.isFeatured ?? false,
+        isFeatured: Boolean(body.isFeatured),
         demoUrl: body.demoUrl || null,
       },
     });
 
-    return NextResponse.json({ success: true, product });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    try {
+      await prisma.auditLog.create({
+        data: {
+          action: 'PRODUCT_CREATED',
+          entity: 'Product',
+          entityId: product.id,
+          performedBy: user.email,
+        },
+      });
+    } catch {
+      // ignore
+    }
+
+    return NextResponse.json({ success: true, product }, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: 'Failed to create product.' }, { status: 500 });
   }
 }

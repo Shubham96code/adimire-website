@@ -331,8 +331,8 @@ export default function UnifiedInteractiveExperience({
                 floatingBadges={[
                   {
                     icon: Users2,
-                    label: '50+ Senior Full-Stack Engineers',
-                    sublabel: 'Silicon Valley & Mumbai Remote Pods',
+                    label: 'Focused Full-Stack Engineering',
+                    sublabel: 'Pune Engineering Center (Narhe)',
                     position: 'bottom-left',
                   },
                   {
@@ -712,7 +712,7 @@ export default function UnifiedInteractiveExperience({
           {/* Perks Row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
             {[
-              { icon: Laptop, title: 'Apple Hardware Setup', desc: 'Top-tier M-series MacBook Pro workstations with high-res studio displays.' },
+              { icon: Laptop, title: 'Modern Engineering Tooling', desc: 'Structured local and cloud development workflows with CI/CD checks and code review.' },
               { icon: Zap, title: 'Autonomy & Ownership', desc: 'Direct project ownership, zero bureaucracy, and engineering-led decision making.' },
               { icon: Heart, title: 'Health & Wellness', desc: 'Comprehensive health coverage for you and your family, plus wellness stipends.' },
               { icon: GraduationCap, title: 'Continuous Learning', desc: 'Annual education stipend for books, conferences, and certifications.' },
