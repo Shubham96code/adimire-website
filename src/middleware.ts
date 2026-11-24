@@ -23,7 +23,7 @@ export async function middleware(req: NextRequest) {
           new URL(session.role === 'CLIENT' ? '/dashboard' : '/admin', req.url)
         );
       }
-      return NextResponse.next();
+      return NextResponse.redirect(new URL('/login?next=/admin', req.url));
     }
 
     if (!session) {
