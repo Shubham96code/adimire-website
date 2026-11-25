@@ -47,18 +47,21 @@ function ResetFormInner() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-center py-12 px-4 sm:px-6">
+    <div className="min-h-[82vh] flex flex-col justify-center py-12 px-4 sm:px-6">
       <div className="w-full max-w-md mx-auto">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center mb-5">
-            <AdimireLogo size="lg" />
+            <AdimireLogo size="lg" theme="dark" />
           </Link>
-          <h1 className="text-2xl font-extrabold text-[#0A1628]">Choose a New Password</h1>
+          <h1 className="text-3xl font-light text-white tracking-tight">
+            Choose a New{' '}
+            <em className="font-serif italic font-normal text-cyan-300">Password</em>
+          </h1>
         </div>
 
-        <div className="bg-white rounded-3xl p-7 sm:p-9 border border-slate-200/80 shadow-sm">
+        <div className="peach-glass-card rounded-3xl p-7 sm:p-9">
           {errorMsg && (
-            <div className="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2">
+            <div className="mb-5 p-3.5 rounded-xl bg-rose-500/15 border border-rose-400/35 text-rose-200 text-xs flex items-start gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
             </div>
@@ -66,13 +69,13 @@ function ResetFormInner() {
 
           {done ? (
             <div className="space-y-4 text-center">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-400/15 border border-emerald-400/35 text-emerald-300 mx-auto flex items-center justify-center">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
-              <p className="text-sm font-semibold text-[#0A1628]">Password Updated Successfully</p>
+              <p className="text-sm font-semibold text-white">Password Updated Successfully</p>
               <Link
                 href="/login"
-                className="w-full py-3 rounded-xl font-semibold text-white bg-[#0A1628] hover:bg-[#2563EB] transition-all flex items-center justify-center gap-2 text-sm"
+                className="w-full min-h-[44px] py-3 rounded-full font-semibold text-[#0A1628] bg-white hover:bg-cyan-100 transition-all flex items-center justify-center gap-2 text-sm"
               >
                 Continue to Sign In
               </Link>
@@ -80,7 +83,7 @@ function ResetFormInner() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
-                <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-2">
+                <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-2">
                   New Password
                 </label>
                 <div className="relative">
@@ -91,13 +94,13 @@ function ResetFormInner() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Min 8 chars, upper, lower, digit"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-sm text-[#0A1628]"
+                    className="peach-input w-full min-h-[44px] pl-10 pr-4 py-3 rounded-xl text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-2">
+                <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-2">
                   Confirm New Password
                 </label>
                 <div className="relative">
@@ -108,7 +111,7 @@ function ResetFormInner() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Repeat new password"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-sm text-[#0A1628]"
+                    className="peach-input w-full min-h-[44px] pl-10 pr-4 py-3 rounded-xl text-sm"
                   />
                 </div>
               </div>
@@ -116,7 +119,7 @@ function ResetFormInner() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3.5 rounded-xl font-semibold text-white bg-[#0A1628] hover:bg-[#2563EB] transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-60"
+                className="w-full min-h-[44px] py-3.5 rounded-full font-semibold text-[#0A1628] bg-white hover:bg-cyan-100 transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-60"
               >
                 {isLoading ? (
                   <>
@@ -140,7 +143,7 @@ function ResetFormInner() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC]" />}>
+    <Suspense fallback={<div className="min-h-[82vh]" />}>
       <ResetFormInner />
     </Suspense>
   );

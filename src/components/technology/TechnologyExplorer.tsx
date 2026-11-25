@@ -2,19 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import SceneStage3D from '@/components/three/SceneStage3D';
-import type { AnySceneVariant } from '@/components/three/SceneStage3DInner';
-import NetworkMesh3D from '@/components/three/NetworkMesh3D';
-import { ArrowRight, CheckCircle2, Cpu, ShieldCheck, Layers } from 'lucide-react';
-
-const LAYER_SCENES: AnySceneVariant[] = [
-  'web',
-  'custom',
-  'database',
-  'cloud',
-  'ai',
-  'cybersecurity',
-];
+import { ArrowRight, CheckCircle2, Cpu, ShieldCheck } from 'lucide-react';
 
 const STACK_LAYERS = [
   {
@@ -76,19 +64,21 @@ export default function TechnologyExplorer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
         {/* Hero */}
         <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-xs font-mono font-semibold">
-            <Cpu className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-cyan-400/15 border border-cyan-400/30 text-cyan-200 text-xs font-mono font-semibold">
+            <Cpu className="w-3.5 h-3.5 text-cyan-300" />
             <span>Technology &amp; Architecture</span>
           </div>
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-[#0A1628] tracking-tight leading-tight">
-            Six-Layer Engineering Architecture
+          <h1 className="text-4xl sm:text-5xl font-light text-white tracking-tight leading-tight">
+            Six-Layer{' '}
+            <em className="font-serif italic font-normal text-cyan-300">Engineering</em>{' '}
+            Architecture
           </h1>
-          <p className="text-base text-slate-600 leading-relaxed">
+          <p className="text-base text-slate-300 leading-relaxed">
             Explore the open-standard technologies, authorization layers, and deployment tooling that power Adimire Ent web platforms and internal software suites.
           </p>
         </div>
 
-        {/* Interactive 3D Layer Selector */}
+        {/* Interactive Layer Selector */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-5 space-y-3">
             {STACK_LAYERS.map((layer, idx) => {
@@ -98,25 +88,25 @@ export default function TechnologyExplorer() {
                   key={layer.name}
                   type="button"
                   onClick={() => setActiveLayer(idx)}
-                  className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between ${
+                  className={`w-full min-h-[44px] text-left p-4 rounded-2xl border transition-all flex items-center justify-between ${
                     selected
-                      ? 'bg-[#0A1628] text-white border-[#0A1628] shadow-md'
-                      : 'bg-white text-[#0A1628] border-slate-200 hover:border-blue-300'
+                      ? 'bg-cyan-400/15 text-white border-cyan-300/60 shadow-[0_12px_30px_-10px_rgba(56,189,248,0.28)]'
+                      : 'bg-white/5 text-slate-200 border-white/15 hover:bg-white/10 hover:border-cyan-400/40'
                   }`}
                 >
                   <div>
                     <div
                       className={`text-[10px] font-mono uppercase font-semibold ${
-                        selected ? 'text-sky-400' : 'text-[#2563EB]'
+                        selected ? 'text-cyan-200' : 'text-cyan-300'
                       }`}
                     >
                       {layer.badge}
                     </div>
-                    <div className="text-sm font-bold mt-0.5">{layer.name}</div>
+                    <div className="text-sm font-semibold mt-0.5">{layer.name}</div>
                   </div>
                   <ArrowRight
                     className={`w-4 h-4 shrink-0 ${
-                      selected ? 'text-sky-400' : 'text-slate-400'
+                      selected ? 'text-cyan-300' : 'text-slate-400'
                     }`}
                   />
                 </button>
@@ -125,33 +115,25 @@ export default function TechnologyExplorer() {
           </div>
 
           <div className="lg:col-span-7 space-y-6">
-            <SceneStage3D
-              scene={LAYER_SCENES[activeLayer] || 'web'}
-              label={`Stack 3D // ${current.name}`}
-              sublabel="Drag to rotate"
-              variant="dark"
-              heightClass="h-[320px] sm:h-[360px]"
-            />
-
-            <div className="bg-white rounded-3xl p-7 border border-slate-200 shadow-sm space-y-4">
+            <div className="peach-glass-card rounded-3xl p-7 sm:p-8 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-mono font-semibold text-[#2563EB]">
+                <span className="text-xs font-mono font-semibold text-cyan-300">
                   {current.badge}
                 </span>
                 <Link
                   href={current.href}
-                  className="text-xs font-semibold text-[#2563EB] hover:underline inline-flex items-center gap-1"
+                  className="text-xs font-semibold text-cyan-300 hover:underline inline-flex items-center gap-1 min-h-[44px]"
                 >
                   Related Service <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
-              <h2 className="text-xl font-bold text-[#0A1628]">{current.name}</h2>
-              <p className="text-sm text-slate-600 leading-relaxed">{current.summary}</p>
+              <h2 className="text-2xl font-semibold text-white">{current.name}</h2>
+              <p className="text-sm text-slate-300 leading-relaxed">{current.summary}</p>
               <div className="flex flex-wrap gap-2 pt-1">
                 {current.tools.map((tool) => (
                   <span
                     key={tool}
-                    className="px-3 py-1 rounded-xl bg-slate-100 text-[#0A1628] text-xs font-mono font-medium"
+                    className="px-3 py-1 rounded-xl bg-white/10 border border-white/15 text-slate-100 text-xs font-mono font-medium"
                   >
                     {tool}
                   </span>
@@ -161,16 +143,18 @@ export default function TechnologyExplorer() {
           </div>
         </div>
 
-        {/* Network Topology + Security Highlights */}
+        {/* Security Highlights */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-6 space-y-5">
-            <span className="text-xs font-mono uppercase tracking-wider text-[#2563EB] font-semibold">
+            <span className="text-xs font-mono uppercase tracking-wider text-cyan-300 font-semibold">
               Security &amp; Connectivity
             </span>
-            <h2 className="text-3xl font-extrabold text-[#0A1628]">
-              Security Built Into Every Request Lifecycle
+            <h2 className="text-3xl font-light text-white tracking-tight">
+              Security Built Into Every{' '}
+              <em className="font-serif italic font-normal text-cyan-300">Request</em>{' '}
+              Lifecycle
             </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-300 leading-relaxed">
               Authorization checks happen on the server—never only in React UI components. Role updates are locked to administrators, sensitive tokens remain server-side only, and every form validates inputs cleanly.
             </p>
             <div className="space-y-3">
@@ -180,15 +164,19 @@ export default function TechnologyExplorer() {
                 'Honeypot spam protection & IP rate-limiting on public inquiry and registration routes',
                 'Strict MIME & file signature checks on career resume uploads',
               ].map((item) => (
-                <div key={item} className="flex items-start gap-2.5 text-sm text-[#0A1628]">
-                  <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+                <div key={item} className="flex items-start gap-2.5 text-sm text-slate-200">
+                  <CheckCircle2 className="w-4 h-4 text-cyan-300 shrink-0 mt-0.5" />
                   <span>{item}</span>
                 </div>
               ))}
             </div>
           </div>
-          <div className="lg:col-span-6">
-            <NetworkMesh3D className="h-[340px]" />
+          <div className="lg:col-span-6 peach-glass-card rounded-3xl p-8 space-y-4">
+            <ShieldCheck className="w-8 h-8 text-cyan-300" />
+            <h3 className="text-xl font-semibold text-white">Defense-in-Depth Architecture</h3>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Every API route validates session JWTs, role scopes (`ADMIN`, `EDITOR`, `CLIENT`), input Zod schemas, and rate limits before reaching PostgreSQL / Prisma.
+            </p>
           </div>
         </div>
       </div>

@@ -5,8 +5,6 @@ import Image from 'next/image';
 import prisma from '@/lib/prisma';
 import { parseJsonSafe } from '@/lib/utils';
 import LeadForm from '@/components/forms/LeadForm';
-import SceneStage3D from '@/components/three/SceneStage3D';
-import { mapPortfolioToScene } from '@/components/three/scene-mapper';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -57,7 +55,7 @@ export default async function PortfolioDetailPage({ params }: { params: { slug: 
         <div>
           <Link
             href="/portfolio"
-            className="inline-flex items-center gap-2 text-xs font-mono text-slate-500 hover:text-[#2563EB] transition-colors"
+            className="inline-flex items-center gap-2 min-h-[44px] text-xs font-mono text-slate-300 hover:text-cyan-300 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Portfolio</span>
@@ -68,26 +66,26 @@ export default async function PortfolioDetailPage({ params }: { params: { slug: 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-7 space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-blue-50 text-[#2563EB] border border-blue-200">
+              <span className="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-cyan-400/15 text-cyan-200 border border-cyan-400/30">
                 {project.projectType.replace(/_/g, ' ')}
               </span>
-              <span className="px-3 py-1 rounded-full text-xs font-mono bg-slate-100 text-slate-700">
+              <span className="px-3 py-1 rounded-full text-xs font-mono bg-white/10 border border-white/15 text-slate-200">
                 Status: {project.status}
               </span>
-              <span className="text-xs font-mono text-slate-500">
+              <span className="text-xs font-mono text-slate-300">
                 {project.industry} • {project.category}
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl font-extrabold text-[#0A1628] leading-tight">
+            <h1 className="text-3xl sm:text-5xl font-light text-white leading-tight">
               {project.title}
             </h1>
 
-            <p className="text-xs font-mono text-slate-500">
-              Classification: <span className="text-[#0A1628] font-semibold">{project.clientName}</span>
+            <p className="text-xs font-mono text-slate-300">
+              Classification: <span className="text-cyan-300 font-semibold">{project.clientName}</span>
             </p>
 
-            <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+            <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
               {project.description}
             </p>
 
@@ -95,7 +93,7 @@ export default async function PortfolioDetailPage({ params }: { params: { slug: 
               <div className="pt-2">
                 <Link
                   href={project.liveUrl}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0A1628] hover:bg-[#2563EB] text-white text-xs font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-white hover:bg-cyan-100 text-[#0A1628] text-xs font-semibold transition-colors"
                 >
                   <span>Open Related Demo / Blueprint</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -104,19 +102,12 @@ export default async function PortfolioDetailPage({ params }: { params: { slug: 
             )}
           </div>
 
-          {/* Interactive 3D Blueprint + Screenshots Showcase */}
+          {/* Screenshots Showcase */}
           <div className="lg:col-span-5 space-y-5">
-            <SceneStage3D
-              scene={mapPortfolioToScene(project.slug, project.industry, project.category)}
-              label={`3D Blueprint // ${project.industry}`}
-              sublabel="Drag to inspect"
-              variant="dark"
-              heightClass="h-[260px] sm:h-[290px]"
-            />
             {(screenshots.length > 0 ? screenshots : ['/images/modern-architecture.webp']).map((shot, idx) => (
               <div
                 key={shot + idx}
-                className="relative aspect-[16/10] rounded-3xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100"
+                className="relative aspect-[16/10] rounded-3xl overflow-hidden border border-white/15 shadow-[0_24px_60px_-14px_rgba(2,8,23,0.85)] bg-[#040B18]"
               >
                 <Image
                   src={shot}
@@ -132,26 +123,26 @@ export default async function PortfolioDetailPage({ params }: { params: { slug: 
 
         {/* Challenge vs Solution */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
+          <div className="peach-glass-card rounded-3xl p-8">
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2.5 rounded-xl bg-rose-50 text-rose-600">
+              <div className="p-2.5 rounded-xl bg-rose-400/15 border border-rose-400/30 text-rose-300">
                 <AlertTriangle className="w-5 h-5" />
               </div>
-              <h2 className="text-xl font-bold text-[#0A1628]">Core Problem Space</h2>
+              <h2 className="text-xl font-semibold text-white">Core Problem Space</h2>
             </div>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
               {project.challenge}
             </p>
           </div>
 
-          <div className="bg-white rounded-3xl p-8 border border-blue-200 shadow-sm">
+          <div className="peach-glass-card rounded-3xl p-8">
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2.5 rounded-xl bg-blue-50 text-[#2563EB]">
+              <div className="p-2.5 rounded-xl bg-cyan-400/15 border border-cyan-400/30 text-cyan-300">
                 <Lightbulb className="w-5 h-5" />
               </div>
-              <h2 className="text-xl font-bold text-[#0A1628]">Engineered Solution</h2>
+              <h2 className="text-xl font-semibold text-white">Engineered Solution</h2>
             </div>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
               {project.solution}
             </p>
           </div>
@@ -159,34 +150,34 @@ export default async function PortfolioDetailPage({ params }: { params: { slug: 
 
         {/* Architectural Highlights & Tech Stack */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-7 bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-5">
+          <div className="lg:col-span-7 peach-glass-card rounded-3xl p-8 space-y-5">
             <div className="flex items-center gap-2.5">
-              <Award className="w-5 h-5 text-[#2563EB]" />
-              <h2 className="text-xl font-bold text-[#0A1628]">Architectural Highlights</h2>
+              <Award className="w-5 h-5 text-cyan-300" />
+              <h2 className="text-xl font-semibold text-white">Architectural Highlights</h2>
             </div>
             <div className="space-y-3">
               {highlights.map((h) => (
-                <div key={h} className="flex items-start gap-3 text-sm text-slate-700">
-                  <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+                <div key={h} className="flex items-start gap-3 text-sm text-slate-200">
+                  <CheckCircle2 className="w-4 h-4 text-cyan-300 shrink-0 mt-0.5" />
                   <span>{h}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-[#0A1628] text-white rounded-3xl p-8 space-y-5">
-            <h2 className="text-lg font-bold">Technologies Employed</h2>
+          <div className="lg:col-span-5 peach-glass-card rounded-3xl p-8 space-y-5">
+            <h2 className="text-lg font-semibold text-white">Technologies Employed</h2>
             <div className="flex flex-wrap gap-2">
               {tech.map((t) => (
                 <span
                   key={t}
-                  className="px-3 py-1.5 rounded-xl bg-white/10 border border-white/10 text-xs font-mono"
+                  className="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-mono text-slate-100"
                 >
                   {t}
                 </span>
               ))}
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed pt-2 border-t border-white/10">
+            <p className="text-xs text-slate-300 leading-relaxed pt-2 border-t border-white/15">
               This entry reflects verified capabilities implemented inside our codebase and prototype blueprints without fabricated external metrics.
             </p>
           </div>
@@ -195,10 +186,11 @@ export default async function PortfolioDetailPage({ params }: { params: { slug: 
         {/* Inquiry Form */}
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-8 space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0A1628]">
-              Interested in a Similar Architecture?
+            <h2 className="text-2xl sm:text-3xl font-light text-white">
+              Interested in a Similar{' '}
+              <em className="font-serif italic font-normal text-cyan-300">Architecture</em>?
             </h2>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-300">
               Adapt these proven patterns around your organization&apos;s workflows and security goals.
             </p>
           </div>
@@ -206,10 +198,13 @@ export default async function PortfolioDetailPage({ params }: { params: { slug: 
         </div>
 
         {/* Other Studies */}
-        <div className="pt-10 border-t border-slate-200 space-y-6">
+        <div className="pt-10 border-t border-white/15 space-y-6">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-[#0A1628]">Additional Prototypes &amp; Reference Work</h3>
-            <Link href="/portfolio" className="text-xs font-mono text-[#2563EB] hover:underline">
+            <h3 className="text-lg font-semibold text-white">Additional Prototypes &amp; Reference Work</h3>
+            <Link
+              href="/portfolio"
+              className="text-xs font-mono text-cyan-300 hover:underline min-h-[44px] inline-flex items-center"
+            >
               All Portfolio Items →
             </Link>
           </div>
@@ -218,18 +213,18 @@ export default async function PortfolioDetailPage({ params }: { params: { slug: 
               <Link
                 key={op.id}
                 href={`/portfolio/${op.slug}`}
-                className="editorial-card p-6 flex flex-col justify-between group"
+                className="peach-glass-card rounded-3xl p-6 flex flex-col justify-between group"
               >
                 <div>
-                  <span className="text-[10px] font-mono text-[#2563EB] uppercase font-semibold block mb-1.5">
+                  <span className="text-[10px] font-mono text-cyan-300 uppercase font-semibold block mb-1.5">
                     {op.projectType.replace(/_/g, ' ')}
                   </span>
-                  <h4 className="font-bold text-[#0A1628] group-hover:text-[#2563EB] text-base mb-1.5">
+                  <h4 className="font-semibold text-white group-hover:text-cyan-300 text-base mb-1.5">
                     {op.title}
                   </h4>
-                  <p className="text-xs text-slate-600 line-clamp-2">{op.description}</p>
+                  <p className="text-xs text-slate-300 line-clamp-2">{op.description}</p>
                 </div>
-                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center gap-1 text-xs font-semibold text-[#2563EB]">
+                <div className="pt-4 mt-4 border-t border-white/10 flex items-center gap-1 text-xs font-semibold text-cyan-300 min-h-[44px]">
                   <span>Inspect Details</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>

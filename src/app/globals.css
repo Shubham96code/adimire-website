@@ -19,26 +19,27 @@
 }
 
 html {
-  background-color: #F8FAFC;
-  color: #0A1628;
+  scroll-behavior: smooth;
+  background-color: #050B16;
+  color: #F1F5F9;
 }
 
 body {
-  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   overflow-x: hidden;
-  background-color: #F8FAFC;
-  color: #0A1628;
+  background-color: #050B16;
+  color: #F1F5F9;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4 {
-  font-family: var(--font-jakarta), var(--font-inter), sans-serif;
+  font-family: var(--font-sans), sans-serif;
 }
 
 /* Accessible keyboard focus indicator */
 :focus-visible {
-  outline: 2px solid #2563EB;
+  outline: 2px solid #38BDF8;
   outline-offset: 2px;
 }
 
@@ -49,17 +50,16 @@ h1, h2, h3, h4 {
 }
 
 ::-webkit-scrollbar-track {
-  background: #F8FAFC;
+  background: #050B16;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: rgba(148, 163, 184, 0.35);
   border-radius: 9999px;
-  border: 2px solid #F8FAFC;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #2563EB;
+  background: #38BDF8;
 }
 
 /* Selective Glassmorphism Surfaces */
@@ -194,11 +194,90 @@ h1, h2, h3, h4 {
   background: radial-gradient(circle, rgba(14, 165, 233, 0.10) 0%, transparent 70%);
 }
 
+/* PeachWeb-inspired Atmospheric Glass Surfaces */
+.peach-glass {
+  background: rgba(7, 17, 34, 0.68);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 56px -16px rgba(2, 8, 23, 0.65);
+}
+
+.peach-glass-card {
+  background: rgba(8, 20, 42, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 24px 54px -16px rgba(2, 8, 23, 0.7),
+    0 1px 0 0 rgba(255, 255, 255, 0.08) inset;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+}
+
+.peach-glass-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(56, 189, 248, 0.42);
+  box-shadow:
+    0 30px 64px -14px rgba(2, 8, 23, 0.8),
+    0 0 36px -12px rgba(56, 189, 248, 0.25);
+}
+
+.peach-glass-hero {
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.16);
+}
+
+.peach-input {
+  background: rgba(11, 23, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #F8FAFC;
+}
+
+.peach-input::placeholder {
+  color: #94A3B8;
+}
+
+.peach-input:focus {
+  border-color: #38BDF8;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+}
+
+@keyframes peach-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: peach-marquee 34s linear infinite;
+}
+
+.marquee-container:hover .marquee-track,
+.marquee-container:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .marquee-track {
+    animation: none !important;
+    transform: none !important;
+    width: auto !important;
+    flex-wrap: wrap !important;
   }
 }

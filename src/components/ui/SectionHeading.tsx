@@ -19,43 +19,47 @@ export default function SectionHeading({
   highlight,
   subtitle,
   centered = true,
-  theme = 'light',
+  theme = 'dark',
   className = '',
 }: SectionHeadingProps) {
-  const isDark = theme === 'dark';
+  const isLight = theme === 'light';
 
   return (
     <div className={`mb-12 md:mb-16 ${centered ? 'text-center' : 'text-left'} ${className}`}>
       {badge && (
         <div
-          className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-mono font-semibold tracking-wide mb-4 shadow-sm ${
-            isDark
-              ? 'bg-accent-orange/15 border border-accent-orange/30 text-accent-orange'
-              : 'bg-accent-peach border border-orange-200/80 text-accent-orange'
+          className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-mono font-semibold tracking-wide mb-4 ${
+            isLight
+              ? 'bg-white/65 border border-[#0A1628]/15 text-[#0A1628]'
+              : 'bg-cyan-400/15 border border-cyan-400/30 text-cyan-200'
           } ${centered ? 'mx-auto' : ''}`}
         >
-          <BadgeIcon className="w-3.5 h-3.5 text-accent-orange" />
+          <BadgeIcon className={`w-3.5 h-3.5 ${isLight ? 'text-[#1D4ED8]' : 'text-cyan-300'}`} />
           <span>{badge}</span>
         </div>
       )}
 
       <h2
-        className={`text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight ${
-          isDark ? 'text-white' : 'text-brand-dark'
+        className={`text-3xl sm:text-4xl lg:text-5xl font-light tracking-tight leading-tight ${
+          isLight ? 'text-[#0A1628]' : 'text-white'
         }`}
       >
         {title}{' '}
         {highlight && (
-          <span className="bg-gradient-to-r from-accent-orange to-accent-amber bg-clip-text text-transparent">
+          <em
+            className={`font-serif italic font-normal ${
+              isLight ? 'text-[#1E3A8A]' : 'text-cyan-300'
+            }`}
+          >
             {highlight}
-          </span>
+          </em>
         )}
       </h2>
 
       {subtitle && (
         <p
           className={`mt-4 text-sm sm:text-base max-w-2xl leading-relaxed ${
-            isDark ? 'text-text-light-muted' : 'text-text-muted'
+            isLight ? 'text-[#1E293B]' : 'text-slate-300'
           } ${centered ? 'mx-auto' : ''}`}
         >
           {subtitle}

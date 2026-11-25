@@ -93,22 +93,22 @@ export default function LeadForm({
 
   if (status === 'success') {
     return (
-      <div className={`bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 text-center max-w-xl mx-auto shadow-sm ${className}`}>
-        <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 mx-auto flex items-center justify-center mb-5">
+      <div className={`peach-glass-card rounded-3xl p-8 sm:p-10 text-center max-w-xl mx-auto ${className}`}>
+        <div className="w-14 h-14 rounded-2xl bg-emerald-400/15 border border-emerald-400/35 text-emerald-300 mx-auto flex items-center justify-center mb-5">
           <CheckCircle2 className="w-7 h-7" />
         </div>
-        <h3 className="text-xl font-bold text-[#0A1628] mb-2">
+        <h3 className="text-xl font-semibold text-white mb-2">
           Inquiry Registered in Our Queue
         </h3>
-        <p className="text-sm text-slate-600 leading-relaxed mb-5">
-          Thank you, <span className="font-semibold text-[#0A1628]">{formData.fullName}</span>. Your project specification has been saved directly to our engineering review database. For urgent matters, reach us at{' '}
-          <a href="mailto:hrd@adimire.com" className="text-[#2563EB] font-medium hover:underline">
+        <p className="text-sm text-slate-300 leading-relaxed mb-5">
+          Thank you, <span className="font-semibold text-white">{formData.fullName}</span>. Your project specification has been saved directly to our engineering review database. For urgent matters, reach us at{' '}
+          <a href="mailto:hrd@adimire.com" className="text-cyan-300 font-medium hover:underline">
             hrd@adimire.com
           </a>{' '}
           or +91 9766188988.
         </p>
-        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs text-slate-600 mb-6">
-          Reference ID: <span className="text-[#2563EB] font-bold">{leadId}</span>
+        <div className="p-3.5 rounded-xl bg-white/5 border border-white/15 font-mono text-xs text-slate-200 mb-6">
+          Reference ID: <span className="text-cyan-300 font-bold">{leadId}</span>
         </div>
         <button
           type="button"
@@ -125,7 +125,7 @@ export default function LeadForm({
               website_hp: '',
             });
           }}
-          className="px-6 py-2.5 rounded-xl bg-[#0A1628] text-white font-semibold text-xs hover:bg-[#2563EB] transition-colors"
+          className="min-h-[44px] px-6 py-2.5 rounded-full bg-white text-[#0A1628] font-semibold text-xs hover:bg-cyan-100 transition-colors"
         >
           Submit Another Inquiry
         </button>
@@ -136,7 +136,7 @@ export default function LeadForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className={`bg-white rounded-3xl p-6 sm:p-9 border border-slate-200/80 shadow-[0_12px_36px_-10px_rgba(10,22,40,0.06)] ${className}`}
+      className={`peach-glass-card rounded-3xl p-6 sm:p-9 ${className}`}
       noValidate
     >
       {/* Hidden anti-spam honeypot */}
@@ -152,7 +152,7 @@ export default function LeadForm({
       />
 
       {status === 'error' && (
-        <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2.5">
+        <div className="mb-6 p-4 rounded-xl bg-rose-500/15 border border-rose-400/35 text-rose-200 text-xs flex items-center gap-2.5">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{errorMessage}</span>
         </div>
@@ -160,8 +160,8 @@ export default function LeadForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
         <div>
-          <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
-            Full Name <span className="text-[#2563EB]">*</span>
+          <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
+            Full Name <span className="text-cyan-300">*</span>
           </label>
           <input
             type="text"
@@ -169,13 +169,13 @@ export default function LeadForm({
             value={formData.fullName}
             onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
             placeholder="Your full name"
-            className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-[#0A1628] text-sm transition-all"
+            className="peach-input w-full min-h-[44px] px-4 py-3 rounded-xl text-sm transition-all"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
-            Email Address <span className="text-[#2563EB]">*</span>
+          <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
+            Email Address <span className="text-cyan-300">*</span>
           </label>
           <input
             type="email"
@@ -183,12 +183,12 @@ export default function LeadForm({
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             placeholder="name@company.com"
-            className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-[#0A1628] text-sm transition-all"
+            className="peach-input w-full min-h-[44px] px-4 py-3 rounded-xl text-sm transition-all"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
+          <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
             Phone Number
           </label>
           <input
@@ -196,12 +196,12 @@ export default function LeadForm({
             value={formData.phone}
             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
             placeholder="+91 98XXXXXXXX"
-            className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-[#0A1628] text-sm transition-all"
+            className="peach-input w-full min-h-[44px] px-4 py-3 rounded-xl text-sm transition-all"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
+          <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
             Company / Organization
           </label>
           <input
@@ -209,26 +209,28 @@ export default function LeadForm({
             value={formData.company}
             onChange={(e) => setFormData({ ...formData, company: e.target.value })}
             placeholder="Organization name"
-            className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-[#0A1628] text-sm transition-all"
+            className="peach-input w-full min-h-[44px] px-4 py-3 rounded-xl text-sm transition-all"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
         <div>
-          <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
-            Service Required <span className="text-[#2563EB]">*</span>
+          <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
+            Service Required <span className="text-cyan-300">*</span>
           </label>
           <select
             value={formData.service}
             onChange={(e) => setFormData({ ...formData, service: e.target.value })}
-            className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-[#0A1628] text-sm transition-all"
+            className="peach-input w-full min-h-[44px] px-4 py-3 rounded-xl text-sm transition-all"
           >
             {!servicesList.includes(formData.service) && formData.service && (
-              <option value={formData.service}>{formData.service}</option>
+              <option className="bg-[#0A1628] text-white" value={formData.service}>
+                {formData.service}
+              </option>
             )}
             {servicesList.map((srv) => (
-              <option key={srv} value={srv}>
+              <option className="bg-[#0A1628] text-white" key={srv} value={srv}>
                 {srv}
               </option>
             ))}
@@ -236,16 +238,16 @@ export default function LeadForm({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
+          <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
             Project Budget
           </label>
           <select
             value={formData.budget}
             onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-            className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-[#0A1628] text-sm transition-all"
+            className="peach-input w-full min-h-[44px] px-4 py-3 rounded-xl text-sm transition-all"
           >
             {budgetOptions.map((b) => (
-              <option key={b} value={b}>
+              <option className="bg-[#0A1628] text-white" key={b} value={b}>
                 {b}
               </option>
             ))}
@@ -254,8 +256,8 @@ export default function LeadForm({
       </div>
 
       <div className="mb-6">
-        <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
-          Project Description <span className="text-[#2563EB]">*</span>
+        <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
+          Project Description <span className="text-cyan-300">*</span>
         </label>
         <textarea
           required
@@ -263,14 +265,14 @@ export default function LeadForm({
           value={formData.message}
           onChange={(e) => setFormData({ ...formData, message: e.target.value })}
           placeholder="Outline your technical goals, users, target timeline, and key workflows..."
-          className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-[#0A1628] text-sm transition-all resize-none"
+          className="peach-input w-full px-4 py-3 rounded-xl text-sm transition-all resize-none"
         />
       </div>
 
       <button
         type="submit"
         disabled={status === 'submitting'}
-        className="w-full py-3.5 rounded-xl font-semibold text-white bg-[#0A1628] hover:bg-[#2563EB] transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-50"
+        className="w-full min-h-[44px] py-3.5 rounded-full font-semibold text-[#0A1628] bg-white hover:bg-cyan-100 transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-50"
       >
         {status === 'submitting' ? (
           <>
@@ -285,8 +287,8 @@ export default function LeadForm({
         )}
       </button>
 
-      <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-slate-500">
-        <ShieldCheck className="w-4 h-4 text-[#2563EB]" />
+      <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-slate-300">
+        <ShieldCheck className="w-4 h-4 text-cyan-300" />
         <span>Validated server-side storage • Registered users can track inquiries in Client Dashboard</span>
       </div>
     </form>

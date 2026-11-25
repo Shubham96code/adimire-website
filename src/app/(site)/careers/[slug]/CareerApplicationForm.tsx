@@ -126,22 +126,22 @@ export default function CareerApplicationForm({
 
   if (status === 'success') {
     return (
-      <div className="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 text-center max-w-xl mx-auto shadow-sm">
-        <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 mx-auto flex items-center justify-center mb-5">
+      <div className="peach-glass-card rounded-3xl p-8 sm:p-10 text-center max-w-xl mx-auto">
+        <div className="w-14 h-14 rounded-2xl bg-emerald-400/15 border border-emerald-400/35 text-emerald-300 mx-auto flex items-center justify-center mb-5">
           <CheckCircle2 className="w-7 h-7" />
         </div>
-        <h3 className="text-2xl font-bold text-[#0A1628] mb-2">Application Saved</h3>
-        <p className="text-sm text-slate-600 leading-relaxed mb-4">
-          Thank you, <span className="font-semibold text-[#0A1628]">{formData.fullName}</span>. Your application for{' '}
-          <span className="text-[#2563EB] font-semibold">{selectedRoleLabel}</span> has been recorded for review by our Narhe, Pune hiring team.
+        <h3 className="text-2xl font-semibold text-white mb-2">Application Saved</h3>
+        <p className="text-sm text-slate-300 leading-relaxed mb-4">
+          Thank you, <span className="font-semibold text-white">{formData.fullName}</span>. Your application for{' '}
+          <span className="text-cyan-300 font-semibold">{selectedRoleLabel}</span> has been recorded for review by our Narhe, Pune hiring team.
         </p>
         {savedFileName && (
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-600 mb-4">
-            <FileText className="w-3.5 h-3.5 text-[#2563EB]" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/15 text-xs font-mono text-slate-200 mb-4">
+            <FileText className="w-3.5 h-3.5 text-cyan-300" />
             <span>Attached: {savedFileName}</span>
           </div>
         )}
-        <p className="text-xs font-mono text-slate-500">
+        <p className="text-xs font-mono text-slate-300">
           Direct recruitment desk: hrd@adimire.com
         </p>
       </div>
@@ -151,7 +151,7 @@ export default function CareerApplicationForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/90 shadow-sm space-y-5"
+      className="peach-glass-card rounded-3xl p-6 sm:p-10 space-y-5"
     >
       <input
         type="text"
@@ -165,7 +165,7 @@ export default function CareerApplicationForm({
       />
 
       {errorMessage && (
-        <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2.5">
+        <div className="p-4 rounded-xl bg-rose-500/15 border border-rose-400/35 text-rose-200 text-xs flex items-center gap-2.5">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{errorMessage}</span>
         </div>
@@ -173,17 +173,17 @@ export default function CareerApplicationForm({
 
       {!careerId && availableRoles.length > 0 && (
         <div>
-          <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
-            Position Applying For <span className="text-[#2563EB]">*</span>
+          <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
+            Position Applying For <span className="text-cyan-300">*</span>
           </label>
           <select
             required
             value={selectedCareerId}
             onChange={(e) => setSelectedCareerId(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-[#0A1628] text-sm"
+            className="peach-input w-full min-h-[44px] px-4 py-3 rounded-xl text-sm"
           >
             {availableRoles.map((r) => (
-              <option key={r.id} value={r.id}>
+              <option className="bg-[#0A1628] text-white" key={r.id} value={r.id}>
                 {r.title} ({r.type.replace('_', ' ')} — {r.department})
               </option>
             ))}
@@ -193,8 +193,8 @@ export default function CareerApplicationForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
-          <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
-            Full Legal Name <span className="text-[#2563EB]">*</span>
+          <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
+            Full Legal Name <span className="text-cyan-300">*</span>
           </label>
           <input
             type="text"
@@ -202,13 +202,13 @@ export default function CareerApplicationForm({
             value={formData.fullName}
             onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
             placeholder="Your full name"
-            className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-[#0A1628] text-sm"
+            className="peach-input w-full min-h-[44px] px-4 py-3 rounded-xl text-sm"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
-            Email Address <span className="text-[#2563EB]">*</span>
+          <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
+            Email Address <span className="text-cyan-300">*</span>
           </label>
           <input
             type="email"
@@ -216,13 +216,13 @@ export default function CareerApplicationForm({
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             placeholder="you@example.com"
-            className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-[#0A1628] text-sm"
+            className="peach-input w-full min-h-[44px] px-4 py-3 rounded-xl text-sm"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
-            Phone Number <span className="text-[#2563EB]">*</span>
+          <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
+            Phone Number <span className="text-cyan-300">*</span>
           </label>
           <input
             type="tel"
@@ -230,12 +230,12 @@ export default function CareerApplicationForm({
             value={formData.phone}
             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
             placeholder="+91 98XXXXXXXX"
-            className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-[#0A1628] text-sm"
+            className="peach-input w-full min-h-[44px] px-4 py-3 rounded-xl text-sm"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
+          <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
             GitHub / Portfolio URL
           </label>
           <input
@@ -243,40 +243,40 @@ export default function CareerApplicationForm({
             value={formData.portfolioUrl}
             onChange={(e) => setFormData({ ...formData, portfolioUrl: e.target.value })}
             placeholder="https://github.com/username"
-            className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-[#0A1628] text-sm"
+            className="peach-input w-full min-h-[44px] px-4 py-3 rounded-xl text-sm"
           />
         </div>
       </div>
 
       {/* Secure Resume File Upload */}
       <div>
-        <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
+        <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
           Upload Resume (.PDF, .DOC, .DOCX — Max 5 MB)
         </label>
-        <div className="p-4 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 hover:border-blue-300 transition-colors">
+        <div className="p-4 rounded-2xl border-2 border-dashed border-white/25 bg-[#0B172A]/75 hover:border-cyan-400/55 transition-colors">
           {resumeFile ? (
             <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 text-xs text-[#0A1628] font-medium truncate">
-                <FileText className="w-4 h-4 text-[#2563EB] shrink-0" />
+              <div className="flex items-center gap-2.5 text-xs text-white font-medium truncate">
+                <FileText className="w-4 h-4 text-cyan-300 shrink-0" />
                 <span className="truncate">{resumeFile.name}</span>
-                <span className="text-slate-400 font-mono shrink-0">
+                <span className="text-slate-300 font-mono shrink-0">
                   ({Math.ceil(resumeFile.size / 1024)} KB)
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setResumeFile(null)}
-                className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-300"
                 aria-label="Remove file"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
           ) : (
-            <label className="flex flex-col sm:flex-row items-center justify-center gap-2 cursor-pointer text-xs text-slate-600 py-2">
-              <Upload className="w-4 h-4 text-[#2563EB]" />
+            <label className="flex flex-col sm:flex-row items-center justify-center gap-2 cursor-pointer text-xs text-slate-200 min-h-[44px] py-2">
+              <Upload className="w-4 h-4 text-cyan-300" />
               <span>
-                <strong className="text-[#2563EB]">Choose a resume file</strong> from your device (.pdf, .doc, .docx)
+                <strong className="text-cyan-300">Choose a resume file</strong> from your device (.pdf, .doc, .docx)
               </span>
               <input
                 type="file"
@@ -290,7 +290,7 @@ export default function CareerApplicationForm({
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
+        <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
           Resume Summary / External Drive Link
         </label>
         <textarea
@@ -298,12 +298,12 @@ export default function CareerApplicationForm({
           value={formData.resumeText}
           onChange={(e) => setFormData({ ...formData, resumeText: e.target.value })}
           placeholder="Optional brief technical summary or external link..."
-          className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-[#0A1628] text-sm resize-none"
+          className="peach-input w-full px-4 py-3 rounded-xl text-sm resize-none"
         />
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
+        <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
           Cover Note
         </label>
         <textarea
@@ -311,14 +311,14 @@ export default function CareerApplicationForm({
           value={formData.coverLetter}
           onChange={(e) => setFormData({ ...formData, coverLetter: e.target.value })}
           placeholder="Share projects you have built or why you are interested in this role..."
-          className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-[#0A1628] text-sm resize-none"
+          className="peach-input w-full px-4 py-3 rounded-xl text-sm resize-none"
         />
       </div>
 
       <button
         type="submit"
         disabled={status === 'submitting'}
-        className="w-full py-3.5 rounded-xl font-semibold text-white bg-[#0A1628] hover:bg-[#2563EB] transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-50"
+        className="w-full min-h-[44px] py-3.5 rounded-full font-semibold text-[#0A1628] bg-white hover:bg-cyan-100 transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-50"
       >
         {status === 'submitting' ? (
           <>

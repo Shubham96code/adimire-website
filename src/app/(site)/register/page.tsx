@@ -62,25 +62,25 @@ export default function RegisterPage() {
   const hasDigit = /[0-9]/.test(formData.password);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-center py-12 px-4 sm:px-6 relative overflow-hidden">
-      <div className="absolute -top-32 -right-24 w-96 h-96 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
-
+    <div className="min-h-[84vh] flex flex-col justify-center py-12 px-4 sm:px-6 relative overflow-hidden">
       <div className="w-full max-w-lg mx-auto relative z-10">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center mb-5">
-            <AdimireLogo size="lg" />
+            <AdimireLogo size="lg" theme="dark" />
           </Link>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0A1628]">
-            Create Client Account
+          <h1 className="text-3xl sm:text-4xl font-light tracking-tight text-white">
+            Create{' '}
+            <em className="font-serif italic font-normal text-cyan-300">Client</em>{' '}
+            Account
           </h1>
-          <p className="text-xs text-slate-600 mt-2">
+          <p className="text-xs text-slate-300 mt-2">
             Track submitted inquiries, view project milestone updates, and manage your organization profile.
           </p>
         </div>
 
-        <div className="bg-white rounded-3xl p-7 sm:p-9 border border-slate-200/80 shadow-[0_16px_40px_-12px_rgba(10,22,40,0.08)]">
+        <div className="peach-glass-card rounded-3xl p-7 sm:p-9">
           {errorMessage && (
-            <div className="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5">
+            <div className="mb-5 p-3.5 rounded-xl bg-rose-500/15 border border-rose-400/35 text-rose-200 text-xs flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{errorMessage}</span>
             </div>
@@ -101,7 +101,7 @@ export default function RegisterPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
                   Full Name *
                 </label>
                 <div className="relative">
@@ -112,13 +112,13 @@ export default function RegisterPage() {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="Full name"
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-sm text-[#0A1628]"
+                    className="peach-input w-full min-h-[44px] pl-10 pr-3.5 py-2.5 rounded-xl text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
                   Work Email *
                 </label>
                 <div className="relative">
@@ -129,7 +129,7 @@ export default function RegisterPage() {
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="name@company.com"
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-sm text-[#0A1628]"
+                    className="peach-input w-full min-h-[44px] pl-10 pr-3.5 py-2.5 rounded-xl text-sm"
                   />
                 </div>
               </div>
@@ -137,7 +137,7 @@ export default function RegisterPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
                   Company (Optional)
                 </label>
                 <div className="relative">
@@ -147,13 +147,13 @@ export default function RegisterPage() {
                     value={formData.company}
                     onChange={(e) => setFormData({ ...formData, company: e.target.value })}
                     placeholder="Organization name"
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-sm text-[#0A1628]"
+                    className="peach-input w-full min-h-[44px] pl-10 pr-3.5 py-2.5 rounded-xl text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
                   Phone (Optional)
                 </label>
                 <div className="relative">
@@ -163,7 +163,7 @@ export default function RegisterPage() {
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="+91 98XXXXXXXX"
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-sm text-[#0A1628]"
+                    className="peach-input w-full min-h-[44px] pl-10 pr-3.5 py-2.5 rounded-xl text-sm"
                   />
                 </div>
               </div>
@@ -171,7 +171,7 @@ export default function RegisterPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
                   Password *
                 </label>
                 <div className="relative">
@@ -182,13 +182,13 @@ export default function RegisterPage() {
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                     placeholder="Min 8 characters"
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-sm text-[#0A1628]"
+                    className="peach-input w-full min-h-[44px] pl-10 pr-3.5 py-2.5 rounded-xl text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
                   Confirm Password *
                 </label>
                 <div className="relative">
@@ -199,21 +199,21 @@ export default function RegisterPage() {
                     value={formData.confirmPassword}
                     onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
                     placeholder="Repeat password"
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none text-sm text-[#0A1628]"
+                    className="peach-input w-full min-h-[44px] pl-10 pr-3.5 py-2.5 rounded-xl text-sm"
                   />
                 </div>
               </div>
             </div>
 
             {/* Password checklist */}
-            <div className="flex flex-wrap gap-3 text-[11px] text-slate-500 pt-1">
-              <span className={`inline-flex items-center gap-1 ${hasMinLen ? 'text-emerald-600 font-medium' : ''}`}>
+            <div className="flex flex-wrap gap-3 text-[11px] text-slate-300 pt-1">
+              <span className={`inline-flex items-center gap-1 ${hasMinLen ? 'text-emerald-300 font-medium' : ''}`}>
                 <CheckCircle2 className="w-3 h-3" /> 8+ chars
               </span>
-              <span className={`inline-flex items-center gap-1 ${hasMixed ? 'text-emerald-600 font-medium' : ''}`}>
+              <span className={`inline-flex items-center gap-1 ${hasMixed ? 'text-emerald-300 font-medium' : ''}`}>
                 <CheckCircle2 className="w-3 h-3" /> Upper &amp; lowercase
               </span>
-              <span className={`inline-flex items-center gap-1 ${hasDigit ? 'text-emerald-600 font-medium' : ''}`}>
+              <span className={`inline-flex items-center gap-1 ${hasDigit ? 'text-emerald-300 font-medium' : ''}`}>
                 <CheckCircle2 className="w-3 h-3" /> Number
               </span>
             </div>
@@ -221,7 +221,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3.5 mt-2 rounded-xl font-semibold text-white bg-[#0A1628] hover:bg-[#2563EB] transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-60"
+              className="w-full min-h-[44px] py-3.5 mt-2 rounded-full font-semibold text-[#0A1628] bg-white hover:bg-cyan-100 transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-60"
             >
               {isLoading ? (
                 <>
@@ -237,10 +237,10 @@ export default function RegisterPage() {
             </button>
           </form>
 
-          <div className="mt-6 pt-5 border-t border-slate-100 text-center space-y-2">
-            <p className="text-xs text-slate-600">
+          <div className="mt-6 pt-5 border-t border-white/10 text-center space-y-2">
+            <p className="text-xs text-slate-300">
               Already have an account?{' '}
-              <Link href="/login" className="font-semibold text-[#2563EB] hover:underline">
+              <Link href="/login" className="font-semibold text-cyan-300 hover:underline">
                 Sign In
               </Link>
             </p>
