@@ -2,19 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import SceneStage3D from '@/components/three/SceneStage3D';
-import type { AnySceneVariant } from '@/components/three/SceneStage3DInner';
-import NetworkMesh3D from '@/components/three/NetworkMesh3D';
 import { ArrowRight, CheckCircle2, Cpu, ShieldCheck, Layers } from 'lucide-react';
-
-const LAYER_SCENES: AnySceneVariant[] = [
-  'web',
-  'custom',
-  'database',
-  'cloud',
-  'ai',
-  'cybersecurity',
-];
 
 const STACK_LAYERS = [
   {
@@ -125,13 +113,6 @@ export default function TechnologyExplorer() {
           </div>
 
           <div className="lg:col-span-7 space-y-6">
-            <SceneStage3D
-              scene={LAYER_SCENES[activeLayer] || 'web'}
-              label={`Stack 3D // ${current.name}`}
-              sublabel="Drag to rotate"
-              variant="dark"
-              heightClass="h-[320px] sm:h-[360px]"
-            />
 
             <div className="bg-white rounded-3xl p-7 border border-slate-200 shadow-sm space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -187,8 +168,12 @@ export default function TechnologyExplorer() {
               ))}
             </div>
           </div>
-          <div className="lg:col-span-6">
-            <NetworkMesh3D className="h-[340px]" />
+          <div className="lg:col-span-6 rounded-3xl bg-[#0A1628] text-white p-8 border border-slate-800 space-y-4">
+            <ShieldCheck className="w-8 h-8 text-sky-400" />
+            <h3 className="text-xl font-bold">Defense-in-Depth Architecture</h3>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Every API route validates session JWTs, role scopes (`ADMIN`, `EDITOR`, `CLIENT`), input Zod schemas, and rate limits before reaching PostgreSQL / Prisma.
+            </p>
           </div>
         </div>
       </div>

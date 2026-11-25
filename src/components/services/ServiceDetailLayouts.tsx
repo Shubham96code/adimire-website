@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import ServiceIllustration3D from '@/components/three/ServiceIllustration3D';
 import LeadForm from '@/components/forms/LeadForm';
 import { DynamicIcon } from '@/lib/icons';
 import { parseJsonSafe } from '@/lib/utils';
@@ -94,8 +93,18 @@ export default function ServiceDetailLayouts({
                   </Link>
                 </div>
               </div>
-              <div className="lg:col-span-5">
-                <ServiceIllustration3D variant={service.threeVariant} className="h-[300px]" />
+              <div className="lg:col-span-5 bg-white/5 border border-white/10 rounded-3xl p-7 space-y-4">
+                <div className="text-xs font-mono uppercase tracking-wider text-sky-300 font-semibold">
+                  Architecture Overview
+                </div>
+                <div className="space-y-2.5">
+                  {service.deliverables.slice(0, 4).map((deliv) => (
+                    <div key={deliv} className="flex items-start gap-2 text-xs text-slate-200">
+                      <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+                      <span>{deliv}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </section>
@@ -116,11 +125,21 @@ export default function ServiceDetailLayouts({
                 {service.fullDesc}
               </p>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-7">
-                <ServiceIllustration3D variant={service.threeVariant} className="h-[320px]" />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <div className="lg:col-span-6 bg-white rounded-3xl p-7 border border-slate-200 shadow-sm space-y-4">
+                <h2 className="text-sm font-mono uppercase tracking-wider text-[#2563EB] font-bold">
+                  Key Deliverables
+                </h2>
+                <div className="space-y-3">
+                  {service.deliverables.map((d) => (
+                    <div key={d} className="flex items-start gap-2.5 text-sm text-[#0A1628]">
+                      <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+                      <span>{d}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="lg:col-span-5 bg-white rounded-3xl p-7 border border-slate-200 shadow-sm space-y-4">
+              <div className="lg:col-span-6 bg-white rounded-3xl p-7 border border-slate-200 shadow-sm space-y-4">
                 <h2 className="text-sm font-mono uppercase tracking-wider text-[#2563EB] font-bold">
                   Core Engineering Focus
                 </h2>
@@ -167,8 +186,18 @@ export default function ServiceDetailLayouts({
                 </Link>
               </div>
             </div>
-            <div className="lg:col-span-5">
-              <ServiceIllustration3D variant={service.threeVariant} className="h-[320px]" />
+            <div className="lg:col-span-5 bg-white rounded-3xl p-7 border border-slate-200 shadow-sm space-y-4">
+              <div className="text-xs font-mono uppercase tracking-wider text-[#2563EB] font-semibold">
+                Core Deliverables
+              </div>
+              <div className="space-y-3">
+                {service.deliverables.map((d) => (
+                  <div key={d} className="flex items-start gap-2.5 text-sm text-[#0A1628]">
+                    <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+                    <span>{d}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
         )}

@@ -1,6 +1,6 @@
 import React from 'react';
 import prisma from '@/lib/prisma';
-import Insights3DGrid, { type InsightArticleItem } from '@/components/insights/Insights3DGrid';
+import InsightsGrid, { type InsightArticleItem } from '@/components/insights/InsightsGrid';
 import { formatDate } from '@/lib/utils';
 import { BookOpen } from 'lucide-react';
 
@@ -46,7 +46,7 @@ export default async function InsightsPage() {
           </p>
         </div>
 
-        <Insights3DGrid posts={formattedPosts} />
+        <InsightsGrid posts={formattedPosts} />
       </div>
     </div>
   );

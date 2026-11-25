@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import TiltCard3D from '@/components/ui/TiltCard3D';
 import { DynamicIcon } from '@/lib/icons';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import type { ServiceSpec } from '@/data/services-content';
@@ -40,11 +39,11 @@ export default function ServicesFilterGrid({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
         {visible.map((srv) => (
-          <TiltCard3D key={srv.slug} className="rounded-3xl">
-            <Link
-              href={`/services/${srv.slug}`}
-              className="editorial-card h-full p-8 sm:p-9 flex flex-col justify-between group"
-            >
+          <Link
+            key={srv.slug}
+            href={`/services/${srv.slug}`}
+            className="editorial-card h-full p-8 sm:p-9 flex flex-col justify-between group"
+          >
             <div>
               <div className="flex items-center justify-between mb-6">
                 <div className="w-13 h-13 p-3 rounded-2xl bg-blue-50 text-[#2563EB] flex items-center justify-center group-hover:bg-[#2563EB] group-hover:text-white transition-colors">
@@ -87,8 +86,7 @@ export default function ServicesFilterGrid({
               <span>Explore {srv.title} Details</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
-            </Link>
-          </TiltCard3D>
+          </Link>
         ))}
       </div>
     </div>

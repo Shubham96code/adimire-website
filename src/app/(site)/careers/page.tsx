@@ -2,8 +2,6 @@ import React from 'react';
 import Link from 'next/link';
 import prisma from '@/lib/prisma';
 import SectionHeading from '@/components/ui/SectionHeading';
-import SceneStage3D from '@/components/three/SceneStage3D';
-import TiltCard3D from '@/components/ui/TiltCard3D';
 import {
   Briefcase,
   MapPin,
@@ -31,37 +29,25 @@ export default async function CareersPage() {
   return (
     <div className="py-12 md:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-5">
-            <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-xs font-mono font-semibold">
-              <Briefcase className="w-3.5 h-3.5" />
-              <span>Careers at Adimire Ent • Narhe, Pune</span>
-            </div>
-            <h1 className="text-4xl sm:text-5xl font-extrabold text-[#0A1628] tracking-tight leading-tight">
-              Build Clean Software With Us
-            </h1>
-            <p className="text-base text-slate-600 leading-relaxed">
-              We welcome thoughtful full-time engineers, product designers, and committed interns eager to work directly on real web, mobile, interactive 3D, and cloud architectures.
-            </p>
-            <div>
-              <Link
-                href="/careers/apply"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0A1628] hover:bg-[#2563EB] text-white text-xs font-semibold transition-colors"
-              >
-                <span>Submit General / Role Application</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
+        <div className="text-center max-w-3xl mx-auto space-y-5">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-xs font-mono font-semibold">
+            <Briefcase className="w-3.5 h-3.5" />
+            <span>Careers at Adimire Ent • Narhe, Pune</span>
           </div>
-
-          <div className="lg:col-span-6">
-            <SceneStage3D
-              scene="workspace"
-              label="Collaborative Engineering Workspace 3D"
-              sublabel="Narhe, Pune • Drag to rotate"
-              variant="dark"
-              heightClass="h-[310px] sm:h-[360px]"
-            />
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-[#0A1628] tracking-tight leading-tight">
+            Build Clean Software With Us
+          </h1>
+          <p className="text-base text-slate-600 leading-relaxed">
+            We welcome thoughtful full-time engineers, product designers, and committed interns eager to work directly on real web, mobile, and cloud architectures.
+          </p>
+          <div>
+            <Link
+              href="/careers/apply"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0A1628] hover:bg-[#2563EB] text-white text-xs font-semibold transition-colors"
+            >
+              <span>Submit General / Role Application</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
         </div>
 
@@ -91,15 +77,13 @@ export default async function CareersPage() {
           ].map((pillar) => {
             const Icon = pillar.icon;
             return (
-              <TiltCard3D key={pillar.title} className="rounded-3xl">
-                <div className="editorial-card h-full p-6">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-4">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h2 className="text-base font-bold text-[#0A1628] mb-1.5">{pillar.title}</h2>
-                  <p className="text-xs text-slate-600 leading-relaxed">{pillar.desc}</p>
+              <div key={pillar.title} className="editorial-card h-full p-6">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-4">
+                  <Icon className="w-5 h-5" />
                 </div>
-              </TiltCard3D>
+                <h2 className="text-base font-bold text-[#0A1628] mb-1.5">{pillar.title}</h2>
+                <p className="text-xs text-slate-600 leading-relaxed">{pillar.desc}</p>
+              </div>
             );
           })}
         </div>

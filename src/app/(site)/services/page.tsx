@@ -1,7 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
 import ServicesFilterGrid from '@/components/services/ServicesFilterGrid';
-import Services3DStudio from '@/components/services/Services3DStudio';
 import { SERVICES_CATALOG } from '@/data/services-content';
 import { ArrowRight, Code2 } from 'lucide-react';
 
@@ -27,8 +26,6 @@ export default function ServicesPage() {
             Every capability below has a dedicated technical specification covering business challenges, our engineering approach, technology stack, delivery stages, and answers to common questions.
           </p>
         </div>
-
-        <Services3DStudio />
 
         <ServicesFilterGrid services={SERVICES_CATALOG} />
 

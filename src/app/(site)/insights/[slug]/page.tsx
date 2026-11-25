@@ -2,8 +2,6 @@ import React from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import prisma from '@/lib/prisma';
-import SceneStage3D from '@/components/three/SceneStage3D';
-import { mapArticleToScene } from '@/components/three/scene-mapper';
 import { parseJsonSafe, formatDate } from '@/lib/utils';
 import { ArrowLeft, Clock, User, ArrowRight } from 'lucide-react';
 
@@ -91,14 +89,6 @@ export default async function InsightArticlePage({
             <div>Published: {formatDate(post.publishedAt)}</div>
           </div>
         </header>
-
-        <SceneStage3D
-          scene={mapArticleToScene(post.slug, post.category)}
-          label={`3D Visualization // ${post.category}`}
-          sublabel="Drag to rotate"
-          variant="dark"
-          heightClass="h-[250px] sm:h-[290px]"
-        />
 
         <article className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-sm space-y-8">
           <div className="text-[#0A1628] text-base sm:text-lg leading-relaxed whitespace-pre-line">

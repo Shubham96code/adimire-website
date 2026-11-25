@@ -1,8 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
 import prisma from '@/lib/prisma';
-import Industries3DShowcase from '@/components/industries/Industries3DShowcase';
-import TiltCard3D from '@/components/ui/TiltCard3D';
 import { DynamicIcon } from '@/lib/icons';
 import { parseJsonSafe } from '@/lib/utils';
 import { ArrowRight, CheckCircle2, Building2 } from 'lucide-react';
@@ -36,18 +34,16 @@ export default async function IndustriesPage() {
           </p>
         </div>
 
-        <Industries3DShowcase />
-
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
           {industries.map((ind) => {
             const challenges = parseJsonSafe<string[]>(ind.challenges, []);
             const stats = parseJsonSafe<{ label: string; value: string }[]>(ind.stats, []);
 
             return (
-              <TiltCard3D key={ind.id} className="rounded-3xl">
-                <div
-                  className="editorial-card h-full p-8 flex flex-col justify-between group"
-                >
+              <div
+                key={ind.id}
+                className="editorial-card h-full p-8 flex flex-col justify-between group"
+              >
                 <div>
                   <div className="w-13 h-13 p-3 rounded-2xl bg-blue-50 text-[#2563EB] inline-flex items-center justify-center mb-6 group-hover:bg-[#2563EB] group-hover:text-white transition-colors">
                     <DynamicIcon name={ind.icon} className="w-6 h-6" />
@@ -96,8 +92,7 @@ export default async function IndustriesPage() {
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
-                </div>
-              </TiltCard3D>
+              </div>
             );
           })}
         </div>

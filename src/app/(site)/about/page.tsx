@@ -2,9 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import SectionHeading from '@/components/ui/SectionHeading';
-import SceneStage3D from '@/components/three/SceneStage3D';
 import AboutInteractiveTimeline from '@/components/about/AboutInteractiveTimeline';
-import TiltCard3D from '@/components/ui/TiltCard3D';
 import {
   Sparkles,
   ShieldCheck,
@@ -62,44 +60,42 @@ export default function AboutPage() {
           </div>
 
           <div className="lg:col-span-6">
-            <SceneStage3D
-              scene="globe"
-              label="Connected 3D Digital Globe"
-              sublabel="Narhe, Pune Studio • Drag to orbit"
-              variant="dark"
-              heightClass="h-[360px] sm:h-[430px]"
-            />
+            <div className="relative aspect-[16/10] rounded-3xl overflow-hidden border border-slate-200 shadow-sm">
+              <Image
+                src="/images/showcase-feature.webp"
+                alt="Adimire Ent Architecture Engineering"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
+              />
+            </div>
           </div>
         </div>
 
-        {/* Interactive 3D Vision & Execution Timeline */}
+        {/* Interactive Vision & Execution Timeline */}
         <AboutInteractiveTimeline />
 
         {/* Mission & Craft Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <TiltCard3D className="rounded-3xl">
-            <div className="editorial-card h-full p-8 sm:p-10">
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-6">
-                <Target className="w-6 h-6" />
-              </div>
-              <h2 className="text-2xl font-bold text-[#0A1628] mb-3">Practical Engineering Mission</h2>
-              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                We build reliable software across real estate, agriculture, healthcare administration, retail commerce, education, and finance—prioritizing real usability and clear data modeling over hype.
-              </p>
+          <div className="editorial-card h-full p-8 sm:p-10">
+            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-6">
+              <Target className="w-6 h-6" />
             </div>
-          </TiltCard3D>
+            <h2 className="text-2xl font-bold text-[#0A1628] mb-3">Practical Engineering Mission</h2>
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+              We build reliable software across real estate, agriculture, healthcare administration, retail commerce, education, and finance—prioritizing real usability and clear data modeling over hype.
+            </p>
+          </div>
 
-          <TiltCard3D className="rounded-3xl">
-            <div className="editorial-card h-full p-8 sm:p-10">
-              <div className="w-12 h-12 rounded-2xl bg-sky-50 text-[#0EA5E9] flex items-center justify-center mb-6">
-                <Sparkles className="w-6 h-6" />
-              </div>
-              <h2 className="text-2xl font-bold text-[#0A1628] mb-3">Design &amp; Interface Discipline</h2>
-              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                Enterprise software should feel calm and immediate. Guided by high whitespace, refined typography, and interactive 3D visualizations, we simplify complex daily workflows cleanly.
-              </p>
+          <div className="editorial-card h-full p-8 sm:p-10">
+            <div className="w-12 h-12 rounded-2xl bg-sky-50 text-[#0EA5E9] flex items-center justify-center mb-6">
+              <Sparkles className="w-6 h-6" />
             </div>
-          </TiltCard3D>
+            <h2 className="text-2xl font-bold text-[#0A1628] mb-3">Design &amp; Interface Discipline</h2>
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Enterprise software should feel calm and immediate. Guided by high whitespace and refined typography, we simplify complex daily workflows cleanly.
+            </p>
+          </div>
         </div>
 
         {/* Four Tenets */}
@@ -116,7 +112,7 @@ export default function AboutPage() {
               {
                 icon: Zap,
                 title: 'Performance Restraint',
-                desc: 'Server-first rendering, lazy-loaded 3D canvases, and responsive layouts optimized for everyday mobile networks.',
+                desc: 'Server-first rendering and responsive layouts optimized for everyday mobile networks.',
               },
               {
                 icon: ShieldCheck,
@@ -136,15 +132,13 @@ export default function AboutPage() {
             ].map((tenet) => {
               const Icon = tenet.icon;
               return (
-                <TiltCard3D key={tenet.title} className="rounded-3xl">
-                  <div className="editorial-card h-full p-6">
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-4">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <h3 className="text-base font-bold text-[#0A1628] mb-2">{tenet.title}</h3>
-                    <p className="text-xs text-slate-600 leading-relaxed">{tenet.desc}</p>
+                <div key={tenet.title} className="editorial-card h-full p-6">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-4">
+                    <Icon className="w-5 h-5" />
                   </div>
-                </TiltCard3D>
+                  <h3 className="text-base font-bold text-[#0A1628] mb-2">{tenet.title}</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">{tenet.desc}</p>
+                </div>
               );
             })}
           </div>

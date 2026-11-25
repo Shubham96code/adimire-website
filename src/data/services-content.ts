@@ -8,23 +8,12 @@ export type ServiceLayoutVariant =
   | 'ux-craft'
   | 'custom-blueprint';
 
-export type ThreeVariant =
-  | 'web'
-  | 'mobile'
-  | 'ai'
-  | 'cloud'
-  | 'devops'
-  | 'saas'
-  | 'ux'
-  | 'custom';
-
 export interface ServiceSpec {
   slug: string;
   title: string;
   tagline: string;
   category: string;
   icon: string;
-  threeVariant: ThreeVariant;
   layoutVariant: ServiceLayoutVariant;
   shortDesc: string;
   fullDesc: string;
@@ -58,7 +47,6 @@ export const SERVICES_CATALOG: ServiceSpec[] = [
     tagline: 'Fast, resilient web platforms engineered with modern App Router architecture',
     category: 'Core Engineering',
     icon: 'Globe',
-    threeVariant: 'web',
     layoutVariant: 'web-split',
     shortDesc:
       'High-speed, SEO-ready web applications, corporate platforms, and headless commerce storefronts engineered on Next.js, TypeScript, and Edge CDN delivery.',
@@ -136,7 +124,6 @@ export const SERVICES_CATALOG: ServiceSpec[] = [
     tagline: 'Reliable cross-platform iOS & Android applications built for real-world connectivity',
     category: 'Mobile Engineering',
     icon: 'Smartphone',
-    threeVariant: 'mobile',
     layoutVariant: 'mobile-showcase',
     shortDesc:
       'Intuitive iOS and Android mobile experiences built with React Native and Flutter, featuring local persistence, biometric security, and clean API synchronization.',
@@ -214,7 +201,6 @@ export const SERVICES_CATALOG: ServiceSpec[] = [
     tagline: 'Pragmatic AI workflows, retrieval pipelines, and human-supervised automation',
     category: 'Intelligent Systems',
     icon: 'Cpu',
-    threeVariant: 'ai',
     layoutVariant: 'ai-pipeline',
     shortDesc:
       'Production-focused LLM integrations, Retrieval-Augmented Generation (RAG), document extraction, and decision-support workflows with strict privacy boundaries.',
@@ -292,7 +278,6 @@ export const SERVICES_CATALOG: ServiceSpec[] = [
     tagline: 'Resilient cloud architectures, managed databases, and right-sized infrastructure',
     category: 'Cloud & Infrastructure',
     icon: 'Cloud',
-    threeVariant: 'cloud',
     layoutVariant: 'cloud-topology',
     shortDesc:
       'Scalable cloud architectures across AWS, GCP, Supabase, and Vercel designed for predictable cost, high availability, and encrypted data persistence.',
@@ -370,7 +355,6 @@ export const SERVICES_CATALOG: ServiceSpec[] = [
     tagline: 'Automated CI/CD pipelines, container orchestration, and observable releases',
     category: 'Cloud & Infrastructure',
     icon: 'Server',
-    threeVariant: 'devops',
     layoutVariant: 'devops-matrix',
     shortDesc:
       'Streamlined GitHub Actions workflows, Docker containerization, automated test gates, preview deployments, and proactive production monitoring.',
@@ -448,7 +432,6 @@ export const SERVICES_CATALOG: ServiceSpec[] = [
     tagline: 'Multi-tenant software products built for subscriptions, RBAC, and rapid iteration',
     category: 'Product Engineering',
     icon: 'Layers',
-    threeVariant: 'saas',
     layoutVariant: 'saas-multi-tenant',
     shortDesc:
       'End-to-end engineering of B2B and vertical SaaS products featuring multi-tenant isolation, role-based access control, billing architecture, and client portals.',
@@ -526,7 +509,6 @@ export const SERVICES_CATALOG: ServiceSpec[] = [
     tagline: 'Editorial interfaces, clear information hierarchy, and disciplined design systems',
     category: 'Design & Experience',
     icon: 'Palette',
-    threeVariant: 'ux',
     layoutVariant: 'ux-craft',
     shortDesc:
       'Human-centered product design, interactive Figma prototypes, responsive design tokens, and subtle motion choreography inspired by international engineering standards.',
@@ -604,7 +586,6 @@ export const SERVICES_CATALOG: ServiceSpec[] = [
     tagline: 'Tailored internal systems, workflow automation, and full-ownership architectures',
     category: 'Core Engineering',
     icon: 'Code2',
-    threeVariant: 'custom',
     layoutVariant: 'custom-blueprint',
     shortDesc:
       'Bespoke web, API, and operational software built specifically around your organization’s domain rules, legacy integrations, and data security needs.',

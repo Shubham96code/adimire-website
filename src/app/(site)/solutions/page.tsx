@@ -1,8 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
 import prisma from '@/lib/prisma';
-import SceneStage3D from '@/components/three/SceneStage3D';
-import TiltCard3D from '@/components/ui/TiltCard3D';
 import { parseJsonSafe } from '@/lib/utils';
 import {
   ArrowRight,
@@ -27,29 +25,17 @@ export default async function SolutionsPage() {
   return (
     <div className="py-12 md:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-4">
-            <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-xs font-mono font-semibold">
-              <Layers className="w-3.5 h-3.5" />
-              <span>Software Solutions &amp; Accelerators</span>
-            </div>
-            <h1 className="text-4xl sm:text-5xl font-extrabold text-[#0A1628] tracking-tight leading-tight">
-              Domain-Ready Architecture Prototypes
-            </h1>
-            <p className="text-base text-slate-600 leading-relaxed">
-              In addition to custom software engineering, Adimire Ent develops reusable internal product prototypes and concept architectures across real estate, agriculture, healthcare, commerce, and community operations—adaptable cleanly into custom client deployments.
-            </p>
+        <div className="text-center max-w-3xl mx-auto space-y-4">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-xs font-mono font-semibold">
+            <Layers className="w-3.5 h-3.5" />
+            <span>Software Solutions &amp; Accelerators</span>
           </div>
-
-          <div className="lg:col-span-6">
-            <SceneStage3D
-              scene="solutions"
-              label="Modular SaaS Solutions Hub"
-              sublabel="Drag to rotate"
-              variant="dark"
-              heightClass="h-[310px] sm:h-[360px]"
-            />
-          </div>
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-[#0A1628] tracking-tight leading-tight">
+            Domain-Ready Architecture Prototypes
+          </h1>
+          <p className="text-base text-slate-600 leading-relaxed">
+            In addition to custom software engineering, Adimire Ent develops reusable internal product prototypes and concept architectures across real estate, agriculture, healthcare, commerce, and community operations—adaptable cleanly into custom client deployments.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -59,10 +45,10 @@ export default async function SolutionsPage() {
             const metrics = parseJsonSafe<{ label: string; value: string }[]>(prod.metrics, []);
 
             return (
-              <TiltCard3D key={prod.id} className="rounded-3xl">
-                <div
-                  className="editorial-card h-full p-8 flex flex-col justify-between group"
-                >
+              <div
+                key={prod.id}
+                className="editorial-card h-full p-8 flex flex-col justify-between group"
+              >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
                     <span className="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-blue-50 text-[#2563EB] border border-blue-200">
@@ -133,8 +119,7 @@ export default async function SolutionsPage() {
                     <span>Request Prototype Walkthrough</span>
                   </Link>
                 </div>
-                </div>
-              </TiltCard3D>
+              </div>
             );
           })}
         </div>

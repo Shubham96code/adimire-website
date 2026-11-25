@@ -1,6 +1,5 @@
 import React from 'react';
 import LeadForm from '@/components/forms/LeadForm';
-import SceneStage3D from '@/components/three/SceneStage3D';
 import {
   Mail,
   Phone,
@@ -44,14 +43,6 @@ export default function ContactPage({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-5 space-y-6">
-            <SceneStage3D
-              scene="contact-sphere"
-              label="Global Connection Node"
-              sublabel="Narhe, Pune • Drag to orbit"
-              variant="dark"
-              heightClass="h-[260px] sm:h-[290px]"
-            />
-
             <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-6">
               <h2 className="text-xl font-bold text-[#0A1628]">Corporate Headquarters</h2>
 

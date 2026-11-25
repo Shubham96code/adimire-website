@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import SceneStage3D from '@/components/three/SceneStage3D';
 import { ArrowRight } from 'lucide-react';
 
 const PHASES = [
@@ -19,9 +18,9 @@ const PHASES = [
   },
   {
     step: '03',
-    title: 'Interactive 3D & Interface Craft',
+    title: 'Interactive UI & Frontend Craft',
     badge: 'Phase 03 • Experience',
-    desc: 'Lazy-loaded WebGL visualizations, smooth motion choreography, and responsive light-first editorial interfaces engineered for zero layout clutter.',
+    desc: 'Responsive interfaces, smooth motion choreography, and accessible layout clarity engineered across mobile and desktop viewports.',
   },
   {
     step: '04',
@@ -38,7 +37,7 @@ export default function AboutInteractiveTimeline() {
   return (
     <section className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-10 shadow-sm">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-6 space-y-4">
+        <div className="lg:col-span-7 space-y-4">
           <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#2563EB]">
             Vision &amp; Execution Lifecycle
           </span>
@@ -69,11 +68,6 @@ export default function AboutInteractiveTimeline() {
                       {phase.badge}
                     </div>
                     <div className="text-sm font-bold mt-0.5">{phase.title}</div>
-                    {selected && (
-                      <p className="text-xs text-slate-300 leading-relaxed mt-2">
-                        {phase.desc}
-                      </p>
-                    )}
                   </div>
                   <ArrowRight
                     className={`w-4 h-4 shrink-0 mt-1 ${
@@ -86,14 +80,10 @@ export default function AboutInteractiveTimeline() {
           </div>
         </div>
 
-        <div className="lg:col-span-6">
-          <SceneStage3D
-            scene="vision"
-            label={`3D Vision Prism // ${current.badge}`}
-            sublabel="Drag to inspect"
-            variant="dark"
-            heightClass="h-[340px] sm:h-[380px]"
-          />
+        <div className="lg:col-span-5 rounded-2xl bg-[#0A1628] text-white p-8 space-y-3">
+          <div className="text-xs font-mono text-sky-400">{current.badge}</div>
+          <h3 className="text-xl font-bold">{current.title}</h3>
+          <p className="text-sm text-slate-300 leading-relaxed">{current.desc}</p>
         </div>
       </div>
     </section>
