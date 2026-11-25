@@ -53,16 +53,22 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
-          'var(--font-inter)',
+          'var(--font-sans)',
           '-apple-system',
           'BlinkMacSystemFont',
           'Segoe UI',
           'sans-serif',
         ],
         display: [
-          'var(--font-jakarta)',
-          'var(--font-inter)',
+          'var(--font-sans)',
+          '-apple-system',
+          'BlinkMacSystemFont',
           'sans-serif',
+        ],
+        serif: [
+          'var(--font-serif)',
+          'Georgia',
+          'serif',
         ],
         mono: [
           'var(--font-mono)',

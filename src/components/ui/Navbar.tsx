@@ -106,30 +106,34 @@ export default function Navbar() {
   };
 
   const navLinkClass = (href: string) =>
-    `px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+    `min-h-[44px] px-3 rounded-full text-xs font-medium inline-flex items-center whitespace-nowrap transition-colors ${
       isActive(href)
-        ? 'text-[#0A1628] font-semibold bg-blue-50 text-blue-700'
-        : 'text-slate-600 hover:text-[#0A1628] hover:bg-slate-100/80'
+        ? 'bg-white/15 text-white font-semibold border border-white/25'
+        : 'text-slate-200 hover:text-white hover:bg-white/10 border border-transparent'
     }`;
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 py-3 sm:py-4 px-4 sm:px-6 lg:px-8 transition-all duration-300">
       <div className="max-w-7xl mx-auto">
         <nav
-          className={`relative flex items-center justify-between rounded-full px-4 sm:px-6 py-2.5 transition-all duration-300 ${
+          className={`relative flex items-center justify-between gap-2 rounded-full px-3.5 sm:px-5 py-1.5 transition-all duration-300 ${
             isScrolled
-              ? 'bg-white/92 backdrop-blur-xl border border-slate-200/90 shadow-subtle-md'
-              : 'bg-white/85 backdrop-blur-md border border-slate-200/70 shadow-subtle-sm'
+              ? 'bg-[#071122]/85 backdrop-blur-2xl border border-white/20 shadow-[0_20px_50px_-14px_rgba(2,8,23,0.75)]'
+              : 'bg-[#071122]/68 backdrop-blur-2xl border border-white/18 shadow-[0_14px_40px_-12px_rgba(2,8,23,0.5)]'
           }`}
           aria-label="Primary Navigation"
         >
           {/* Brand */}
-          <Link href="/" className="flex items-center shrink-0">
-            <AdimireLogo size="md" theme="light" />
+          <Link
+            href="/"
+            className="flex items-center shrink-0 min-h-[44px] pr-2"
+            aria-label="Adimire Ent Home"
+          >
+            <AdimireLogo size="md" theme="dark" />
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-1">
+          <div className="hidden lg:flex items-center gap-0.5">
             {/* Services Dropdown */}
             <div
               className="relative"
@@ -141,13 +145,13 @@ export default function Navbar() {
                 onClick={() =>
                   setActiveDropdown(activeDropdown === 'services' ? null : 'services')
                 }
-                className={`flex items-center gap-1 ${navLinkClass('/services')}`}
+                className={`gap-1 ${navLinkClass('/services')}`}
                 aria-expanded={activeDropdown === 'services'}
               >
                 <span>Services</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                    activeDropdown === 'services' ? 'rotate-180 text-[#2563EB]' : ''
+                    activeDropdown === 'services' ? 'rotate-180 text-cyan-300' : ''
                   }`}
                 />
               </button>
@@ -161,15 +165,15 @@ export default function Navbar() {
                     transition={{ duration: 0.15 }}
                     className="absolute top-full -left-16 pt-2.5 w-[560px] z-50"
                   >
-                    <div className="bg-white/98 backdrop-blur-xl rounded-3xl p-5 shadow-subtle-lg border border-slate-200">
-                      <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 font-semibold">
+                    <div className="bg-[#071122]/96 backdrop-blur-2xl rounded-3xl p-5 shadow-[0_28px_60px_-12px_rgba(2,8,23,0.9)] border border-white/15">
+                      <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
+                        <span className="text-[11px] font-mono uppercase tracking-wider text-slate-300 font-semibold">
                           Engineering Practice Areas
                         </span>
                         <Link
                           href="/services"
                           onClick={() => setActiveDropdown(null)}
-                          className="text-xs font-semibold text-[#2563EB] hover:text-blue-700 inline-flex items-center gap-1"
+                          className="text-xs font-semibold text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1"
                         >
                           <span>View All Services</span>
                           <ArrowRight className="w-3 h-3" />
@@ -182,16 +186,16 @@ export default function Navbar() {
                             key={service.slug}
                             href={`/services/${service.slug}`}
                             onClick={() => setActiveDropdown(null)}
-                            className="p-2.5 rounded-2xl hover:bg-blue-50/70 border border-transparent hover:border-blue-100 transition-all flex items-start gap-3 group"
+                            className="p-2.5 rounded-2xl hover:bg-white/10 border border-transparent hover:border-cyan-400/25 transition-all flex items-start gap-3 group"
                           >
-                            <div className="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-[#0A1628] group-hover:text-[#2563EB] group-hover:border-blue-200 shrink-0 transition-colors">
+                            <div className="w-8 h-8 rounded-xl bg-white/5 border border-white/15 flex items-center justify-center text-cyan-300 group-hover:text-white group-hover:border-cyan-400/40 shrink-0 transition-colors">
                               <DynamicIcon name={service.icon} className="w-4 h-4" />
                             </div>
                             <div className="min-w-0">
-                              <div className="text-xs font-semibold text-[#0A1628] group-hover:text-[#2563EB] transition-colors truncate">
+                              <div className="text-xs font-semibold text-white group-hover:text-cyan-300 transition-colors truncate">
                                 {service.title}
                               </div>
-                              <div className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
+                              <div className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
                                 {service.category}
                               </div>
                             </div>
@@ -215,21 +219,21 @@ export default function Navbar() {
                 onClick={() =>
                   setActiveDropdown(activeDropdown === 'solutions' ? null : 'solutions')
                 }
-                className={`flex items-center gap-1 ${
+                className={`min-h-[44px] px-3 rounded-full text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap transition-colors ${
                   isActive('/solutions') ||
                   isActive('/industries') ||
                   isActive('/technology') ||
                   isActive('/products') ||
                   isActive('/demo')
-                    ? 'px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700'
-                    : 'px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-[#0A1628] hover:bg-slate-100/80 transition-colors'
+                    ? 'bg-white/15 text-white font-semibold border border-white/25'
+                    : 'text-slate-200 hover:text-white hover:bg-white/10 border border-transparent'
                 }`}
                 aria-expanded={activeDropdown === 'solutions'}
               >
                 <span>Solutions</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                    activeDropdown === 'solutions' ? 'rotate-180 text-[#2563EB]' : ''
+                    activeDropdown === 'solutions' ? 'rotate-180 text-cyan-300' : ''
                   }`}
                 />
               </button>
@@ -243,7 +247,7 @@ export default function Navbar() {
                     transition={{ duration: 0.15 }}
                     className="absolute top-full -left-10 pt-2.5 w-[360px] z-50"
                   >
-                    <div className="bg-white/98 backdrop-blur-xl rounded-3xl p-4 shadow-subtle-lg border border-slate-200 space-y-1.5">
+                    <div className="bg-[#071122]/96 backdrop-blur-2xl rounded-3xl p-4 shadow-[0_28px_60px_-12px_rgba(2,8,23,0.9)] border border-white/15 space-y-1.5">
                       {solutionsLinks.map((item) => {
                         const Icon = item.icon;
                         return (
@@ -251,16 +255,16 @@ export default function Navbar() {
                             key={item.href}
                             href={item.href}
                             onClick={() => setActiveDropdown(null)}
-                            className="p-2.5 rounded-2xl hover:bg-blue-50/70 border border-transparent hover:border-blue-100 transition-all flex items-start gap-3 group"
+                            className="p-2.5 rounded-2xl hover:bg-white/10 border border-transparent hover:border-cyan-400/25 transition-all flex items-start gap-3 group"
                           >
-                            <div className="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-[#0A1628] group-hover:text-[#2563EB] group-hover:border-blue-200 shrink-0">
+                            <div className="w-8 h-8 rounded-xl bg-white/5 border border-white/15 flex items-center justify-center text-cyan-300 group-hover:text-white shrink-0">
                               <Icon className="w-4 h-4" />
                             </div>
                             <div>
-                              <div className="text-xs font-semibold text-[#0A1628] group-hover:text-[#2563EB]">
+                              <div className="text-xs font-semibold text-white group-hover:text-cyan-300">
                                 {item.title}
                               </div>
-                              <div className="text-[11px] text-slate-500 mt-0.5">{item.desc}</div>
+                              <div className="text-[11px] text-slate-400 mt-0.5">{item.desc}</div>
                             </div>
                           </Link>
                         );
@@ -285,22 +289,28 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Session-Aware Actions (Desktop) */}
-          <div className="hidden lg:flex items-center gap-2.5">
+          {/* Right CTA Cluster (Desktop): Sign In text link, Contact Us outlined pill, Start a Project solid white pill */}
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
             {!sessionUser ? (
               <>
                 <Link
                   href="/login"
-                  className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 hover:text-[#0A1628] hover:bg-slate-100 transition-colors inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-3 inline-flex items-center gap-1.5 text-xs font-medium text-slate-200 hover:text-white whitespace-nowrap transition-colors"
                 >
-                  <Lock className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <Lock className="w-3.5 h-3.5 text-cyan-300" />
                   <span>Sign In</span>
                 </Link>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold bg-[#0A1628] text-white hover:bg-[#2563EB] transition-all shadow-sm active:scale-95"
+                  className="min-h-[44px] px-4 rounded-full text-xs font-medium text-white border border-white/30 hover:bg-white/10 hover:border-cyan-300/60 inline-flex items-center whitespace-nowrap transition-all"
                 >
-                  <span>Contact Us</span>
+                  Contact Us
+                </Link>
+                <Link
+                  href="/contact?intent=project"
+                  className="min-h-[44px] px-4 rounded-full text-xs font-semibold bg-white text-[#0A1628] hover:bg-cyan-100 inline-flex items-center gap-1.5 shadow-sm active:scale-95 whitespace-nowrap transition-all"
+                >
+                  <span>Start a Project</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </>
@@ -308,14 +318,14 @@ export default function Navbar() {
               <>
                 <Link
                   href="/admin"
-                  className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-4 rounded-full text-xs font-medium text-white border border-white/30 hover:bg-white/10 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
                 >
-                  <Lock className="w-3.5 h-3.5" />
+                  <Lock className="w-3.5 h-3.5 text-cyan-300" />
                   <span>Console</span>
                 </Link>
                 <Link
                   href="/dashboard"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#0A1628] text-white hover:bg-[#2563EB] transition-all shadow-sm"
+                  className="min-h-[44px] px-4 rounded-full text-xs font-semibold bg-white text-[#0A1628] hover:bg-cyan-100 inline-flex items-center gap-1.5 whitespace-nowrap transition-all shadow-sm"
                 >
                   <UserCircle className="w-3.5 h-3.5" />
                   <span>Client Portal</span>
@@ -325,16 +335,16 @@ export default function Navbar() {
               <>
                 <Link
                   href="/dashboard"
-                  className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-4 rounded-full text-xs font-medium text-white border border-white/30 hover:bg-white/10 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
                 >
-                  <UserCircle className="w-3.5 h-3.5" />
+                  <UserCircle className="w-3.5 h-3.5 text-cyan-300" />
                   <span>Client Portal</span>
                 </Link>
                 <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold bg-[#0A1628] text-white hover:bg-[#2563EB] transition-all shadow-sm"
+                  href="/contact?intent=project"
+                  className="min-h-[44px] px-4 rounded-full text-xs font-semibold bg-white text-[#0A1628] hover:bg-cyan-100 inline-flex items-center gap-1.5 whitespace-nowrap transition-all shadow-sm"
                 >
-                  <span>Contact Us</span>
+                  <span>Start a Project</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </>
@@ -345,14 +355,14 @@ export default function Navbar() {
           <div className="flex lg:hidden items-center gap-2">
             <Link
               href={sessionUser ? (sessionUser.role === 'CLIENT' ? '/dashboard' : '/admin') : '/contact'}
-              className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#0A1628] text-white hover:bg-[#2563EB] transition-colors"
+              className="min-h-[44px] px-4 rounded-full text-xs font-semibold bg-white text-[#0A1628] hover:bg-cyan-100 inline-flex items-center whitespace-nowrap transition-colors"
             >
-              {sessionUser ? (sessionUser.role === 'CLIENT' ? 'Portal' : 'Console') : 'Contact'}
+              {sessionUser ? (sessionUser.role === 'CLIENT' ? 'Portal' : 'Console') : 'Start'}
             </Link>
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-full text-[#0A1628] hover:bg-slate-100 transition-colors"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-white hover:bg-white/10 transition-colors"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -370,7 +380,7 @@ export default function Navbar() {
             exit={{ opacity: 0, y: -10 }}
             className="lg:hidden mt-3 max-w-7xl mx-auto"
           >
-            <div className="bg-white/98 backdrop-blur-xl rounded-3xl p-5 shadow-subtle-lg border border-slate-200 space-y-4">
+            <div className="bg-[#071122]/96 backdrop-blur-2xl rounded-3xl p-5 shadow-[0_24px_60px_-12px_rgba(2,8,23,0.9)] border border-white/15 space-y-4">
               <div className="grid grid-cols-2 gap-2 text-xs">
                 {[
                   { label: 'Home', href: '/' },
@@ -382,16 +392,16 @@ export default function Navbar() {
                   { label: 'Technology', href: '/technology' },
                   { label: 'Insights', href: '/insights' },
                   { label: 'Careers', href: '/careers' },
-                  { label: 'Contact', href: '/contact' },
+                  { label: 'Contact Us', href: '/contact' },
                 ].map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`p-3 rounded-2xl font-semibold transition-colors ${
+                    className={`min-h-[44px] px-3.5 py-2.5 rounded-2xl font-medium flex items-center transition-colors ${
                       isActive(link.href)
-                        ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                        : 'bg-slate-50 text-[#0A1628] hover:bg-slate-100'
+                        ? 'bg-cyan-400/15 text-cyan-200 border border-cyan-400/35'
+                        : 'bg-white/5 text-slate-200 hover:bg-white/10 hover:text-white border border-white/10'
                     }`}
                   >
                     {link.label}
@@ -399,20 +409,20 @@ export default function Navbar() {
                 ))}
               </div>
 
-              <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+              <div className="pt-3 border-t border-white/10 flex flex-wrap gap-2">
                 {!sessionUser ? (
                   <>
                     <Link
                       href="/login"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex-1 text-center py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-[#0A1628]"
+                      className="flex-1 min-h-[44px] flex items-center justify-center rounded-xl border border-white/25 text-xs font-semibold text-white hover:bg-white/10"
                     >
                       Sign In
                     </Link>
                     <Link
                       href="/register"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex-1 text-center py-2.5 rounded-xl bg-[#0A1628] text-white text-xs font-semibold"
+                      className="flex-1 min-h-[44px] flex items-center justify-center rounded-xl bg-white text-[#0A1628] text-xs font-semibold"
                     >
                       Create Account
                     </Link>
@@ -422,7 +432,7 @@ export default function Navbar() {
                     <Link
                       href="/dashboard"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex-1 text-center py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-semibold text-blue-700"
+                      className="flex-1 min-h-[44px] flex items-center justify-center rounded-xl border border-white/25 text-xs font-semibold text-white hover:bg-white/10"
                     >
                       Client Portal
                     </Link>
@@ -430,7 +440,7 @@ export default function Navbar() {
                       <Link
                         href="/admin"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="flex-1 text-center py-2.5 rounded-xl bg-[#0A1628] text-white text-xs font-semibold"
+                        className="flex-1 min-h-[44px] flex items-center justify-center rounded-xl bg-white text-[#0A1628] text-xs font-semibold"
                       >
                         Admin Console
                       </Link>

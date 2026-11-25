@@ -4,11 +4,13 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import ScrollReveal from '@/components/ui/ScrollReveal';
+import ServicesMarquee from '@/components/ui/ServicesMarquee';
 import { SERVICES_CATALOG } from '@/data/services-content';
 import { DynamicIcon } from '@/lib/icons';
 import { parseJsonSafe } from '@/lib/utils';
 import {
   ArrowRight,
+  ArrowDown,
   Play,
   Layers,
   ShieldCheck,
@@ -64,6 +66,38 @@ const PROJECT_TYPE_LABELS: Record<string, string> = {
   CLIENT_WORK: 'Client Engagement',
 };
 
+const PROCESS_STEPS = [
+  {
+    step: '01',
+    title: 'Discuss',
+    subtitle: 'Requirement Discovery & System Mapping',
+    desc: 'Direct technical sessions with our Pune engineering architects to align user workflows, API boundaries, role permissions, and delivery milestones.',
+  },
+  {
+    step: '02',
+    title: 'Prototype',
+    subtitle: 'Interactive Blueprints & Data Contracts',
+    desc: 'Rapid reference prototypes validated against real relational schemas and typed Next.js + Zod interfaces before heavy implementation begins.',
+  },
+  {
+    step: '03',
+    title: 'Build & Launch',
+    subtitle: 'Production Delivery & Full Code Ownership',
+    desc: 'Resilient web, mobile, AI, and cloud platforms engineered in clean TypeScript with server-enforced RBAC security and full IP ownership.',
+  },
+];
+
+function getStatusBadgeClass(status: string) {
+  const normalized = status.toLowerCase();
+  if (normalized.includes('active') || normalized.includes('production')) {
+    return 'bg-emerald-400/15 text-emerald-200 border-emerald-400/35';
+  }
+  if (normalized.includes('development') || normalized.includes('r&d')) {
+    return 'bg-amber-400/15 text-amber-200 border-amber-400/35';
+  }
+  return 'bg-cyan-400/15 text-cyan-200 border-cyan-400/35';
+}
+
 export default function HomeExperience({
   projects,
   articles,
@@ -71,110 +105,193 @@ export default function HomeExperience({
 }: HomeExperienceProps) {
   return (
     <div className="relative">
-      {/* 1. HERO SECTION */}
-      <section className="relative -mt-24 sm:-mt-28 pt-28 sm:pt-36 pb-16 md:pb-24 bg-[#0A1628] text-white overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="max-w-3xl space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/15 border border-sky-400/30 text-sky-300 text-xs font-mono font-semibold">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Adimire Ent • Narhe, Pune</span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl xl:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
-              Transforming Ideas Into Intelligent Digital Solutions.
-            </h1>
-
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
-              We architect modern web platforms, mobile applications, grounded AI workflows, and resilient cloud software built for clarity and full ownership.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-xs sm:text-sm font-semibold bg-[#2563EB] hover:bg-sky-500 text-white transition-all"
-              >
-                <span>Start a Project</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-
-              <Link
-                href="/services"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 text-white border border-white/20 transition-all"
-              >
-                <span>Explore 8 Services</span>
-              </Link>
-
-              <Link
-                href="/brand-film"
-                className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-xs font-semibold text-sky-200 hover:text-white transition-colors"
-              >
-                <Play className="w-3.5 h-3.5 fill-current" />
-                <span>Watch Brand Film</span>
-              </Link>
-            </div>
-
-            <div className="pt-6 border-t border-white/10 grid grid-cols-3 gap-4 max-w-lg">
-              <div>
-                <div className="text-sm font-bold text-white">Full Ownership</div>
-                <div className="text-xs text-slate-400 mt-0.5">Client-owned code &amp; IP</div>
+      {/* ZONE 1: HERO SECTION — Pastel Dreamscape Dunes & Reflective Water */}
+      <section className="relative -mt-24 sm:-mt-28 pt-28 sm:pt-36 pb-16 sm:pb-24 min-h-[88vh] flex flex-col justify-between overflow-hidden">
+        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex-1 flex flex-col justify-between gap-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 pt-4 sm:pt-8">
+            {/* Left-Aligned Light-Weight Sans Headline with One Italic Serif Accent Word */}
+            <div className="max-w-2xl space-y-6">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/65 backdrop-blur-md border border-[#0A1628]/15 text-[#0A1628] text-xs font-mono font-semibold shadow-sm">
+                <Sparkles className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                <span>Adimire Ent • Narhe, Pune</span>
               </div>
-              <div>
-                <div className="text-sm font-bold text-white">RBAC + RLS</div>
-                <div className="text-xs text-slate-400 mt-0.5">Server-enforced security</div>
-              </div>
-              <div>
-                <div className="text-sm font-bold text-white">Direct Architects</div>
-                <div className="text-xs text-slate-400 mt-0.5">Transparent milestones</div>
+
+              <h1 className="text-[clamp(2.5rem,5.4vw,4.6rem)] font-light tracking-[-0.025em] text-[#0A1628] leading-[1.06]">
+                Transforming Ideas Into{' '}
+                <em className="font-serif italic font-normal text-[#1E3A8A]">
+                  Intelligent
+                </em>{' '}
+                Digital Solutions.
+              </h1>
+
+              <p className="text-base sm:text-lg text-[#1E293B] font-normal leading-relaxed max-w-xl">
+                We architect modern web platforms, mobile applications, grounded AI workflows, and resilient cloud software built for clarity and full ownership.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-6 py-3 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#0A1628] hover:bg-[#0A1628] hover:text-white shadow-[0_14px_34px_-8px_rgba(10,22,40,0.28)] transition-all"
+                >
+                  <span>Start a Project</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+
+                <Link
+                  href="/services"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-6 py-3 rounded-full text-xs sm:text-sm font-semibold bg-white/45 hover:bg-white/75 text-[#0A1628] border border-[#0A1628]/35 backdrop-blur-md transition-all"
+                >
+                  <span>Explore 8 Services</span>
+                </Link>
+
+                <Link
+                  href="/brand-film"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full text-xs font-semibold text-[#0A1628] hover:bg-white/40 transition-colors"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>Watch Brand Film</span>
+                </Link>
               </div>
             </div>
+
+            {/* Bottom-Right Translucent Glass Scroll Prompt Card */}
+            <a
+              href="#process"
+              className="peach-glass-hero self-start lg:self-end rounded-3xl px-5 py-4 text-[#0A1628] inline-flex items-center gap-4 group hover:bg-white/75 transition-all min-h-[44px]"
+            >
+              <div className="space-y-0.5">
+                <div className="text-xs font-semibold tracking-tight flex items-center gap-1.5">
+                  <span>Scroll down &amp; dive in</span>
+                </div>
+                <div className="text-[11px] font-mono text-[#334155]">
+                  8 engineering practices
+                </div>
+              </div>
+              <span className="w-9 h-9 rounded-full bg-[#0A1628] text-white flex items-center justify-center shrink-0 group-hover:translate-y-0.5 transition-transform">
+                <ArrowDown className="w-4 h-4" />
+              </span>
+            </a>
+          </div>
+
+          {/* Grounded Pillars Bar */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl pt-2">
+            {[
+              { title: 'Full Ownership', desc: 'Client-owned code & IP' },
+              { title: 'RBAC + RLS', desc: 'Server-enforced security' },
+              { title: 'Direct Architects', desc: 'Transparent milestones' },
+            ].map((item) => (
+              <div
+                key={item.title}
+                className="rounded-2xl bg-white/55 backdrop-blur-md border border-white/75 px-4 py-3 text-[#0A1628]"
+              >
+                <div className="text-xs sm:text-sm font-semibold">{item.title}</div>
+                <div className="text-[11px] text-[#334155] mt-0.5">{item.desc}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 2. SERVICES OVERVIEW */}
-      <section className="py-20 bg-white border-b border-slate-200/70">
+      {/* ZONE 2: PROCESS & SERVICES — Deep Navy Scene with Soft Cyan Light */}
+      <section id="process" className="py-20 sm:py-24 relative scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="max-w-2xl space-y-3">
-            <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#2563EB]">
-              Engineering Capabilities
+            <span className="text-xs font-mono font-semibold uppercase tracking-[0.18em] text-cyan-300">
+              Engineering Process
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0A1628] tracking-tight">
-              Dedicated engineering practices across the modern stack
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-light text-white tracking-tight leading-tight">
+              Three stages from concept to{' '}
+              <em className="font-serif italic font-normal text-cyan-300">resilient</em>{' '}
+              delivery
             </h2>
-            <p className="text-sm sm:text-base text-slate-600">
-              Each discipline has a dedicated technical specification page covering business challenges, our engineering approach, technology stack, and relevant prototypes.
-            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {PROCESS_STEPS.map((item) => (
+              <div
+                key={item.step}
+                className="peach-glass-card rounded-3xl p-7 flex flex-col justify-between space-y-6"
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-3xl sm:text-4xl font-light font-mono text-cyan-300/90">
+                      {item.step}
+                    </span>
+                    <span className="text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-slate-200">
+                      Phase {item.step}
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-semibold text-white">{item.title}</h3>
+                    <div className="text-xs font-mono text-cyan-300 mt-1">{item.subtitle}</div>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SERVICES STAGGERED GLASS GRID */}
+      <section className="py-16 sm:py-24 relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="max-w-2xl space-y-3">
+              <span className="text-xs font-mono font-semibold uppercase tracking-[0.18em] text-cyan-300">
+                Engineering Capabilities
+              </span>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-light text-white tracking-tight leading-tight">
+                Dedicated engineering practices across the{' '}
+                <em className="font-serif italic font-normal text-cyan-300">modern</em> stack
+              </h2>
+              <p className="text-sm sm:text-base text-slate-300">
+                Each discipline has a dedicated technical specification page covering business challenges, our engineering approach, technology stack, and relevant prototypes.
+              </p>
+            </div>
+            <Link
+              href="/services"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full border border-white/25 text-xs font-semibold text-white hover:bg-white/10 shrink-0"
+            >
+              <span>All 8 Services</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
 
           <ScrollReveal
             staggerSelector=".service-tile"
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 lg:pb-10"
           >
-            {SERVICES_CATALOG.map((srv) => (
+            {SERVICES_CATALOG.map((srv, idx) => (
               <Link
                 key={srv.slug}
                 href={`/services/${srv.slug}`}
-                className="service-tile editorial-card h-full p-6 flex flex-col justify-between group"
+                className={`service-tile peach-glass-card rounded-3xl h-full p-6 flex flex-col justify-between group ${
+                  idx % 2 === 1 ? 'lg:translate-y-8' : ''
+                }`}
               >
                 <div>
-                  <div className="flex items-center justify-between mb-5">
-                    <div className="w-11 h-11 rounded-2xl bg-blue-50 text-[#2563EB] flex items-center justify-center group-hover:bg-[#2563EB] group-hover:text-white transition-colors">
+                  <div className="flex items-center justify-between gap-2 mb-5">
+                    <div className="w-11 h-11 rounded-2xl bg-cyan-400/15 border border-cyan-400/30 text-cyan-300 flex items-center justify-center group-hover:bg-cyan-400 group-hover:text-[#041122] transition-colors">
                       <DynamicIcon name={srv.icon} className="w-5 h-5" />
                     </div>
-                    <span className="text-[10px] font-mono text-slate-500 px-2.5 py-0.5 rounded-full bg-slate-100">
-                      {srv.category}
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-200 px-2.5 py-1 rounded-full bg-white/10 border border-white/15">
+                      SERVICE
                     </span>
                   </div>
-                  <h3 className="text-base font-bold text-[#0A1628] group-hover:text-[#2563EB] transition-colors mb-2">
+                  <div className="text-[10px] font-mono text-slate-400 mb-1.5">{srv.category}</div>
+                  <h3 className="text-base font-semibold text-white group-hover:text-cyan-300 transition-colors mb-2">
                     {srv.title}
                   </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
+                  <p className="text-xs text-slate-300 leading-relaxed line-clamp-3">
                     {srv.shortDesc}
                   </p>
                 </div>
 
-                <div className="pt-4 mt-5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#0A1628] group-hover:text-[#2563EB]">
-                  <span>View Specification</span>
+                <div className="pt-4 mt-5 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-white group-hover:text-cyan-300 min-h-[44px]">
+                  <span>Explore</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>
               </Link>
@@ -183,22 +300,26 @@ export default function HomeExperience({
         </div>
       </section>
 
-      {/* 3. SYSTEM ARCHITECTURE */}
-      <section className="py-20 bg-[#F8FAFC]">
+      {/* INFINITE GLOWING CYAN SERVICES MARQUEE */}
+      <ServicesMarquee />
+
+      {/* SYSTEM ARCHITECTURE BAND */}
+      <section className="py-20 sm:py-24 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-5">
-              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#2563EB]">
+              <span className="text-xs font-mono font-semibold uppercase tracking-[0.18em] text-cyan-300">
                 Cross-Platform Engineering
               </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0A1628] tracking-tight">
-                Synchronized web &amp; mobile experiences connected in real time.
+              <h2 className="text-3xl sm:text-4xl font-light text-white tracking-tight leading-tight">
+                Synchronized web &amp; mobile experiences connected in{' '}
+                <em className="font-serif italic font-normal text-cyan-300">real time</em>.
               </h2>
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
                 Every platform we ship unifies responsive Next.js web dashboards with native mobile companions over a clean, typed API layer and role-isolated relational database.
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
                 {[
                   { icon: Code2, title: 'Typed Next.js + React', desc: 'Server Components & Zod contracts' },
                   { icon: ShieldCheck, title: 'RBAC & Row Security', desc: 'Middleware & database isolation' },
@@ -209,12 +330,12 @@ export default function HomeExperience({
                   return (
                     <div
                       key={item.title}
-                      className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-subtle-sm flex items-start gap-3"
+                      className="peach-glass rounded-2xl p-4 flex items-start gap-3"
                     >
-                      <Icon className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+                      <Icon className="w-4 h-4 text-cyan-300 shrink-0 mt-0.5" />
                       <div>
-                        <div className="text-xs font-bold text-[#0A1628]">{item.title}</div>
-                        <div className="text-[11px] text-slate-500 mt-0.5">{item.desc}</div>
+                        <div className="text-xs font-semibold text-white">{item.title}</div>
+                        <div className="text-[11px] text-slate-300 mt-0.5">{item.desc}</div>
                       </div>
                     </div>
                   );
@@ -223,7 +344,7 @@ export default function HomeExperience({
             </div>
 
             <div className="lg:col-span-5">
-              <div className="relative aspect-[16/10] rounded-3xl overflow-hidden border border-slate-200 shadow-sm">
+              <div className="relative aspect-[16/10] rounded-3xl overflow-hidden border border-white/15 shadow-[0_24px_60px_-14px_rgba(2,8,23,0.85)]">
                 <Image
                   src="/images/modern-architecture.webp"
                   alt="Adimire Software Architecture"
@@ -237,51 +358,64 @@ export default function HomeExperience({
         </div>
       </section>
 
-      {/* 4. SOLUTIONS & AUDITED PORTFOLIO */}
-      <section className="py-20 bg-white border-y border-slate-200/70">
+      {/* ZONE 3: SOLUTIONS & PORTFOLIO — Dark Volumetric Depth */}
+      <section className="py-20 sm:py-24 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
           <div>
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-4">
               <div>
-                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#2563EB]">
+                <span className="text-xs font-mono font-semibold uppercase tracking-[0.18em] text-cyan-300">
                   Solutions Division
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0A1628] mt-1">
-                  Internal Software Prototypes &amp; Accelerators
+                <h2 className="text-2xl sm:text-4xl font-light text-white mt-1.5">
+                  Internal Software{' '}
+                  <em className="font-serif italic font-normal text-cyan-300">Prototypes</em>{' '}
+                  &amp; Accelerators
                 </h2>
               </div>
               <Link
                 href="/solutions"
-                className="text-xs font-semibold text-[#2563EB] hover:underline inline-flex items-center gap-1"
+                className="text-xs font-semibold text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1 min-h-[44px]"
               >
                 Explore All Solutions <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
+
+            <p className="text-xs font-mono text-slate-300 mb-8 pb-4 border-b border-white/10">
+              Classification Legend:{' '}
+              <span className="text-emerald-300">Active</span> (production module) •{' '}
+              <span className="text-cyan-300">Prototype</span> (interactive reference build) •{' '}
+              <span className="text-amber-300">In Development</span> (active R&amp;D engineering)
+            </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
               {products.slice(0, 4).map((prod) => (
                 <Link
                   key={prod.id}
                   href={`/products/${prod.slug}`}
-                  className="h-full p-6 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-blue-300 hover:bg-white transition-all group flex flex-col justify-between"
+                  className="peach-glass-card h-full p-6 rounded-3xl group flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-blue-50 text-[#2563EB] border border-blue-200 font-semibold">
+                      <span
+                        className={`text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full border font-semibold ${getStatusBadgeClass(
+                          prod.status
+                        )}`}
+                      >
                         {prod.status}
                       </span>
-                      <span className="text-[10px] font-mono text-slate-500">
+                      <span className="text-[10px] font-mono text-slate-400">
                         {prod.category}
                       </span>
                     </div>
-                    <h3 className="text-base font-bold text-[#0A1628] group-hover:text-[#2563EB] mb-1.5">
+                    <h3 className="text-base font-semibold text-white group-hover:text-cyan-300 mb-1.5">
                       {prod.name}
                     </h3>
-                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed">
                       {prod.tagline}
                     </p>
                   </div>
-                  <div className="pt-4 mt-4 border-t border-slate-200/70 text-xs font-semibold text-[#2563EB] inline-flex items-center gap-1">
+                  <div className="pt-4 mt-4 border-t border-white/10 text-xs font-semibold text-cyan-300 inline-flex items-center gap-1 min-h-[44px]">
                     Inspect Blueprint <ArrowRight className="w-3.5 h-3.5" />
                   </div>
                 </Link>
@@ -292,16 +426,17 @@ export default function HomeExperience({
           <div>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
               <div>
-                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#2563EB]">
+                <span className="text-xs font-mono font-semibold uppercase tracking-[0.18em] text-cyan-300">
                   Portfolio &amp; Reference Work
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0A1628] mt-1">
-                  Transparent Engineering Case Studies
+                <h2 className="text-2xl sm:text-4xl font-light text-white mt-1.5">
+                  Transparent Engineering{' '}
+                  <em className="font-serif italic font-normal text-cyan-300">Case Studies</em>
                 </h2>
               </div>
               <Link
                 href="/portfolio"
-                className="text-xs font-semibold text-[#2563EB] hover:underline inline-flex items-center gap-1"
+                className="text-xs font-semibold text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1 min-h-[44px]"
               >
                 View Full Portfolio <ArrowRight className="w-3.5 h-3.5" />
               </Link>
@@ -317,10 +452,10 @@ export default function HomeExperience({
                   <Link
                     key={proj.id}
                     href={`/portfolio/${proj.slug}`}
-                    className="editorial-card h-full overflow-hidden flex flex-col justify-between group"
+                    className="peach-glass-card rounded-3xl h-full overflow-hidden flex flex-col justify-between group"
                   >
                     <div>
-                      <div className="relative aspect-[16/10] w-full bg-slate-100 overflow-hidden">
+                      <div className="relative aspect-[16/10] w-full bg-[#040B18] overflow-hidden">
                         <Image
                           src={cover}
                           alt={proj.title}
@@ -328,26 +463,26 @@ export default function HomeExperience({
                           sizes="(max-width: 768px) 100vw, 33vw"
                           className="object-cover group-hover:scale-105 transition-transform duration-500"
                         />
-                        <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#0A1628]/85 text-white text-[10px] font-mono">
+                        <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#050D1E]/90 border border-white/20 text-white text-[10px] font-mono">
                           {PROJECT_TYPE_LABELS[proj.projectType] || proj.projectType}
                         </div>
                       </div>
 
                       <div className="p-6">
-                        <div className="text-[11px] font-mono text-[#2563EB] font-semibold mb-1.5">
+                        <div className="text-[11px] font-mono text-cyan-300 font-semibold mb-1.5">
                           {proj.industry} • {proj.status}
                         </div>
-                        <h3 className="text-lg font-bold text-[#0A1628] group-hover:text-[#2563EB] transition-colors mb-2">
+                        <h3 className="text-lg font-semibold text-white group-hover:text-cyan-300 transition-colors mb-2">
                           {proj.title}
                         </h3>
-                        <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed mb-4">
+                        <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed mb-4">
                           {proj.description}
                         </p>
                         <div className="flex flex-wrap gap-1.5">
                           {tech.slice(0, 4).map((t) => (
                             <span
                               key={t}
-                              className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-100 text-slate-600"
+                              className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-white/10 border border-white/10 text-slate-200"
                             >
                               {t}
                             </span>
@@ -356,7 +491,7 @@ export default function HomeExperience({
                       </div>
                     </div>
 
-                    <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#0A1628] group-hover:text-[#2563EB]">
+                    <div className="px-6 py-4 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-white group-hover:text-cyan-300 min-h-[44px]">
                       <span>Read Architecture Study</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </div>
@@ -368,22 +503,24 @@ export default function HomeExperience({
         </div>
       </section>
 
-      {/* 5. INSIGHTS & CTA */}
-      <section className="py-20 bg-[#F8FAFC]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      {/* INSIGHTS & ZONE 4 UNDERWATER FINAL CTA */}
+      <section className="py-20 sm:py-24 relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24">
           <div>
-            <div className="flex items-end justify-between mb-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
               <div>
-                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#2563EB]">
+                <span className="text-xs font-mono font-semibold uppercase tracking-[0.18em] text-cyan-300">
                   Insights
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0A1628] mt-1">
-                  Engineering Notes &amp; Architecture Guides
+                <h2 className="text-2xl sm:text-4xl font-light text-white mt-1.5">
+                  Engineering Notes &amp;{' '}
+                  <em className="font-serif italic font-normal text-cyan-300">Architecture</em>{' '}
+                  Guides
                 </h2>
               </div>
               <Link
                 href="/insights"
-                className="text-xs font-semibold text-[#2563EB] hover:underline inline-flex items-center gap-1"
+                className="text-xs font-semibold text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1 min-h-[44px]"
               >
                 All Articles <ArrowRight className="w-3.5 h-3.5" />
               </Link>
@@ -394,25 +531,25 @@ export default function HomeExperience({
                 <Link
                   key={art.id}
                   href={`/insights/${art.slug}`}
-                  className="editorial-card h-full p-6 sm:p-7 flex flex-col justify-between group"
+                  className="peach-glass-card rounded-3xl h-full p-6 sm:p-7 flex flex-col justify-between group"
                 >
                   <div>
-                    <div className="flex items-center justify-between text-xs font-mono text-slate-500 mb-3">
-                      <span className="text-[#2563EB] font-semibold flex items-center gap-1.5">
+                    <div className="flex items-center justify-between text-xs font-mono text-slate-300 mb-3">
+                      <span className="text-cyan-300 font-semibold flex items-center gap-1.5">
                         <BookOpen className="w-3.5 h-3.5" /> {art.category}
                       </span>
                       <span className="flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5" /> {art.readTime}
                       </span>
                     </div>
-                    <h3 className="text-lg font-bold text-[#0A1628] group-hover:text-[#2563EB] transition-colors mb-2">
+                    <h3 className="text-lg font-semibold text-white group-hover:text-cyan-300 transition-colors mb-2">
                       {art.title}
                     </h3>
-                    <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                    <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
                       {art.excerpt}
                     </p>
                   </div>
-                  <div className="pt-4 mt-4 border-t border-slate-100 text-xs font-semibold text-[#2563EB] inline-flex items-center gap-1">
+                  <div className="pt-4 mt-4 border-t border-white/10 text-xs font-semibold text-cyan-300 inline-flex items-center gap-1 min-h-[44px]">
                     Read Article <ArrowRight className="w-3.5 h-3.5" />
                   </div>
                 </Link>
@@ -420,35 +557,37 @@ export default function HomeExperience({
             </div>
           </div>
 
-          <div className="rounded-3xl bg-[#0A1628] text-white p-8 sm:p-14 border border-white/10 shadow-xl">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-8 space-y-4">
-                <div className="inline-flex items-center gap-2 text-xs font-mono text-sky-400">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Direct Technical Consultation</span>
-                </div>
-                <h2 className="text-2xl sm:text-4xl font-extrabold leading-tight">
-                  Ready to build a clean, scalable software platform?
-                </h2>
-                <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">
-                  Share your requirements with our Pune engineering team or register a Client Account to track project inquiries and delivery milestones directly.
-                </p>
-              </div>
-              <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-3">
-                <Link
-                  href="/contact"
-                  className="px-6 py-3.5 rounded-full text-xs sm:text-sm font-semibold bg-[#2563EB] hover:bg-blue-500 text-white transition-colors inline-flex items-center gap-2"
-                >
-                  <span>Start an Inquiry</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  href="/careers"
-                  className="px-6 py-3.5 rounded-full text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition-colors"
-                >
-                  Explore Careers
-                </Link>
-              </div>
+          {/* ZONE 4: HUGE CENTERED UNDERWATER FINAL CTA */}
+          <div className="max-w-4xl mx-auto text-center py-8 sm:py-16 space-y-7">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-xs font-mono text-cyan-200">
+              <CheckCircle2 className="w-4 h-4 text-cyan-300" />
+              <span>Direct Technical Consultation</span>
+            </div>
+
+            <h2 className="text-[clamp(2.2rem,4.6vw,4rem)] font-light text-white leading-[1.08] tracking-tight">
+              Ready to build a clean,{' '}
+              <em className="font-serif italic font-normal text-cyan-300">scalable</em>{' '}
+              software platform?
+            </h2>
+
+            <p className="text-sm sm:text-base text-slate-200 max-w-2xl mx-auto leading-relaxed">
+              Share your requirements with our Pune engineering team or register a Client Account to track project inquiries and delivery milestones directly.
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 min-h-[44px] px-7 py-3.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#0A1628] hover:bg-cyan-100 shadow-[0_14px_34px_-8px_rgba(2,8,23,0.65)] transition-all"
+              >
+                <span>Start an Inquiry</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/careers"
+                className="inline-flex items-center gap-2 min-h-[44px] px-7 py-3.5 rounded-full text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/25 backdrop-blur-md transition-all"
+              >
+                Explore Careers
+              </Link>
             </div>
           </div>
         </div>
