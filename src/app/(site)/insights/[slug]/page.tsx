@@ -57,7 +57,7 @@ export default async function InsightArticlePage({
         <div>
           <Link
             href="/insights"
-            className="inline-flex items-center gap-2 text-xs font-mono text-slate-500 hover:text-[#2563EB] transition-colors"
+            className="inline-flex items-center gap-2 min-h-[44px] text-xs font-mono text-slate-300 hover:text-cyan-300 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to All Insights</span>
@@ -66,41 +66,41 @@ export default async function InsightArticlePage({
 
         <header className="space-y-5">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-blue-50 text-[#2563EB] border border-blue-200">
+            <span className="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-cyan-400/15 text-cyan-200 border border-cyan-400/30">
               {post.category}
             </span>
-            <span className="text-xs font-mono text-slate-500 flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5" />
+            <span className="text-xs font-mono text-slate-300 flex items-center gap-1">
+              <Clock className="w-3.5 h-3.5 text-cyan-300" />
               {post.readTime}
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-[#0A1628] leading-tight">
+          <h1 className="text-3xl sm:text-5xl font-light text-white leading-tight">
             {post.title}
           </h1>
 
-          <p className="text-lg text-slate-600 leading-relaxed">{post.excerpt}</p>
+          <p className="text-lg text-slate-300 leading-relaxed">{post.excerpt}</p>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 py-4 border-y border-slate-200 text-xs font-mono text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-2 py-4 border-y border-white/15 text-xs font-mono text-slate-300">
             <div className="flex items-center gap-2">
-              <User className="w-4 h-4 text-[#2563EB]" />
-              <span className="text-[#0A1628] font-medium">{post.author}</span>
+              <User className="w-4 h-4 text-cyan-300" />
+              <span className="text-white font-medium">{post.author}</span>
             </div>
             <div>Published: {formatDate(post.publishedAt)}</div>
           </div>
         </header>
 
-        <article className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-sm space-y-8">
-          <div className="text-[#0A1628] text-base sm:text-lg leading-relaxed whitespace-pre-line">
+        <article className="peach-glass-card rounded-3xl p-8 sm:p-12 space-y-8">
+          <div className="text-slate-100 text-base sm:text-lg leading-relaxed whitespace-pre-line">
             {post.content}
           </div>
 
           {tags.length > 0 && (
-            <div className="pt-8 border-t border-slate-100 flex flex-wrap gap-2">
+            <div className="pt-8 border-t border-white/15 flex flex-wrap gap-2">
               {tags.map((t) => (
                 <span
                   key={t}
-                  className="px-3 py-1 rounded-xl bg-slate-50 text-xs font-mono text-[#2563EB] border border-slate-200"
+                  className="px-3 py-1 rounded-xl bg-white/10 text-xs font-mono text-cyan-200 border border-white/15"
                 >
                   #{t}
                 </span>
@@ -110,25 +110,25 @@ export default async function InsightArticlePage({
         </article>
 
         {otherPosts.length > 0 && (
-          <div className="pt-8 border-t border-slate-200 space-y-6">
-            <h2 className="text-xl font-bold text-[#0A1628]">Continue Reading</h2>
+          <div className="pt-8 border-t border-white/15 space-y-6">
+            <h2 className="text-xl font-semibold text-white">Continue Reading</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               {otherPosts.map((op) => (
                 <Link
                   key={op.id}
                   href={`/insights/${op.slug}`}
-                  className="editorial-card p-6 flex flex-col justify-between group"
+                  className="peach-glass-card rounded-3xl p-6 flex flex-col justify-between group"
                 >
                   <div>
-                    <span className="text-[10px] font-mono text-[#2563EB] uppercase font-semibold block mb-1.5">
+                    <span className="text-[10px] font-mono text-cyan-300 uppercase font-semibold block mb-1.5">
                       {op.category}
                     </span>
-                    <h3 className="font-bold text-[#0A1628] group-hover:text-[#2563EB] text-sm mb-2 line-clamp-2">
+                    <h3 className="font-semibold text-white group-hover:text-cyan-300 text-sm mb-2 line-clamp-2">
                       {op.title}
                     </h3>
-                    <p className="text-xs text-slate-600 line-clamp-2">{op.excerpt}</p>
+                    <p className="text-xs text-slate-300 line-clamp-2">{op.excerpt}</p>
                   </div>
-                  <div className="pt-4 mt-4 border-t border-slate-100 flex items-center gap-1 text-xs font-semibold text-[#2563EB]">
+                  <div className="pt-4 mt-4 border-t border-white/10 flex items-center gap-1 text-xs font-semibold text-cyan-300 min-h-[44px]">
                     <span>Read Article</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </div>

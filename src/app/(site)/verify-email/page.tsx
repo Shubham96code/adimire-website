@@ -37,17 +37,22 @@ function VerifyEmailInner() {
   }, [token]);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-center py-12 px-4">
-      <div className="w-full max-w-md mx-auto bg-white rounded-3xl p-8 border border-slate-200 text-center space-y-5">
-        <AdimireLogo size="md" />
-        {status === 'loading' && <Loader2 className="w-8 h-8 animate-spin text-[#2563EB] mx-auto" />}
-        {status === 'success' && <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />}
-        {status === 'error' && <AlertCircle className="w-10 h-10 text-rose-600 mx-auto" />}
-        <h1 className="text-xl font-bold text-[#0A1628]">Email Verification</h1>
-        <p className="text-sm text-slate-600">{message}</p>
+    <div className="min-h-[80vh] flex flex-col justify-center py-12 px-4">
+      <div className="w-full max-w-md mx-auto peach-glass-card rounded-3xl p-8 text-center space-y-5">
+        <div className="flex justify-center">
+          <AdimireLogo size="md" theme="dark" />
+        </div>
+        {status === 'loading' && <Loader2 className="w-8 h-8 animate-spin text-cyan-300 mx-auto" />}
+        {status === 'success' && <CheckCircle2 className="w-10 h-10 text-emerald-300 mx-auto" />}
+        {status === 'error' && <AlertCircle className="w-10 h-10 text-rose-300 mx-auto" />}
+        <h1 className="text-2xl font-light text-white tracking-tight">
+          Email{' '}
+          <em className="font-serif italic font-normal text-cyan-300">Verification</em>
+        </h1>
+        <p className="text-sm text-slate-300">{message}</p>
         <Link
           href="/dashboard"
-          className="inline-flex items-center justify-center w-full py-3 rounded-xl font-semibold text-white bg-[#0A1628] hover:bg-[#2563EB] text-sm"
+          className="inline-flex items-center justify-center w-full min-h-[44px] py-3 rounded-full font-semibold text-[#0A1628] bg-white hover:bg-cyan-100 text-sm transition-colors"
         >
           Go to Dashboard
         </Link>
@@ -58,7 +63,7 @@ function VerifyEmailInner() {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC]" />}>
+    <Suspense fallback={<div className="min-h-[80vh]" />}>
       <VerifyEmailInner />
     </Suspense>
   );

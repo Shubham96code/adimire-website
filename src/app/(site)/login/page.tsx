@@ -65,27 +65,25 @@ function LoginFormInner() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-center py-12 px-4 sm:px-6 relative overflow-hidden">
-      <div className="absolute -top-32 -left-24 w-96 h-96 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-32 -right-24 w-96 h-96 rounded-full bg-sky-400/10 blur-3xl pointer-events-none" />
-
+    <div className="min-h-[82vh] flex flex-col justify-center py-12 px-4 sm:px-6 relative overflow-hidden">
       <div className="w-full max-w-md mx-auto relative z-10">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center mb-5">
-            <AdimireLogo size="lg" />
+            <AdimireLogo size="lg" theme="dark" />
           </Link>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0A1628]">
-            Sign in to Adimire
+          <h1 className="text-3xl sm:text-4xl font-light tracking-tight text-white">
+            Sign in to{' '}
+            <em className="font-serif italic font-normal text-cyan-300">Adimire</em>
           </h1>
-          <p className="text-xs text-slate-600 mt-2 flex items-center justify-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#2563EB]" />
+          <p className="text-xs text-slate-300 mt-2 flex items-center justify-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-cyan-300" />
             <span>Client Portal & Operations Console • Role-Protected Access</span>
           </p>
         </div>
 
-        <div className="bg-white rounded-3xl p-7 sm:p-9 border border-slate-200/80 shadow-[0_16px_40px_-12px_rgba(10,22,40,0.08)]">
+        <div className="peach-glass-card rounded-3xl p-7 sm:p-9">
           {errorMessage && (
-            <div className="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5">
+            <div className="mb-5 p-3.5 rounded-xl bg-rose-500/15 border border-rose-400/35 text-rose-200 text-xs flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{errorMessage}</span>
             </div>
@@ -93,7 +91,7 @@ function LoginFormInner() {
 
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
             <div>
-              <label htmlFor="login-email" className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider mb-2">
+              <label htmlFor="login-email" className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-2">
                 Email Address
               </label>
               <div className="relative">
@@ -107,19 +105,19 @@ function LoginFormInner() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:ring-2 focus:ring-blue-500/15 focus:outline-none text-[#0A1628] text-sm transition-all"
+                  className="peach-input w-full min-h-[44px] pl-10 pr-4 py-3 rounded-xl text-sm transition-all"
                 />
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label htmlFor="login-password" className="block text-xs font-semibold text-[#0A1628] uppercase tracking-wider">
+                <label htmlFor="login-password" className="block text-xs font-semibold text-slate-200 uppercase tracking-wider">
                   Password
                 </label>
                 <Link
                   href="/forgot-password"
-                  className="text-xs font-medium text-[#2563EB] hover:underline"
+                  className="text-xs font-medium text-cyan-300 hover:underline min-h-[44px] inline-flex items-center"
                 >
                   Forgot password?
                 </Link>
@@ -135,12 +133,12 @@ function LoginFormInner() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
-                  className="w-full pl-10 pr-10 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:ring-2 focus:ring-blue-500/15 focus:outline-none text-[#0A1628] text-sm transition-all"
+                  className="peach-input w-full min-h-[44px] pl-10 pr-11 py-3 rounded-xl text-sm transition-all"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((p) => !p)}
-                  className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 p-0.5"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-300 hover:text-white min-w-[44px] min-h-[44px] flex items-center justify-center"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -151,7 +149,7 @@ function LoginFormInner() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3.5 rounded-xl font-semibold text-white bg-[#0A1628] hover:bg-[#2563EB] active:scale-[0.99] transition-all duration-200 shadow-sm flex items-center justify-center gap-2 text-sm disabled:opacity-60 cursor-pointer"
+              className="w-full min-h-[44px] py-3.5 rounded-full font-semibold text-[#0A1628] bg-white hover:bg-cyan-100 active:scale-[0.99] transition-all duration-200 shadow-sm flex items-center justify-center gap-2 text-sm disabled:opacity-60 cursor-pointer"
             >
               {isLoading ? (
                 <>
@@ -167,15 +165,15 @@ function LoginFormInner() {
             </button>
           </form>
 
-          <div className="mt-6 pt-5 border-t border-slate-100 text-center space-y-2">
-            <p className="text-xs text-slate-600">
+          <div className="mt-6 pt-5 border-t border-white/10 text-center space-y-2">
+            <p className="text-xs text-slate-300">
               New client or project stakeholder?{' '}
-              <Link href="/register" className="font-semibold text-[#2563EB] hover:underline">
+              <Link href="/register" className="font-semibold text-cyan-300 hover:underline">
                 Create an Account
               </Link>
             </p>
             <div>
-              <Link href="/" className="text-xs text-slate-500 hover:text-[#0A1628] transition-colors">
+              <Link href="/" className="text-xs text-slate-400 hover:text-white transition-colors">
                 ← Return to Public Website
               </Link>
             </div>
@@ -188,7 +186,7 @@ function LoginFormInner() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC]" />}>
+    <Suspense fallback={<div className="min-h-[82vh]" />}>
       <LoginFormInner />
     </Suspense>
   );

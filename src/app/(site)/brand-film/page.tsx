@@ -12,9 +12,6 @@ import {
   ArrowLeft,
   Sparkles,
   Clock,
-  Layers,
-  CheckCircle2,
-  ExternalLink,
 } from 'lucide-react';
 
 const scenes = [
@@ -59,18 +56,14 @@ export default function BrandFilmPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B1020] text-white selection:bg-accent-orange selection:text-white pt-24 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Cinematic ambient background glow */}
-      <div className="ambient-glow-orange w-[500px] h-[500px] -top-32 -left-32 opacity-25 pointer-events-none" />
-      <div className="ambient-glow-amber w-[500px] h-[500px] -bottom-32 -right-32 opacity-20 pointer-events-none" />
-
+    <div className="min-h-screen text-white selection:bg-cyan-400 selection:text-[#040814] pt-8 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
       <div className="max-w-6xl mx-auto relative z-10 space-y-10">
         {/* Top Header Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/15 pb-6">
           <div className="flex items-center gap-4">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-text-light-muted hover:text-white transition-all font-mono"
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-xs text-slate-200 hover:text-white transition-all font-mono"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Public Site</span>
@@ -82,7 +75,7 @@ export default function BrandFilmPage() {
             <a
               href="/adimire-brand-film.mp4"
               download="Adimire-Brand-Film-60s.mp4"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent-orange hover:bg-amber-500 text-brand-dark font-bold text-xs transition-all shadow-md active:scale-95"
+              className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-white hover:bg-cyan-100 text-[#0A1628] font-semibold text-xs transition-all shadow-md active:scale-95"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download MP4 (4.3 MB)</span>
@@ -92,21 +85,23 @@ export default function BrandFilmPage() {
 
         {/* Film Title & Meta */}
         <div className="text-center max-w-3xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-accent-orange/15 border border-accent-orange/30 text-accent-orange text-xs font-mono font-semibold">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-400/15 border border-cyan-400/30 text-cyan-200 text-xs font-mono font-semibold">
+            <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
             <span>Official 60-Second Brand Film • Master 16:9 Cut</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
-            ADIMIRE — Made in India, Built for the Future
+          <h1 className="text-3xl sm:text-5xl font-light tracking-tight text-white leading-tight">
+            ADIMIRE — Made in India,{' '}
+            <em className="font-serif italic font-normal text-cyan-300">Built</em>{' '}
+            for the Future
           </h1>
-          <p className="text-sm sm:text-base text-text-light-muted font-normal max-w-2xl mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base text-slate-300 font-normal max-w-2xl mx-auto leading-relaxed">
             A 60-second cinematic introduction featuring our 8 enterprise services, 7 software suites, and India&apos;s digital transformation.
           </p>
         </div>
 
         {/* Cinema Video Container */}
-        <div className="relative rounded-3xl overflow-hidden border border-white/15 bg-black/60 shadow-2xl group">
-          <div className="relative aspect-video w-full bg-black flex items-center justify-center">
+        <div className="relative peach-glass-card rounded-3xl overflow-hidden group">
+          <div className="relative aspect-video w-full bg-black/80 flex items-center justify-center">
             <video
               ref={videoRef}
               src="/adimire-brand-film.mp4"
@@ -118,39 +113,41 @@ export default function BrandFilmPage() {
               playsInline
             />
 
-            {/* Big center play button overlay when paused */}
             {!isPlaying && (
               <button
+                type="button"
                 onClick={togglePlay}
-                className="absolute inset-0 m-auto w-20 h-20 rounded-full bg-accent-orange/90 hover:bg-accent-orange text-brand-dark flex items-center justify-center shadow-glow-orange transition-all hover:scale-110 cursor-pointer z-20"
+                className="absolute inset-0 m-auto w-20 h-20 rounded-full bg-white hover:bg-cyan-100 text-[#0A1628] flex items-center justify-center shadow-[0_0_40px_rgba(56,189,248,0.45)] transition-all hover:scale-110 cursor-pointer z-20"
                 aria-label="Play Video"
               >
-                <Play className="w-8 h-8 fill-brand-dark ml-1" />
+                <Play className="w-8 h-8 fill-[#0A1628] ml-1" />
               </button>
             )}
           </div>
 
           {/* Player Bottom Control Dock */}
-          <div className="p-4 sm:p-5 bg-black/80 backdrop-blur-md border-t border-white/10 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+          <div className="p-4 sm:p-5 bg-[#040B18]/85 backdrop-blur-md border-t border-white/15 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={togglePlay}
-                className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
                 aria-label={isPlaying ? 'Pause' : 'Play'}
               >
                 {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-white" />}
               </button>
 
               <button
+                type="button"
                 onClick={toggleMute}
-                className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
                 aria-label={isMuted ? 'Unmute' : 'Mute'}
               >
-                {isMuted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4" />}
+                {isMuted ? <VolumeX className="w-4 h-4 text-rose-300" /> : <Volume2 className="w-4 h-4" />}
               </button>
 
-              <div className="text-xs font-mono text-text-light-muted flex items-center gap-1.5 pl-2">
-                <Clock className="w-3.5 h-3.5 text-accent-orange" />
+              <div className="text-xs font-mono text-slate-300 flex items-center gap-1.5 pl-2">
+                <Clock className="w-3.5 h-3.5 text-cyan-300" />
                 <span className="text-white font-semibold">
                   {Math.floor(currentTime)}s
                 </span>
@@ -158,10 +155,9 @@ export default function BrandFilmPage() {
               </div>
             </div>
 
-            {/* Scrub / Progress Bar */}
             <div className="flex-1 mx-4 hidden sm:block">
               <div
-                className="w-full h-2 rounded-full bg-white/10 overflow-hidden cursor-pointer"
+                className="w-full h-2 rounded-full bg-white/15 overflow-hidden cursor-pointer"
                 onClick={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect();
                   const pct = (e.clientX - rect.left) / rect.width;
@@ -169,24 +165,24 @@ export default function BrandFilmPage() {
                 }}
               >
                 <div
-                  className="h-full bg-gradient-to-r from-accent-orange to-accent-amber transition-all"
+                  className="h-full bg-gradient-to-r from-cyan-400 to-blue-400 transition-all"
                   style={{ width: `${(currentTime / 60.0) * 100}%` }}
                 />
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono text-text-light-muted hidden sm:inline">107 BPM • 24 FPS • 1080p</span>
+              <span className="text-[11px] font-mono text-slate-300 hidden sm:inline">107 BPM • 24 FPS • 1080p</span>
             </div>
           </div>
         </div>
 
         {/* Storyboard & Screenplay Breakdown */}
         <div className="space-y-6 pt-6">
-          <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <div className="flex items-center justify-between border-b border-white/15 pb-4">
             <div>
-              <h2 className="text-xl font-bold text-white">Screenplay & Storyboard Breakdown</h2>
-              <p className="text-xs text-text-light-muted mt-1 font-mono">
+              <h2 className="text-xl font-semibold text-white">Screenplay &amp; Storyboard Breakdown</h2>
+              <p className="text-xs text-slate-300 mt-1 font-mono">
                 Click any scene below to jump directly to its timecode in the film.
               </p>
             </div>
@@ -194,27 +190,28 @@ export default function BrandFilmPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {scenes.map((sc, idx) => (
-              <div
+              <button
                 key={sc.time}
+                type="button"
                 onClick={() => {
                   const startSec = [0, 6, 12, 20, 38, 47][idx];
                   seekTo(startSec);
                 }}
-                className="p-5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-accent-orange/40 transition-all cursor-pointer group"
+                className="peach-glass-card rounded-2xl p-5 text-left transition-all cursor-pointer group"
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-accent-orange/15 text-accent-orange border border-accent-orange/30">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-cyan-400/15 text-cyan-200 border border-cyan-400/30">
                     {sc.time}
                   </span>
-                  <Play className="w-3.5 h-3.5 text-text-light-muted group-hover:text-accent-orange transition-colors" />
+                  <Play className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-300 transition-colors" />
                 </div>
-                <h3 className="font-bold text-sm text-white group-hover:text-accent-orange transition-colors mb-1.5">
+                <h3 className="font-semibold text-sm text-white group-hover:text-cyan-300 transition-colors mb-1.5">
                   {sc.title}
                 </h3>
-                <p className="text-xs text-text-light-muted leading-relaxed">
+                <p className="text-xs text-slate-300 leading-relaxed">
                   {sc.desc}
                 </p>
-              </div>
+              </button>
             ))}
           </div>
         </div>

@@ -35,14 +35,16 @@ export default function AboutInteractiveTimeline() {
   const current = PHASES[active];
 
   return (
-    <section className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-10 shadow-sm">
+    <section className="peach-glass-card rounded-3xl p-6 sm:p-10">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-7 space-y-4">
-          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#2563EB]">
+          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-cyan-300">
             Vision &amp; Execution Lifecycle
           </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0A1628]">
-            How Adimire Translates Strategy into Production Systems
+          <h2 className="text-2xl sm:text-3xl font-light text-white tracking-tight">
+            How Adimire Translates Strategy into{' '}
+            <em className="font-serif italic font-normal text-cyan-300">Production</em>{' '}
+            Systems
           </h2>
 
           <div className="space-y-2.5 pt-2">
@@ -53,25 +55,25 @@ export default function AboutInteractiveTimeline() {
                   key={phase.step}
                   type="button"
                   onClick={() => setActive(idx)}
-                  className={`w-full text-left p-4 rounded-2xl border transition-all flex items-start justify-between gap-3 ${
+                  className={`w-full min-h-[44px] text-left p-4 rounded-2xl border transition-all flex items-start justify-between gap-3 ${
                     selected
-                      ? 'bg-[#0A1628] text-white border-[#0A1628] shadow-md'
-                      : 'bg-slate-50 text-[#0A1628] border-slate-200 hover:border-blue-300'
+                      ? 'bg-cyan-400/15 text-white border-cyan-300/60 shadow-[0_12px_30px_-10px_rgba(56,189,248,0.3)]'
+                      : 'bg-white/5 text-slate-200 border-white/15 hover:bg-white/10 hover:border-cyan-400/40'
                   }`}
                 >
                   <div>
                     <div
                       className={`text-[10px] font-mono uppercase font-semibold ${
-                        selected ? 'text-sky-400' : 'text-[#2563EB]'
+                        selected ? 'text-cyan-200' : 'text-cyan-300'
                       }`}
                     >
                       {phase.badge}
                     </div>
-                    <div className="text-sm font-bold mt-0.5">{phase.title}</div>
+                    <div className="text-sm font-semibold mt-0.5">{phase.title}</div>
                   </div>
                   <ArrowRight
                     className={`w-4 h-4 shrink-0 mt-1 ${
-                      selected ? 'text-sky-400' : 'text-slate-400'
+                      selected ? 'text-cyan-300' : 'text-slate-400'
                     }`}
                   />
                 </button>
@@ -80,9 +82,9 @@ export default function AboutInteractiveTimeline() {
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-2xl bg-[#0A1628] text-white p-8 space-y-3">
-          <div className="text-xs font-mono text-sky-400">{current.badge}</div>
-          <h3 className="text-xl font-bold">{current.title}</h3>
+        <div className="lg:col-span-5 rounded-2xl bg-[#040D1E]/90 border border-cyan-400/25 text-white p-8 space-y-3 shadow-inner">
+          <div className="text-xs font-mono text-cyan-300">{current.badge}</div>
+          <h3 className="text-xl font-semibold text-white">{current.title}</h3>
           <p className="text-sm text-slate-300 leading-relaxed">{current.desc}</p>
         </div>
       </div>

@@ -23,24 +23,24 @@ export default function InsightsGrid({ posts }: { posts: InsightArticleItem[] })
         return (
           <article
             key={post.id}
-            className="editorial-card h-full p-8 flex flex-col justify-between group"
+            className="peach-glass-card rounded-3xl h-full p-8 flex flex-col justify-between group"
           >
             <div>
               <div className="flex items-center justify-between text-xs font-mono mb-4">
-                <span className="px-3 py-1 rounded-full bg-blue-50 text-[#2563EB] font-semibold border border-blue-200 inline-flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5" />
+                <span className="px-3 py-1 rounded-full bg-cyan-400/15 text-cyan-200 font-semibold border border-cyan-400/30 inline-flex items-center gap-1.5">
+                  <BookOpen className="w-3.5 h-3.5 text-cyan-300" />
                   {post.category}
                 </span>
-                <div className="flex items-center gap-1 text-slate-500">
+                <div className="flex items-center gap-1 text-slate-300">
                   <Clock className="w-3.5 h-3.5" />
                   <span>{post.readTime}</span>
                 </div>
               </div>
 
-              <h2 className="text-2xl font-bold text-[#0A1628] group-hover:text-[#2563EB] transition-colors mb-3">
+              <h2 className="text-2xl font-semibold text-white group-hover:text-cyan-300 transition-colors mb-3">
                 {post.title}
               </h2>
-              <p className="text-sm text-slate-600 leading-relaxed mb-6">
+              <p className="text-sm text-slate-300 leading-relaxed mb-6">
                 {post.excerpt}
               </p>
 
@@ -48,7 +48,7 @@ export default function InsightsGrid({ posts }: { posts: InsightArticleItem[] })
                 {tags.map((t) => (
                   <span
                     key={t}
-                    className="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-slate-100 text-slate-600"
+                    className="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-white/10 border border-white/10 text-slate-200"
                   >
                     #{t}
                   </span>
@@ -56,16 +56,16 @@ export default function InsightsGrid({ posts }: { posts: InsightArticleItem[] })
               </div>
             </div>
 
-            <div className="pt-5 border-t border-slate-100 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs text-slate-500">
-                <User className="w-3.5 h-3.5 text-[#2563EB]" />
+            <div className="pt-5 border-t border-white/10 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs text-slate-300">
+                <User className="w-3.5 h-3.5 text-cyan-300" />
                 <span>{post.author}</span>
                 <span>•</span>
                 <span>{post.publishedAtLabel}</span>
               </div>
               <Link
                 href={`/insights/${post.slug}`}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0A1628] group-hover:text-[#2563EB]"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-semibold text-white group-hover:text-cyan-300 shrink-0"
               >
                 <span>Read Article</span>
                 <ArrowRight className="w-3.5 h-3.5" />

@@ -134,9 +134,9 @@ const BACKDROP_FRAGMENT_SHADER = /* glsl */ `
     vec3 z3 = renderVolumetricDark(vUv);
     vec3 z4 = renderUnderwaterCta(vUv);
 
-    float w12 = smoothstep(0.14, 0.34, uScroll);
-    float w23 = smoothstep(0.46, 0.66, uScroll);
-    float w34 = smoothstep(0.74, 0.92, uScroll);
+    float w12 = smoothstep(0.03, 0.14, uScroll);
+    float w23 = smoothstep(0.40, 0.58, uScroll);
+    float w34 = smoothstep(0.74, 0.90, uScroll);
 
     vec3 col = mix(z1, z2, w12);
     col = mix(col, z3, w23);

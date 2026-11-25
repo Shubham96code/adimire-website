@@ -52,10 +52,10 @@ export default function PortfolioFilterGrid({
             key={t}
             type="button"
             onClick={() => setSelectedType(t)}
-            className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
+            className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold transition-all ${
               selectedType === t
-                ? 'bg-[#0A1628] text-white shadow-sm'
-                : 'bg-white text-slate-600 border border-slate-200 hover:border-blue-300 hover:text-[#2563EB]'
+                ? 'bg-white text-[#0A1628] shadow-sm'
+                : 'bg-white/10 text-slate-200 border border-white/20 hover:bg-white/15 hover:border-cyan-300/50 hover:text-white'
             }`}
           >
             {t === 'ALL' ? 'All Engineering Work' : TYPE_LABELS[t] || t}
@@ -73,10 +73,10 @@ export default function PortfolioFilterGrid({
           return (
             <div
               key={p.id}
-              className="editorial-card h-full overflow-hidden flex flex-col justify-between group"
+              className="peach-glass-card rounded-3xl h-full overflow-hidden flex flex-col justify-between group"
             >
               <div>
-                <div className="relative aspect-[16/9] w-full bg-slate-100 overflow-hidden">
+                <div className="relative aspect-[16/9] w-full bg-[#040B18] overflow-hidden">
                   <Image
                     src={cover}
                     alt={p.title}
@@ -85,10 +85,10 @@ export default function PortfolioFilterGrid({
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute top-4 left-4 flex flex-wrap gap-2">
-                    <span className="px-3 py-1 rounded-full bg-[#0A1628]/90 text-white text-[10px] font-mono font-semibold">
+                    <span className="px-3 py-1 rounded-full bg-[#050D1E]/90 border border-white/20 text-white text-[10px] font-mono font-semibold">
                       {TYPE_LABELS[p.projectType] || p.projectType}
                     </span>
-                    <span className="px-3 py-1 rounded-full bg-white/95 text-[#2563EB] text-[10px] font-mono font-semibold">
+                    <span className="px-3 py-1 rounded-full bg-cyan-400/20 border border-cyan-300/40 backdrop-blur-md text-cyan-200 text-[10px] font-mono font-semibold">
                       {p.status}
                     </span>
                   </div>
@@ -96,42 +96,42 @@ export default function PortfolioFilterGrid({
 
                 <div className="p-7 sm:p-8 space-y-5">
                   <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="text-[#2563EB] font-semibold">{p.industry}</span>
-                    <span className="text-slate-500">{p.category}</span>
+                    <span className="text-cyan-300 font-semibold">{p.industry}</span>
+                    <span className="text-slate-300">{p.category}</span>
                   </div>
 
                   <div>
-                    <h2 className="text-2xl font-bold text-[#0A1628] group-hover:text-[#2563EB] transition-colors mb-2">
+                    <h2 className="text-2xl font-semibold text-white group-hover:text-cyan-300 transition-colors mb-2">
                       {p.title}
                     </h2>
-                    <p className="text-xs font-mono text-slate-500 mb-3">
+                    <p className="text-xs font-mono text-slate-400 mb-3">
                       Classification: {p.clientName}
                     </p>
-                    <p className="text-sm text-slate-600 leading-relaxed">
+                    <p className="text-sm text-slate-300 leading-relaxed">
                       {p.description}
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2.5 text-xs">
+                  <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2.5 text-xs">
                     <div>
-                      <span className="font-mono uppercase text-[10px] font-bold text-rose-600 block">
+                      <span className="font-mono uppercase text-[10px] font-bold text-rose-300 block">
                         Problem Space
                       </span>
-                      <span className="text-slate-700">{p.challenge}</span>
+                      <span className="text-slate-200">{p.challenge}</span>
                     </div>
                     <div>
-                      <span className="font-mono uppercase text-[10px] font-bold text-[#2563EB] block">
+                      <span className="font-mono uppercase text-[10px] font-bold text-cyan-300 block">
                         Engineered Architecture
                       </span>
-                      <span className="text-slate-700">{p.solution}</span>
+                      <span className="text-slate-200">{p.solution}</span>
                     </div>
                   </div>
 
                   {highlights.length > 0 && (
                     <div className="space-y-1.5">
                       {highlights.slice(0, 3).map((h) => (
-                        <div key={h} className="flex items-start gap-2 text-xs text-slate-700">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#2563EB] shrink-0 mt-0.5" />
+                        <div key={h} className="flex items-start gap-2 text-xs text-slate-200">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-cyan-300 shrink-0 mt-0.5" />
                           <span>{h}</span>
                         </div>
                       ))}
@@ -142,7 +142,7 @@ export default function PortfolioFilterGrid({
                     {tech.map((t) => (
                       <span
                         key={t}
-                        className="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-slate-100 text-slate-600"
+                        className="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-white/10 border border-white/10 text-slate-200"
                       >
                         {t}
                       </span>
@@ -151,10 +151,10 @@ export default function PortfolioFilterGrid({
                 </div>
               </div>
 
-              <div className="px-7 sm:px-8 py-5 border-t border-slate-100 flex items-center justify-between gap-3">
+              <div className="px-7 sm:px-8 py-4 border-t border-white/10 flex items-center justify-between gap-3">
                 <Link
                   href={`/portfolio/${p.slug}`}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0A1628] group-hover:text-[#2563EB]"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-semibold text-white group-hover:text-cyan-300"
                 >
                   <span>Full Architecture Breakdown</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -162,7 +162,7 @@ export default function PortfolioFilterGrid({
                 {p.liveUrl && (
                   <Link
                     href={p.liveUrl}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline"
+                    className="inline-flex items-center gap-1 min-h-[44px] text-xs font-semibold text-cyan-300 hover:underline"
                   >
                     <span>Live Preview</span>
                     <ExternalLink className="w-3.5 h-3.5" />

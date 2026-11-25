@@ -39,7 +39,7 @@ export default async function CareersApplyPage({
         <div>
           <Link
             href="/careers"
-            className="inline-flex items-center gap-2 text-xs font-mono text-slate-500 hover:text-[#2563EB] transition-colors"
+            className="inline-flex items-center gap-2 min-h-[44px] text-xs font-mono text-slate-300 hover:text-cyan-300 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Careers</span>
@@ -47,14 +47,15 @@ export default async function CareersApplyPage({
         </div>
 
         <div className="text-center space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-xs font-mono font-semibold">
-            <Briefcase className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-cyan-400/15 border border-cyan-400/30 text-cyan-200 text-xs font-mono font-semibold">
+            <Briefcase className="w-3.5 h-3.5 text-cyan-300" />
             <span>Direct Candidate Submission</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0A1628]">
-            Apply to Join Adimire Ent
+          <h1 className="text-3xl sm:text-4xl font-light text-white tracking-tight">
+            Apply to Join{' '}
+            <em className="font-serif italic font-normal text-cyan-300">Adimire Ent</em>
           </h1>
-          <p className="text-sm text-slate-600 leading-relaxed">
+          <p className="text-sm text-slate-300 leading-relaxed">
             Choose an active opening below and attach your PDF or Word resume. Internship applicants are evaluated fairly on skills and project work without misleading placement guarantees.
           </p>
         </div>
