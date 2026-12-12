@@ -6,6 +6,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import AdimireLogo from '@/components/ui/AdimireLogo';
 import {
   LayoutDashboard,
+  FolderGit2,
+  FolderOpen,
+  LifeBuoy,
   MessageSquare,
   UserCircle,
   ExternalLink,
@@ -32,6 +35,9 @@ export default function ClientSidebar({ user }: ClientSidebarProps) {
 
   const navLinks = [
     { name: 'Overview', href: '/dashboard', icon: LayoutDashboard },
+    { name: 'Project Tracking', href: '/dashboard/projects', icon: FolderGit2 },
+    { name: 'Documents', href: '/dashboard/documents', icon: FolderOpen },
+    { name: 'Support Requests', href: '/dashboard/support', icon: LifeBuoy },
     { name: 'My Inquiries', href: '/dashboard/inquiries', icon: MessageSquare },
     { name: 'Profile Settings', href: '/dashboard/profile', icon: UserCircle },
   ];
@@ -56,7 +62,7 @@ export default function ClientSidebar({ user }: ClientSidebarProps) {
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="p-2 rounded-lg text-slate-600 hover:text-[#0A1628] hover:bg-slate-100"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-600 hover:text-[#0A1628] hover:bg-slate-100"
           aria-label="Toggle client portal navigation"
         >
           {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -73,11 +79,11 @@ export default function ClientSidebar({ user }: ClientSidebarProps) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-68 lg:w-64 shrink-0 bg-[#0A1628] text-white flex flex-col justify-between transition-transform duration-300 ${
+        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-72 lg:w-64 shrink-0 bg-[#0A1628] text-white flex flex-col justify-between transition-transform duration-300 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        <div>
+        <div className="overflow-y-auto flex-1">
           <div className="p-5 border-b border-white/10">
             <Link href="/" onClick={() => setMobileOpen(false)}>
               <AdimireLogo size="sm" theme="dark" />

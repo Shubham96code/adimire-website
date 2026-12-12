@@ -22,6 +22,7 @@ import {
   Menu,
   X,
   UserCircle,
+  LifeBuoy,
 } from 'lucide-react';
 
 interface AdminSidebarProps {
@@ -53,6 +54,7 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
     { name: 'Users & Milestones', href: '/admin/users', icon: Users },
     { name: 'Inquiries', href: '/admin/inquiries', icon: MessageSquare },
     { name: 'Demo Requests', href: '/admin/demos', icon: Calendar },
+    { name: 'Support Tickets', href: '/admin/support', icon: LifeBuoy },
     { name: 'Careers & Jobs', href: '/admin/careers', icon: Briefcase },
     { name: 'Job Applications', href: '/admin/applications', icon: UserCheck },
     { name: 'Site Settings', href: '/admin/settings', icon: Settings },
@@ -105,7 +107,7 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="p-2 rounded-lg text-slate-600 hover:text-[#0A1628] hover:bg-slate-100"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-600 hover:text-[#0A1628] hover:bg-slate-100"
           aria-label="Toggle admin sidebar"
         >
           {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -122,7 +124,7 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-68 lg:w-64 shrink-0 bg-[#0A1628] text-white flex flex-col justify-between transition-transform duration-300 ${
+        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-72 lg:w-64 shrink-0 bg-[#0A1628] text-white flex flex-col justify-between transition-transform duration-300 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >

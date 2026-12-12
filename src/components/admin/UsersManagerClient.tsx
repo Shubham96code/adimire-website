@@ -10,6 +10,9 @@ import {
   Trash2,
   RefreshCw,
   FolderPlus,
+  FolderOpen,
+  Upload,
+  Download,
 } from 'lucide-react';
 
 interface UserRow {
@@ -33,14 +36,32 @@ interface ProjectUpdateRow {
   status: string;
   milestone: string;
   summary: string;
+  progress: number;
   updatedBy: string | null;
   createdAt: string;
   user: { id: string; name: string; email: string; company: string | null };
 }
 
+interface AdminDocumentRow {
+  id: string;
+  userId: string;
+  projectName: string;
+  title: string;
+  category: string;
+  fileName: string;
+  fileSize: number;
+  uploadedBy: string;
+  uploadedByRole: string;
+  createdAt: string;
+  user: { id: string; name: string; email: string; company: string | null };
+}
+
+const DOC_CATEGORIES = ['PROPOSAL', 'CONTRACT', 'ARCHITECTURE', 'INVOICE', 'DELIVERABLE', 'OTHER'];
+
 export default function UsersManagerClient({ currentAdminId }: { currentAdminId: string }) {
   const [users, setUsers] = useState<UserRow[]>([]);
   const [updates, setUpdates] = useState<ProjectUpdateRow[]>([]);
+  const [documents, setDocuments] = useState<AdminDocumentRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
@@ -51,18 +72,31 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
     status: 'IN_PROGRESS',
     milestone: '',
     summary: '',
+    progress: 50,
   });
   const [submittingUpdate, setSubmittingUpdate] = useState(false);
+
+  const [docForm, setDocForm] = useState({
+    userId: '',
+    projectName: '',
+    title: '',
+    category: 'DELIVERABLE',
+    notes: '',
+  });
+  const [docFile, setDocFile] = useState<File | null>(null);
+  const [uploadingDoc, setUploadingDoc] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [usersRes, updatesRes] = await Promise.all([
+      const [usersRes, updatesRes, docsRes] = await Promise.all([
         fetch('/api/admin/users'),
         fetch('/api/admin/project-updates'),
+        fetch('/api/dashboard/documents'),
       ]);
       const usersData = await usersRes.json();
       const updatesData = await updatesRes.json();
+      const docsData = await docsRes.json();
 
       if (usersRes.ok) {
         const list: UserRow[] = usersData.users || [];
@@ -70,10 +104,14 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
         const firstClient = list.find((u) => u.role === 'CLIENT') || list[0];
         if (firstClient) {
           setMilestoneForm((prev) => (prev.userId ? prev : { ...prev, userId: firstClient.id }));
+          setDocForm((prev) => (prev.userId ? prev : { ...prev, userId: firstClient.id }));
         }
       }
       if (updatesRes.ok) {
         setUpdates(updatesData.updates || []);
+      }
+      if (docsRes.ok) {
+        setDocuments(docsData.documents || []);
       }
     } catch {
       setMessage({ type: 'error', text: 'Failed to load directory data.' });
@@ -151,6 +189,7 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
         projectName: '',
         milestone: '',
         summary: '',
+        progress: 50,
       }));
       setMessage({ type: 'success', text: 'Project milestone published to client dashboard.' });
       await loadData();
@@ -164,6 +203,92 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
     }
   };
 
+  const handlePatchUpdate = async (
+    id: string,
+    patch: { status?: string; progress?: number }
+  ) => {
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/admin/project-updates/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Update failed.');
+
+      setUpdates((prev) => prev.map((up) => (up.id === id ? data.update : up)));
+      setMessage({ type: 'success', text: 'Milestone updated.' });
+    } catch (err: unknown) {
+      setMessage({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to update milestone.',
+      });
+    }
+  };
+
+  const handleDeleteUpdate = async (id: string) => {
+    if (!confirm('Remove this milestone entry?')) return;
+    const res = await fetch(`/api/admin/project-updates/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      setUpdates((prev) => prev.filter((u) => u.id !== id));
+      setMessage({ type: 'success', text: 'Milestone removed.' });
+    }
+  };
+
+  const handleUploadDoc = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMessage(null);
+    if (!docFile) {
+      setMessage({ type: 'error', text: 'Select a document file to publish to the client vault.' });
+      return;
+    }
+
+    setUploadingDoc(true);
+    try {
+      const fd = new FormData();
+      fd.append('userId', docForm.userId);
+      fd.append('projectName', docForm.projectName.trim());
+      fd.append('title', docForm.title.trim());
+      fd.append('category', docForm.category);
+      fd.append('notes', docForm.notes.trim());
+      fd.append('file', docFile);
+
+      const res = await fetch('/api/dashboard/documents', {
+        method: 'POST',
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Document upload failed.');
+
+      setDocForm((prev) => ({
+        ...prev,
+        projectName: '',
+        title: '',
+        notes: '',
+      }));
+      setDocFile(null);
+      setMessage({ type: 'success', text: `Document "${data.document.title}" published to client portal.` });
+      await loadData();
+    } catch (err: unknown) {
+      setMessage({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to upload document.',
+      });
+    } finally {
+      setUploadingDoc(false);
+    }
+  };
+
+  const handleDeleteDoc = async (id: string) => {
+    if (!confirm('Permanently delete this shared document?')) return;
+    const res = await fetch(`/api/dashboard/documents/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      setDocuments((prev) => prev.filter((d) => d.id !== id));
+      setMessage({ type: 'success', text: 'Document deleted.' });
+    }
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
@@ -172,10 +297,10 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
             ADMIN RBAC Control
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0A1628] mt-1">
-            Users, Roles & Client Milestones
+            Users, Roles, Milestones &amp; Documents
           </h1>
           <p className="text-xs text-slate-600 mt-1">
-            Server-enforced role assignments (`ADMIN`, `EDITOR`, `CLIENT`) and client portal progress updates.
+            Server-enforced role assignments (`ADMIN`, `EDITOR`, `CLIENT`), client project progress, and shared files.
           </p>
         </div>
 
@@ -326,7 +451,7 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
             <h2 className="text-base font-bold text-[#0A1628]">Publish Client Project Update</h2>
           </div>
           <p className="text-xs text-slate-500">
-            Creates a live `ProjectUpdate` entry visible inside that user&apos;s `/dashboard`.
+            Creates a live milestone with progress tracking visible inside `/dashboard/projects`.
           </p>
 
           <div>
@@ -380,17 +505,36 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
             </div>
             <div>
               <label className="block text-[11px] font-semibold uppercase text-slate-600 mb-1">
-                Milestone Title *
+                Progress ({milestoneForm.progress}%)
               </label>
               <input
-                type="text"
-                required
-                value={milestoneForm.milestone}
-                onChange={(e) => setMilestoneForm({ ...milestoneForm, milestone: e.target.value })}
-                placeholder="e.g. Architecture Sign-Off"
+                type="number"
+                min={0}
+                max={100}
+                value={milestoneForm.progress}
+                onChange={(e) =>
+                  setMilestoneForm({
+                    ...milestoneForm,
+                    progress: Math.min(100, Math.max(0, Number(e.target.value) || 0)),
+                  })
+                }
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold uppercase text-slate-600 mb-1">
+              Milestone Title *
+            </label>
+            <input
+              type="text"
+              required
+              value={milestoneForm.milestone}
+              onChange={(e) => setMilestoneForm({ ...milestoneForm, milestone: e.target.value })}
+              placeholder="e.g. Architecture Sign-Off"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+            />
           </div>
 
           <div>
@@ -426,22 +570,202 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
               No project updates recorded yet.
             </div>
           ) : (
-            <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+            <div className="space-y-3 max-h-[460px] overflow-y-auto pr-1">
               {updates.map((up) => (
                 <div
                   key={up.id}
-                  className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5"
+                  className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-sm font-bold text-[#0A1628]">{up.projectName}</div>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                      {up.status}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <select
+                        value={up.status}
+                        onChange={(e) => handlePatchUpdate(up.id, { status: e.target.value })}
+                        className="px-2 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-mono font-semibold text-[#0A1628]"
+                      >
+                        <option value="DISCOVERY">DISCOVERY</option>
+                        <option value="IN_PROGRESS">IN_PROGRESS</option>
+                        <option value="REVIEW">REVIEW</option>
+                        <option value="DELIVERED">DELIVERED</option>
+                        <option value="ON_HOLD">ON_HOLD</option>
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteUpdate(up.id)}
+                        className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
+                        title="Delete milestone"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
-                  <div className="text-xs font-semibold text-blue-700">{up.milestone}</div>
+                  <div className="flex items-center justify-between text-xs font-semibold text-blue-700">
+                    <span>{up.milestone}</span>
+                    <span className="font-mono text-[#0A1628]">{up.progress}%</span>
+                  </div>
                   <p className="text-xs text-slate-600">{up.summary}</p>
                   <div className="text-[11px] font-mono text-slate-400">
                     For: {up.user.email} • {new Date(up.createdAt).toLocaleDateString('en-IN')}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Client Documents Vault Section */}
+      <div id="documents-vault" className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4 scroll-mt-10">
+        <form
+          onSubmit={handleUploadDoc}
+          className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4"
+        >
+          <div className="flex items-center gap-2">
+            <Upload className="w-4 h-4 text-blue-600" />
+            <h2 className="text-base font-bold text-[#0A1628]">Publish Client Document</h2>
+          </div>
+          <p className="text-xs text-slate-500">
+            Upload proposals, contracts, architecture PDFs, or invoices directly to a client&apos;s workspace.
+          </p>
+
+          <div>
+            <label className="block text-[11px] font-semibold uppercase text-slate-600 mb-1">
+              Target User *
+            </label>
+            <select
+              required
+              value={docForm.userId}
+              onChange={(e) => setDocForm({ ...docForm, userId: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+            >
+              {users.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.name} ({u.email})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-semibold uppercase text-slate-600 mb-1">
+                Project Name *
+              </label>
+              <input
+                type="text"
+                required
+                value={docForm.projectName}
+                onChange={(e) => setDocForm({ ...docForm, projectName: e.target.value })}
+                placeholder="e.g. Web Platform"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold uppercase text-slate-600 mb-1">
+                Category
+              </label>
+              <select
+                value={docForm.category}
+                onChange={(e) => setDocForm({ ...docForm, category: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+              >
+                {DOC_CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold uppercase text-slate-600 mb-1">
+              Document Title *
+            </label>
+            <input
+              type="text"
+              required
+              value={docForm.title}
+              onChange={(e) => setDocForm({ ...docForm, title: e.target.value })}
+              placeholder="e.g. Architecture Specification PDF"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold uppercase text-slate-600 mb-1">
+              File (.pdf, .doc, .docx, .png, .jpg, .txt) *
+            </label>
+            <input
+              type="file"
+              accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.txt"
+              onChange={(e) => setDocFile(e.target.files?.[0] || null)}
+              className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-semibold"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={uploadingDoc}
+            className="w-full py-2.5 rounded-xl bg-[#0A1628] hover:bg-blue-600 text-white text-xs font-semibold transition-all disabled:opacity-50"
+          >
+            {uploadingDoc ? 'Uploading...' : 'Publish Document to Client Portal'}
+          </button>
+        </form>
+
+        <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+          <div className="flex items-center gap-2">
+            <FolderOpen className="w-4 h-4 text-blue-600" />
+            <h2 className="text-base font-bold text-[#0A1628]">
+              Shared Client Documents Vault ({documents.length})
+            </h2>
+          </div>
+
+          {documents.length === 0 ? (
+            <div className="py-12 text-center text-xs text-slate-500">
+              No shared client documents uploaded yet.
+            </div>
+          ) : (
+            <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+              {documents.map((doc) => (
+                <div
+                  key={doc.id}
+                  className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-xs text-[#0A1628] truncate">
+                        {doc.title}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-blue-50 text-blue-700 border border-blue-200">
+                        {doc.category}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-600 mt-0.5 truncate">
+                      {doc.projectName} • Client: {doc.user.email}
+                    </div>
+                    <div className="text-[10px] font-mono text-slate-400">
+                      {doc.fileName} ({Math.ceil(doc.fileSize / 1024)} KB) • Uploaded by {doc.uploadedByRole}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <a
+                      href={`/api/dashboard/documents/${doc.id}`}
+                      className="p-2 rounded-lg text-blue-600 hover:bg-blue-50"
+                      title="Download document"
+                    >
+                      <Download className="w-4 h-4" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteDoc(doc.id)}
+                      className="p-2 rounded-lg text-rose-600 hover:bg-rose-50"
+                      title="Delete document"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
               ))}

@@ -17,8 +17,8 @@ import {
 
 export default function Footer() {
   return (
-    <footer className="relative bg-gradient-to-b from-transparent via-[#031322]/75 to-[#020A14]/92 backdrop-blur-md text-slate-100 border-t border-cyan-300/20 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 relative z-10">
+    <footer className="relative bg-gradient-to-b from-transparent via-[#031322]/75 to-[#020A14]/95 backdrop-blur-md text-slate-100 border-t border-cyan-300/20 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-24 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8">
           {/* Column 1: Company Info (Verified Pune Facts) */}
           <div className="lg:col-span-2 space-y-5">

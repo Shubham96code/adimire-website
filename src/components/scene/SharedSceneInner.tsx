@@ -4,7 +4,6 @@ import React, { useEffect } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import SceneBackdropShader from './SceneBackdropShader';
-import HeroSculpture from './HeroSculpture';
 import AmbientBubbles from './AmbientBubbles';
 import { useScrollAndPointerRefs } from './useScenePreferences';
 
@@ -20,6 +19,8 @@ function FrameScheduler({ paused }: { paused: boolean }) {
   const invalidate = useThree((state) => state.invalidate);
 
   useEffect(() => {
+    // Always paint one initial frame before pausing so the scene is never blank
+    invalidate();
     if (paused) return;
     let rafId = 0;
     let active = true;
@@ -111,15 +112,6 @@ export default function SharedSceneInner({
         pointerRef={pointerRef}
         mode={mode}
       />
-
-      {/* Single Stylized Iridescent Hero Object (Home Page Only) */}
-      {mode === 'home' && (
-        <HeroSculpture
-          scrollRef={scrollRef}
-          pointerRef={pointerRef}
-          isLowEnd={isLowEnd}
-        />
-      )}
 
       {/* Floating Glass Bubbles & Light Dust */}
       <AmbientBubbles

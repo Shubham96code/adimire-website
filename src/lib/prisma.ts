@@ -7,20 +7,29 @@ const globalForPrisma = global as unknown as { prisma: PrismaClient };
 function getDatabaseUrl(): string | undefined {
   const dbUrl = process.env.DATABASE_URL || '';
 
-  // If on Vercel and using SQLite, copy to /tmp which is the only writable directory on AWS Lambda
-  if (process.env.VERCEL && dbUrl.startsWith('file:')) {
+  // On Vercel serverless functions, copy bundled SQLite db to writable /tmp/dev.db
+  if (process.env.VERCEL && (!dbUrl || dbUrl.startsWith('file:'))) {
     const tmpDbPath = '/tmp/dev.db';
     if (!fs.existsSync(tmpDbPath)) {
-      const cleanRelative = dbUrl.replace(/^file:\.?\/?/, '');
-      const bundledPath = path.resolve(process.cwd(), cleanRelative);
-      if (fs.existsSync(bundledPath)) {
-        try {
-          fs.copyFileSync(bundledPath, tmpDbPath);
+      const configuredRel = dbUrl.startsWith('file:')
+        ? dbUrl.replace(/^file:\.?\/?/, '')
+        : '';
+      const candidates = [
+        path.resolve(process.cwd(), 'prisma', 'dev.db'),
+        ...(configuredRel ? [path.resolve(process.cwd(), configuredRel)] : []),
+      ];
+
+      for (const candidate of candidates) {
+        if (fs.existsSync(candidate)) {
           try {
-            fs.chmodSync(tmpDbPath, 0o666);
-          } catch {}
-        } catch (e) {
-          console.error('Failed to copy sqlite db to /tmp:', e);
+            fs.copyFileSync(candidate, tmpDbPath);
+            try {
+              fs.chmodSync(tmpDbPath, 0o666);
+            } catch {}
+            break;
+          } catch (e) {
+            console.error('Failed to copy sqlite db to /tmp:', e);
+          }
         }
       }
     }

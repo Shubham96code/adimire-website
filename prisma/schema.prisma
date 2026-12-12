@@ -23,6 +23,8 @@ model User {
   isActive            Boolean              @default(true)
   inquiries           Lead[]
   projectUpdates      ProjectUpdate[]
+  documents           ClientDocument[]
+  supportTickets      SupportTicket[]
   verificationTokens  VerificationToken[]
   passwordResetTokens PasswordResetToken[]
   createdAt           DateTime             @default(now())
@@ -64,11 +66,63 @@ model ProjectUpdate {
   status      String   @default("IN_PROGRESS") // DISCOVERY, IN_PROGRESS, REVIEW, DELIVERED, ON_HOLD
   milestone   String
   summary     String
+  progress    Int      @default(0) // 0 - 100 percentage
   updatedBy   String   @default("Admin")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   @@index([userId])
+}
+
+model ClientDocument {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectName    String
+  title          String
+  category       String   @default("DELIVERABLE") // PROPOSAL, CONTRACT, ARCHITECTURE, INVOICE, DELIVERABLE, OTHER
+  fileName       String
+  storedFileName String
+  mimeType       String
+  fileSize       Int
+  uploadedBy     String
+  uploadedByRole String   @default("ADMIN") // ADMIN, CLIENT
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model SupportTicket {
+  id          String         @id @default(cuid())
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject     String
+  category    String         @default("TECHNICAL") // TECHNICAL, BILLING, PROJECT_SCOPE, ACCOUNT, GENERAL
+  priority    String         @default("MEDIUM") // LOW, MEDIUM, HIGH, URGENT
+  status      String         @default("OPEN") // OPEN, IN_PROGRESS, WAITING_CLIENT, RESOLVED, CLOSED
+  description String
+  adminNotes  String?
+  replies     SupportReply[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model SupportReply {
+  id         String        @id @default(cuid())
+  ticketId   String
+  ticket     SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId   String
+  authorName String
+  authorRole String
+  message    String
+  createdAt  DateTime      @default(now())
+
+  @@index([ticketId])
 }
 
 model Service {

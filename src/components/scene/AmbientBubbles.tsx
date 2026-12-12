@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MeshTransmissionMaterial } from '@react-three/drei';
 import * as THREE from 'three';
@@ -114,6 +114,12 @@ export default function AmbientBubbles({
     geo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
     return geo;
   }, [isMobile, mode]);
+
+  useEffect(() => {
+    return () => {
+      particleGeometry.dispose();
+    };
+  }, [particleGeometry]);
 
   const particleUniforms = useMemo(
     () => ({

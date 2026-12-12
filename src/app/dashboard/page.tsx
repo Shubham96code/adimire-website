@@ -4,8 +4,9 @@ import prisma from '@/lib/prisma';
 import { requireAuthPage } from '@/lib/rbac';
 import {
   MessageSquare,
-  Clock,
   FolderGit2,
+  FolderOpen,
+  LifeBuoy,
   ShieldAlert,
   ArrowRight,
   PlusCircle,
@@ -19,6 +20,9 @@ export const dynamic = 'force-dynamic';
 const STATUS_BADGE: Record<string, string> = {
   NEW: 'bg-blue-50 text-blue-700 border-blue-200',
   CONTACTED: 'bg-amber-50 text-amber-700 border-amber-200',
+  IN_DISCUSSION: 'bg-sky-50 text-sky-700 border-sky-200',
+  PROPOSAL_SENT: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  WON: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   IN_PROGRESS: 'bg-sky-50 text-sky-700 border-sky-200',
   QUALIFIED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   CLOSED: 'bg-slate-100 text-slate-600 border-slate-200',
@@ -35,26 +39,32 @@ export default async function ClientDashboardPage({
 }) {
   const user = await requireAuthPage('/dashboard');
 
-  const [inquiries, projectUpdates] = await Promise.all([
-    prisma.lead.findMany({
-      where: {
-        OR: [{ userId: user.id }, { email: user.email }],
-      },
-      include: {
-        activities: {
-          orderBy: { createdAt: 'desc' },
-          take: 2,
+  const [inquiries, projectUpdates, documentsCount, openTicketsCount] =
+    await Promise.all([
+      prisma.lead.findMany({
+        where: {
+          OR: [{ userId: user.id }, { email: user.email }],
         },
-      },
-      orderBy: { createdAt: 'desc' },
-    }),
-    prisma.projectUpdate.findMany({
-      where: { userId: user.id },
-      orderBy: { updatedAt: 'desc' },
-    }),
-  ]);
-
-  const activeInquiries = inquiries.filter((inq) => inq.status !== 'CLOSED').length;
+        include: {
+          activities: {
+            orderBy: { createdAt: 'desc' },
+            take: 2,
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+      prisma.projectUpdate.findMany({
+        where: { userId: user.id },
+        orderBy: { updatedAt: 'desc' },
+      }),
+      prisma.clientDocument.count({ where: { userId: user.id } }),
+      prisma.supportTicket.count({
+        where: {
+          userId: user.id,
+          status: { in: ['OPEN', 'IN_PROGRESS', 'WAITING_CLIENT'] },
+        },
+      }),
+    ]);
 
   return (
     <div className="max-w-6xl mx-auto space-y-8">
@@ -68,24 +78,31 @@ export default async function ClientDashboardPage({
             Welcome back, {user.name}
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Track submitted engineering inquiries, project milestones, and profile settings.
+            Track submitted engineering inquiries, project milestones, documents, and support tickets.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2.5">
           <Link
             href="/contact"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A1628] hover:bg-blue-600 text-white text-xs font-semibold transition-all shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0A1628] hover:bg-blue-600 text-white text-xs font-semibold transition-all shadow-sm"
           >
             <PlusCircle className="w-4 h-4" />
             <span>New Project Inquiry</span>
+          </Link>
+          <Link
+            href="/dashboard/support"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-blue-300 text-[#0A1628] text-xs font-semibold transition-all"
+          >
+            <LifeBuoy className="w-4 h-4 text-blue-600" />
+            <span>Support Desk</span>
           </Link>
           <Link
             href="/dashboard/profile"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-blue-300 text-[#0A1628] text-xs font-semibold transition-all"
           >
             <UserCircle className="w-4 h-4" />
-            <span>Edit Profile</span>
+            <span>Profile</span>
           </Link>
         </div>
       </div>
@@ -125,33 +142,54 @@ export default async function ClientDashboardPage({
       )}
 
       {/* Real Database Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <Link
+          href="/dashboard/inquiries"
+          className="rounded-2xl bg-white border border-slate-200 hover:border-blue-300 p-5 shadow-sm transition-all"
+        >
           <div className="flex items-center justify-between text-slate-500 text-xs font-mono uppercase mb-2">
             <span>Submitted Inquiries</span>
             <MessageSquare className="w-4 h-4 text-blue-600" />
           </div>
           <div className="text-3xl font-extrabold text-[#0A1628]">{inquiries.length}</div>
-          <div className="text-xs text-slate-500 mt-1">Stored for {user.email}</div>
-        </div>
+          <div className="text-xs text-slate-500 mt-1 truncate">For {user.email}</div>
+        </Link>
 
-        <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-mono uppercase mb-2">
-            <span>Open Inquiries</span>
-            <Clock className="w-4 h-4 text-sky-600" />
-          </div>
-          <div className="text-3xl font-extrabold text-[#0A1628]">{activeInquiries}</div>
-          <div className="text-xs text-slate-500 mt-1">In review or scoping</div>
-        </div>
-
-        <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+        <Link
+          href="/dashboard/projects"
+          className="rounded-2xl bg-white border border-slate-200 hover:border-blue-300 p-5 shadow-sm transition-all"
+        >
           <div className="flex items-center justify-between text-slate-500 text-xs font-mono uppercase mb-2">
             <span>Project Updates</span>
             <FolderGit2 className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="text-3xl font-extrabold text-[#0A1628]">{projectUpdates.length}</div>
-          <div className="text-xs text-slate-500 mt-1">Published engineering milestones</div>
-        </div>
+          <div className="text-xs text-slate-500 mt-1">Engineering milestones</div>
+        </Link>
+
+        <Link
+          href="/dashboard/documents"
+          className="rounded-2xl bg-white border border-slate-200 hover:border-blue-300 p-5 shadow-sm transition-all"
+        >
+          <div className="flex items-center justify-between text-slate-500 text-xs font-mono uppercase mb-2">
+            <span>Documents Vault</span>
+            <FolderOpen className="w-4 h-4 text-sky-600" />
+          </div>
+          <div className="text-3xl font-extrabold text-[#0A1628]">{documentsCount}</div>
+          <div className="text-xs text-slate-500 mt-1">Proposals, specs &amp; files</div>
+        </Link>
+
+        <Link
+          href="/dashboard/support"
+          className="rounded-2xl bg-white border border-slate-200 hover:border-blue-300 p-5 shadow-sm transition-all"
+        >
+          <div className="flex items-center justify-between text-slate-500 text-xs font-mono uppercase mb-2">
+            <span>Open Support</span>
+            <LifeBuoy className="w-4 h-4 text-amber-600" />
+          </div>
+          <div className="text-3xl font-extrabold text-[#0A1628]">{openTicketsCount}</div>
+          <div className="text-xs text-slate-500 mt-1">Active support tickets</div>
+        </Link>
       </div>
 
       {/* Main Content Split */}
@@ -160,9 +198,16 @@ export default async function ClientDashboardPage({
         <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
           <div className="flex items-center justify-between mb-5">
             <div>
-              <h2 className="text-lg font-bold text-[#0A1628]">Project Information & Updates</h2>
+              <h2 className="text-lg font-bold text-[#0A1628]">Project Information &amp; Updates</h2>
               <p className="text-xs text-slate-500">Milestones published to your client workspace.</p>
             </div>
+            <Link
+              href="/dashboard/projects"
+              className="text-xs font-semibold text-blue-600 hover:underline inline-flex items-center gap-1"
+            >
+              <span>Full Tracker</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
 
           {projectUpdates.length === 0 ? (
@@ -175,10 +220,10 @@ export default async function ClientDashboardPage({
             </div>
           ) : (
             <div className="space-y-4">
-              {projectUpdates.map((pu) => (
+              {projectUpdates.slice(0, 4).map((pu) => (
                 <div
                   key={pu.id}
-                  className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2"
+                  className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="font-bold text-sm text-[#0A1628]">{pu.projectName}</div>
@@ -187,16 +232,30 @@ export default async function ClientDashboardPage({
                         STATUS_BADGE[pu.status] || 'bg-slate-100 text-slate-700 border-slate-200'
                       }`}
                     >
-                      {pu.status}
+                      {pu.status.replace(/_/g, ' ')}
                     </span>
                   </div>
-                  <div className="text-xs font-semibold text-blue-700 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Milestone: {pu.milestone}</span>
+                  <div className="text-xs font-semibold text-blue-700 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>Milestone: {pu.milestone}</span>
+                    </span>
+                    <span className="font-mono text-[#0A1628]">{pu.progress}%</span>
+                  </div>
+                  <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                    <div
+                      className="h-full bg-blue-600 rounded-full transition-all"
+                      style={{ width: `${Math.min(100, Math.max(0, pu.progress))}%` }}
+                    />
                   </div>
                   <p className="text-xs text-slate-600 leading-relaxed">{pu.summary}</p>
                   <div className="text-[11px] font-mono text-slate-400 pt-1">
-                    Updated {new Date(pu.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    Updated{' '}
+                    {new Date(pu.updatedAt).toLocaleDateString('en-IN', {
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric',
+                    })}
                     {pu.updatedBy ? ` • by ${pu.updatedBy}` : ''}
                   </div>
                 </div>
@@ -245,7 +304,7 @@ export default async function ClientDashboardPage({
                         STATUS_BADGE[inq.status] || 'bg-slate-100 text-slate-600 border-slate-200'
                       }`}
                     >
-                      {inq.status}
+                      {inq.status.replace(/_/g, ' ')}
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 line-clamp-2">{inq.message}</p>

@@ -8,16 +8,57 @@ interface DemoRequestFormProps {
   className?: string;
 }
 
+const PRODUCTS_LIST = [
+  'Adimire PropSpace™ (Real Estate)',
+  'Adimire KisanSetu™ (AgriTech & Mandi)',
+  'Adimire MedPulse™ (Hospital EHR & OS)',
+  'Adimire CommerceCraft™ (Headless E-Commerce)',
+  'Adimire DineFlow™ (Restaurant POS & KDS)',
+  'Adimire CoreSync™ (Enterprise ERP & CRM)',
+  'Adimire ResidentOS™ (Society & Community)',
+];
+
+const PRODUCT_ALIAS_MAP: Record<string, string> = {
+  'real-estate-management': 'Adimire PropSpace™ (Real Estate)',
+  propspace: 'Adimire PropSpace™ (Real Estate)',
+  'farmer-connect-platform': 'Adimire KisanSetu™ (AgriTech & Mandi)',
+  kisansetu: 'Adimire KisanSetu™ (AgriTech & Mandi)',
+  'hospital-management-system': 'Adimire MedPulse™ (Hospital EHR & OS)',
+  medpulse: 'Adimire MedPulse™ (Hospital EHR & OS)',
+  'commercial-ecommerce': 'Adimire CommerceCraft™ (Headless E-Commerce)',
+  commercecraft: 'Adimire CommerceCraft™ (Headless E-Commerce)',
+  'restaurant-billing-pos': 'Adimire DineFlow™ (Restaurant POS & KDS)',
+  dineflow: 'Adimire DineFlow™ (Restaurant POS & KDS)',
+  'crm-erp-solutions': 'Adimire CoreSync™ (Enterprise ERP & CRM)',
+  coresync: 'Adimire CoreSync™ (Enterprise ERP & CRM)',
+  'society-management-software': 'Adimire ResidentOS™ (Society & Community)',
+  residentos: 'Adimire ResidentOS™ (Society & Community)',
+};
+
+function resolveInitialProduct(raw?: string): string {
+  if (!raw) return PRODUCTS_LIST[0];
+  const trimmed = raw.trim();
+  const lower = trimmed.toLowerCase();
+  if (PRODUCT_ALIAS_MAP[lower]) return PRODUCT_ALIAS_MAP[lower];
+  const exactMatch = PRODUCTS_LIST.find((p) => p.toLowerCase() === lower);
+  if (exactMatch) return exactMatch;
+  const partialMatch = PRODUCTS_LIST.find(
+    (p) => p.toLowerCase().includes(lower) || lower.includes(p.split(' ')[1]?.toLowerCase() || '')
+  );
+  return partialMatch || PRODUCTS_LIST[0];
+}
+
 export default function DemoRequestForm({
   initialProduct = 'Adimire PropSpace™',
   className = '',
 }: DemoRequestFormProps) {
+  const defaultProduct = resolveInitialProduct(initialProduct);
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     phone: '',
     company: '',
-    product: initialProduct,
+    product: defaultProduct,
     teamSize: '10-25 users',
     preferredDate: '',
     message: '',
@@ -28,21 +69,29 @@ export default function DemoRequestForm({
   const [errorMessage, setErrorMessage] = useState('');
   const [requestId, setRequestId] = useState('');
 
-  const productsList = [
-    'Adimire PropSpace™ (Real Estate)',
-    'Adimire KisanSetu™ (AgriTech & Mandi)',
-    'Adimire MedPulse™ (Hospital EHR & OS)',
-    'Adimire DineFlow™ (Restaurant POS & KDS)',
-    'Adimire CoreSync™ (Enterprise ERP & CRM)',
-    'Adimire ResidentOS™ (Society & Community)',
-  ];
-
   const teamSizes = ['1-10 users', '10-25 users', '25-50 users', '50-100 users', '100+ users'];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus('submitting');
     setErrorMessage('');
+
+    if (formData.fullName.trim().length < 2) {
+      setStatus('error');
+      setErrorMessage('Please enter your full name.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      setStatus('error');
+      setErrorMessage('Please enter a valid work email address.');
+      return;
+    }
+    if (formData.phone.trim().length < 7) {
+      setStatus('error');
+      setErrorMessage('Please enter a valid contact phone number.');
+      return;
+    }
+
+    setStatus('submitting');
 
     try {
       const res = await fetch('/api/demos', {
@@ -56,7 +105,7 @@ export default function DemoRequestForm({
         throw new Error(data.error || 'Failed to submit demo request.');
       }
 
-      setRequestId(data.demo?.id || 'DEMO-' + Math.floor(1000 + Math.random() * 9000));
+      setRequestId(data.demo?.id || 'DEMO-SAVED');
       setStatus('success');
     } catch (err: unknown) {
       setStatus('error');
@@ -86,7 +135,7 @@ export default function DemoRequestForm({
               email: '',
               phone: '',
               company: '',
-              product: 'Adimire PropSpace™',
+              product: defaultProduct,
               teamSize: '10-25 users',
               preferredDate: '',
               message: '',
@@ -191,7 +240,7 @@ export default function DemoRequestForm({
             onChange={(e) => setFormData({ ...formData, product: e.target.value })}
             className="peach-input w-full min-h-[44px] px-4 py-3 rounded-xl text-sm transition-all"
           >
-            {productsList.map((p) => (
+            {PRODUCTS_LIST.map((p) => (
               <option className="bg-[#0A1628] text-white" key={p} value={p}>
                 {p}
               </option>

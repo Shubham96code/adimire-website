@@ -15,6 +15,7 @@ export default function SiteBackdropCanvas() {
   const mode: 'home' | 'inner' = pathname === '/' ? 'home' : 'inner';
   const prefs = useScenePreferences();
   const [pastHero, setPastHero] = useState(false);
+  const [mountWebGL, setMountWebGL] = useState(false);
 
   useEffect(() => {
     if (mode !== 'home') {
@@ -30,6 +31,37 @@ export default function SiteBackdropCanvas() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, [mode]);
+
+  useEffect(() => {
+    if (!prefs.ready || !prefs.canRenderWebGL) {
+      setMountWebGL(false);
+      return;
+    }
+
+    let cancelled = false;
+    const activate = () => {
+      if (!cancelled) setMountWebGL(true);
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(activate, { timeout: 400 });
+      return () => {
+        cancelled = true;
+        win.cancelIdleCallback?.(id);
+      };
+    }
+
+    const timer = window.setTimeout(activate, 120);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [prefs.ready, prefs.canRenderWebGL]);
 
   return (
     <div
@@ -60,7 +92,7 @@ export default function SiteBackdropCanvas() {
         />
       )}
 
-      {prefs.ready && prefs.canRenderWebGL && (
+      {mountWebGL && prefs.canRenderWebGL && (
         <div className="absolute inset-0 pointer-events-none">
           <SharedSceneInner
             mode={mode}

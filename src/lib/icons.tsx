@@ -1,5 +1,88 @@
 import React from 'react';
-import * as LucideIcons from 'lucide-react';
+import {
+  Activity,
+  BarChart3,
+  Bed,
+  Boxes,
+  Building2,
+  Calendar,
+  Cloud,
+  Code2,
+  Cpu,
+  CreditCard,
+  Database,
+  FileCheck,
+  Globe,
+  GraduationCap,
+  HeartPulse,
+  Key,
+  Landmark,
+  Layers,
+  LayoutDashboard,
+  Lock,
+  Package,
+  Palette,
+  PieChart,
+  QrCode,
+  Receipt,
+  Server,
+  Shield,
+  ShieldCheck,
+  ShoppingBag,
+  Smartphone,
+  Sparkles,
+  Sprout,
+  Terminal,
+  TrendingUp,
+  Truck,
+  Users,
+  Utensils,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
+
+const ICON_MAP: Record<string, LucideIcon> = {
+  Activity,
+  BarChart3,
+  Bed,
+  Boxes,
+  Building2,
+  Calendar,
+  Cloud,
+  Code2,
+  Cpu,
+  CreditCard,
+  Database,
+  FileCheck,
+  Globe,
+  GraduationCap,
+  HeartPulse,
+  Key,
+  Landmark,
+  Layers,
+  LayoutDashboard,
+  Lock,
+  Package,
+  Palette,
+  PieChart,
+  QrCode,
+  Receipt,
+  Server,
+  Shield,
+  ShieldCheck,
+  ShoppingBag,
+  Smartphone,
+  Sparkles,
+  Sprout,
+  Terminal,
+  TrendingUp,
+  Truck,
+  Users,
+  Utensils,
+  Wrench,
+  Zap,
+};
 
 interface DynamicIconProps {
   name: string;
@@ -8,7 +91,6 @@ interface DynamicIconProps {
 }
 
 export function DynamicIcon({ name, className = 'w-5 h-5', size }: DynamicIconProps) {
-  // @ts-expect-error Lucide icons indexed access
-  const IconComponent = LucideIcons[name] || LucideIcons.Sparkles;
+  const IconComponent = ICON_MAP[name] || Sparkles;
   return <IconComponent className={className} size={size} />;
 }

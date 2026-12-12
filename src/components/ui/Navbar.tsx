@@ -118,8 +118,8 @@ export default function Navbar() {
         <nav
           className={`relative flex items-center justify-between gap-2 rounded-full px-3.5 sm:px-5 py-1.5 transition-all duration-300 ${
             isScrolled
-              ? 'bg-[#071122]/85 backdrop-blur-2xl border border-white/20 shadow-[0_20px_50px_-14px_rgba(2,8,23,0.75)]'
-              : 'bg-[#071122]/68 backdrop-blur-2xl border border-white/18 shadow-[0_14px_40px_-12px_rgba(2,8,23,0.5)]'
+              ? 'bg-[#071122]/90 backdrop-blur-2xl border border-white/20 shadow-[0_20px_50px_-14px_rgba(2,8,23,0.75)]'
+              : 'bg-[#071122]/75 backdrop-blur-2xl border border-white/20 shadow-[0_14px_40px_-12px_rgba(2,8,23,0.5)]'
           }`}
           aria-label="Primary Navigation"
         >
@@ -165,7 +165,7 @@ export default function Navbar() {
                     transition={{ duration: 0.15 }}
                     className="absolute top-full -left-16 pt-2.5 w-[560px] z-50"
                   >
-                    <div className="bg-[#071122]/96 backdrop-blur-2xl rounded-3xl p-5 shadow-[0_28px_60px_-12px_rgba(2,8,23,0.9)] border border-white/15">
+                    <div className="bg-[#071122]/95 backdrop-blur-2xl rounded-3xl p-5 shadow-[0_28px_60px_-12px_rgba(2,8,23,0.9)] border border-white/15">
                       <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
                         <span className="text-[11px] font-mono uppercase tracking-wider text-slate-300 font-semibold">
                           Engineering Practice Areas
@@ -247,7 +247,7 @@ export default function Navbar() {
                     transition={{ duration: 0.15 }}
                     className="absolute top-full -left-10 pt-2.5 w-[360px] z-50"
                   >
-                    <div className="bg-[#071122]/96 backdrop-blur-2xl rounded-3xl p-4 shadow-[0_28px_60px_-12px_rgba(2,8,23,0.9)] border border-white/15 space-y-1.5">
+                    <div className="bg-[#071122]/95 backdrop-blur-2xl rounded-3xl p-4 shadow-[0_28px_60px_-12px_rgba(2,8,23,0.9)] border border-white/15 space-y-1.5">
                       {solutionsLinks.map((item) => {
                         const Icon = item.icon;
                         return (
@@ -380,7 +380,7 @@ export default function Navbar() {
             exit={{ opacity: 0, y: -10 }}
             className="lg:hidden mt-3 max-w-7xl mx-auto"
           >
-            <div className="bg-[#071122]/96 backdrop-blur-2xl rounded-3xl p-5 shadow-[0_24px_60px_-12px_rgba(2,8,23,0.9)] border border-white/15 space-y-4">
+            <div className="bg-[#071122]/95 backdrop-blur-2xl rounded-3xl p-5 shadow-[0_24px_60px_-12px_rgba(2,8,23,0.9)] border border-white/15 space-y-4">
               <div className="grid grid-cols-2 gap-2 text-xs">
                 {[
                   { label: 'Home', href: '/' },

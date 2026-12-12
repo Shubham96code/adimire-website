@@ -1307,17 +1307,46 @@ At Adimire Ent, we advocate **The Modular Monolith First**.
           status: 'IN_PROGRESS',
           milestone: 'Phase 1 — Architecture & RBAC Verification',
           summary: 'Demonstration project update entry showing how administrators publish milestone progress directly to a client account.',
+          progress: 65,
           updatedBy: adminUser.name,
         },
         {
           userId: demoClient.id,
           projectName: 'Adimire Sample Client Workspace',
-          status: 'DISCOVERY',
+          status: 'DELIVERED',
           milestone: 'Discovery & Requirements Sign-off',
           summary: 'Initial technical discovery checklist completed for demonstration workspace.',
+          progress: 100,
           updatedBy: adminUser.name,
         },
       ],
+    });
+  }
+
+  const existingTicket = await prisma.supportTicket.findFirst({
+    where: { userId: demoClient.id },
+  });
+
+  if (!existingTicket) {
+    await prisma.supportTicket.create({
+      data: {
+        userId: demoClient.id,
+        subject: 'Sample Support Inquiry — Architecture Walkthrough & Access',
+        category: 'TECHNICAL',
+        priority: 'MEDIUM',
+        status: 'IN_PROGRESS',
+        description:
+          'This sample support request demonstrates real-time communication between client accounts and the Adimire Ent engineering desk.',
+        replies: {
+          create: {
+            authorId: adminUser.id,
+            authorName: adminUser.name,
+            authorRole: 'ADMIN',
+            message:
+              'Welcome to the Client Portal support desk. Submit follow-up questions here anytime to reach our Narhe, Pune engineering team.',
+          },
+        },
+      },
     });
   }
 

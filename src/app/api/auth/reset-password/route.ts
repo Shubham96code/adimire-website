@@ -2,9 +2,17 @@ import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import prisma from '@/lib/prisma';
 import { hashToken } from '@/lib/tokens';
+import { checkRateLimit } from '@/lib/rate-limit';
 import { resetPasswordSchema } from '@/lib/validation';
 
 export async function POST(req: NextRequest) {
+  const limit = checkRateLimit(req, 'auth_reset', 8, 60_000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: `Too many requests. Please wait ${limit.retryAfterSec}s.` },
+      { status: 429 }
+    );
+  }
   try {
     const raw = await req.json();
     const parsed = resetPasswordSchema.safeParse(raw);

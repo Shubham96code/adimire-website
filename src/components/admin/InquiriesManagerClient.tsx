@@ -44,9 +44,16 @@ export default function InquiriesManagerClient() {
   const [search, setSearch] = useState('');
   const [noteInputs, setNoteInputs] = useState<Record<string, string>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  const statuses = ['NEW', 'CONTACTED', 'IN_PROGRESS', 'QUALIFIED', 'CLOSED'];
+  const statuses = [
+    'NEW',
+    'CONTACTED',
+    'IN_DISCUSSION',
+    'PROPOSAL_SENT',
+    'WON',
+    'CLOSED',
+  ];
 
   const fetchLeads = useCallback(async () => {
     setLoading(true);
@@ -57,7 +64,13 @@ export default function InquiriesManagerClient() {
 
       const res = await fetch(`/api/leads?${params.toString()}`);
       const data = await res.json();
-      if (res.ok) setLeads(data.leads || []);
+      if (res.ok) {
+        setLeads(data.leads || []);
+      } else {
+        showToast(data.error || 'Failed to load inquiries', 'error');
+      }
+    } catch {
+      showToast('Network error while loading inquiries', 'error');
     } finally {
       setLoading(false);
     }
@@ -67,9 +80,9 @@ export default function InquiriesManagerClient() {
     fetchLeads();
   }, [fetchLeads]);
 
-  const showToast = (msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast(''), 3500);
+  const showToast = (text: string, type: 'success' | 'error' = 'success') => {
+    setToast({ text, type });
+    setTimeout(() => setToast(null), 3500);
   };
 
   const handleStatusChange = async (id: string, newStatus: string) => {
@@ -80,9 +93,12 @@ export default function InquiriesManagerClient() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus }),
       });
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
         await fetchLeads();
-        showToast(`Inquiry updated to ${newStatus}`);
+        showToast(`Inquiry updated to ${newStatus.replace(/_/g, ' ')}`);
+      } else {
+        showToast(data.error || 'Failed to update status', 'error');
       }
     } finally {
       setSavingId(null);
@@ -99,10 +115,13 @@ export default function InquiriesManagerClient() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ newActivityNote: note, notes: note }),
       });
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setNoteInputs((prev) => ({ ...prev, [id]: '' }));
         await fetchLeads();
         showToast('Activity note recorded');
+      } else {
+        showToast(data.error || 'Failed to record note', 'error');
       }
     } finally {
       setSavingId(null);
@@ -115,6 +134,8 @@ export default function InquiriesManagerClient() {
     if (res.ok) {
       setLeads((prev) => prev.filter((l) => l.id !== id));
       showToast('Inquiry deleted');
+    } else {
+      showToast('Failed to delete inquiry', 'error');
     }
   };
 
@@ -135,9 +156,15 @@ export default function InquiriesManagerClient() {
 
         <div className="flex items-center gap-3">
           {toast && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-mono">
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-mono ${
+                toast.type === 'error'
+                  ? 'bg-rose-50 border-rose-200 text-rose-700'
+                  : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+              }`}
+            >
               <CheckCircle2 className="w-3.5 h-3.5" />
-              {toast}
+              {toast.text}
             </span>
           )}
           <button
@@ -165,7 +192,7 @@ export default function InquiriesManagerClient() {
                   : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300'
               }`}
             >
-              {st}
+              {st.replace(/_/g, ' ')}
             </button>
           ))}
         </div>
@@ -241,7 +268,7 @@ export default function InquiriesManagerClient() {
                   >
                     {statuses.map((s) => (
                       <option key={s} value={s}>
-                        {s}
+                        {s.replace(/_/g, ' ')}
                       </option>
                     ))}
                   </select>

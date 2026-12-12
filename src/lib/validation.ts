@@ -160,4 +160,68 @@ export const projectUpdateSchema = z.object({
   status: z.enum(['DISCOVERY', 'IN_PROGRESS', 'REVIEW', 'DELIVERED', 'ON_HOLD']),
   milestone: z.string().trim().min(2).max(160),
   summary: z.string().trim().min(5).max(1500),
+  progress: z.coerce.number().int().min(0).max(100).optional().default(0),
+});
+
+export const projectUpdatePatchSchema = z.object({
+  projectName: z.string().trim().min(2).max(150).optional(),
+  status: z.enum(['DISCOVERY', 'IN_PROGRESS', 'REVIEW', 'DELIVERED', 'ON_HOLD']).optional(),
+  milestone: z.string().trim().min(2).max(160).optional(),
+  summary: z.string().trim().min(5).max(1500).optional(),
+  progress: z.coerce.number().int().min(0).max(100).optional(),
+});
+
+export const demoRequestSchema = z.object({
+  fullName: z.string().trim().min(2, 'Full name is required.').max(100),
+  email: z.string().trim().email('Valid work email is required.').toLowerCase(),
+  phone: z.string().trim().min(7, 'Valid phone number is required.').max(30),
+  company: z.string().trim().max(120).optional().or(z.literal('')),
+  product: z.string().trim().min(2, 'Please select a solution prototype.').max(140),
+  teamSize: z.string().trim().max(60).optional().or(z.literal('')),
+  preferredDate: z.string().trim().max(40).optional().or(z.literal('')),
+  message: z.string().trim().max(2000).optional().or(z.literal('')),
+  website_hp: z.string().max(0, 'Spam detected.').optional(),
+});
+
+export const demoPatchSchema = z.object({
+  status: z.enum(['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED']).optional(),
+  notes: z.string().trim().max(1500).optional(),
+});
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Current password is required.').max(128),
+    newPassword: strongPassword,
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: 'New passwords do not match.',
+    path: ['confirmPassword'],
+  });
+
+export const supportTicketSchema = z.object({
+  subject: z.string().trim().min(4, 'Subject must be at least 4 characters.').max(160),
+  category: z.enum(['TECHNICAL', 'BILLING', 'PROJECT_SCOPE', 'ACCOUNT', 'GENERAL']).default('TECHNICAL'),
+  priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).default('MEDIUM'),
+  description: z.string().trim().min(15, 'Please provide at least 15 characters describing your request.').max(4000),
+});
+
+export const supportReplySchema = z.object({
+  message: z.string().trim().min(2, 'Reply cannot be empty.').max(3000),
+});
+
+export const supportPatchSchema = z.object({
+  status: z.enum(['OPEN', 'IN_PROGRESS', 'WAITING_CLIENT', 'RESOLVED', 'CLOSED']).optional(),
+  priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).optional(),
+  adminNotes: z.string().trim().max(2000).optional().nullable(),
+});
+
+export const clientDocumentMetaSchema = z.object({
+  userId: z.string().trim().optional(),
+  projectName: z.string().trim().min(2, 'Project name is required.').max(140),
+  title: z.string().trim().min(2, 'Document title is required.').max(160),
+  category: z
+    .enum(['PROPOSAL', 'CONTRACT', 'ARCHITECTURE', 'INVOICE', 'DELIVERABLE', 'OTHER'])
+    .default('DELIVERABLE'),
+  notes: z.string().trim().max(1000).optional().or(z.literal('')),
 });

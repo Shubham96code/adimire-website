@@ -37,6 +37,8 @@ export async function POST(req: NextRequest) {
     }
 
     const d = parsed.data;
+    const progress = d.status === 'DELIVERED' ? 100 : d.progress;
+
     const update = await prisma.projectUpdate.create({
       data: {
         userId: d.userId,
@@ -44,9 +46,28 @@ export async function POST(req: NextRequest) {
         status: d.status,
         milestone: d.milestone,
         summary: d.summary,
+        progress,
         updatedBy: user.name,
       },
     });
+
+    try {
+      await prisma.auditLog.create({
+        data: {
+          action: 'PROJECT_UPDATE_PUBLISHED',
+          entity: 'ProjectUpdate',
+          entityId: update.id,
+          performedBy: user.email,
+          details: JSON.stringify({
+            projectName: update.projectName,
+            status: update.status,
+            progress: update.progress,
+          }),
+        },
+      });
+    } catch {
+      // ignore
+    }
 
     return NextResponse.json({ success: true, update }, { status: 201 });
   } catch {

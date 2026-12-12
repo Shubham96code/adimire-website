@@ -1,8 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { hashToken } from '@/lib/tokens';
+import { checkRateLimit } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
+  const limit = checkRateLimit(req, 'auth_verify', 10, 60_000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: `Too many verification requests. Please wait ${limit.retryAfterSec}s.` },
+      { status: 429 }
+    );
+  }
   try {
     const body = await req.json();
     const rawToken = typeof body.token === 'string' ? body.token.trim() : '';

@@ -42,6 +42,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
         'Content-Type': application.resumeMimeType || 'application/octet-stream',
         'Content-Disposition': `attachment; filename="${safeDownloadName}"`,
         'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'private, no-store',
       },
     });
   } catch (error) {

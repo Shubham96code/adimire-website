@@ -1,15 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { requireApiRole } from '@/lib/rbac';
+import { demoPatchSchema } from '@/lib/validation';
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   const { errorResponse } = await requireApiRole(req, ['ADMIN']);
   if (errorResponse) return errorResponse;
 
   try {
-    const body = await req.json();
-    const { status, notes } = body;
+    const raw = await req.json();
+    const parsed = demoPatchSchema.safeParse(raw);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || 'Invalid demo update payload.' },
+        { status: 400 }
+      );
+    }
 
+    const { status, notes } = parsed.data;
     const updated = await prisma.demoRequest.update({
       where: { id: params.id },
       data: {

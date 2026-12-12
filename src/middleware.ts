@@ -44,6 +44,7 @@ export async function middleware(req: NextRequest) {
       '/admin/demos',
       '/admin/careers',
       '/admin/applications',
+      '/admin/support',
       '/admin/settings',
     ];
 

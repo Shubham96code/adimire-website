@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { requireApiRole } from '@/lib/rbac';
 import { checkRateLimit } from '@/lib/rate-limit';
+import { demoRequestSchema } from '@/lib/validation';
 
 export async function GET(req: NextRequest) {
   const { errorResponse } = await requireApiRole(req, ['ADMIN']);
@@ -27,30 +28,30 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
-    const { fullName, email, phone, company, product, teamSize, preferredDate, message, website_hp } = body;
-
-    if (website_hp && String(website_hp).trim().length > 0) {
+    const raw = await req.json();
+    if (raw.website_hp && String(raw.website_hp).trim().length > 0) {
       return NextResponse.json({ error: 'Spam detected.' }, { status: 400 });
     }
 
-    if (!fullName || !email || !phone || !product) {
+    const parsed = demoRequestSchema.safeParse(raw);
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: 'Name, email, phone, and solution selection are required.' },
+        { error: parsed.error.issues[0]?.message || 'Invalid demo request fields.' },
         { status: 400 }
       );
     }
 
+    const d = parsed.data;
     const demo = await prisma.demoRequest.create({
       data: {
-        fullName: String(fullName).trim(),
-        email: String(email).trim().toLowerCase(),
-        phone: String(phone).trim(),
-        company: company ? String(company).trim() : null,
-        product: String(product).trim(),
-        teamSize: teamSize ? String(teamSize).trim() : null,
-        preferredDate: preferredDate ? String(preferredDate).trim() : null,
-        message: message ? String(message).trim() : null,
+        fullName: d.fullName,
+        email: d.email,
+        phone: d.phone,
+        company: d.company || null,
+        product: d.product,
+        teamSize: d.teamSize || null,
+        preferredDate: d.preferredDate || null,
+        message: d.message || null,
         status: 'PENDING',
       },
     });
@@ -61,8 +62,8 @@ export async function POST(req: NextRequest) {
           action: 'DEMO_REQUESTED',
           entity: 'DemoRequest',
           entityId: demo.id,
-          performedBy: String(email),
-          details: JSON.stringify({ product }),
+          performedBy: d.email,
+          details: JSON.stringify({ product: d.product }),
         },
       });
     } catch {

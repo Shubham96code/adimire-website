@@ -13,6 +13,8 @@ import {
   ArrowRight,
   Clock,
   Activity,
+  LifeBuoy,
+  FolderOpen,
 } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -34,6 +36,8 @@ export default async function AdminOverviewPage({
     blogsCount,
     careersCount,
     applicationsCount,
+    openTicketsCount,
+    documentsCount,
     recentLeads,
     recentLogs,
   ] = await Promise.all([
@@ -45,6 +49,12 @@ export default async function AdminOverviewPage({
     prisma.blogPost.count(),
     isAdmin ? prisma.careerOpening.count({ where: { isActive: true } }) : Promise.resolve(0),
     isAdmin ? prisma.jobApplication.count() : Promise.resolve(0),
+    isAdmin
+      ? prisma.supportTicket.count({
+          where: { status: { in: ['OPEN', 'IN_PROGRESS', 'WAITING_CLIENT'] } },
+        })
+      : Promise.resolve(0),
+    isAdmin ? prisma.clientDocument.count() : Promise.resolve(0),
     isAdmin
       ? prisma.lead.findMany({ orderBy: { createdAt: 'desc' }, take: 5 })
       : Promise.resolve([]),
@@ -100,6 +110,22 @@ export default async function AdminOverviewPage({
       sub: `Across ${careersCount} active openings`,
       href: '/admin/applications',
       icon: Briefcase,
+      show: isAdmin,
+    },
+    {
+      label: 'Open Support Tickets',
+      value: openTicketsCount,
+      sub: 'Client technical & billing queue',
+      href: '/admin/support',
+      icon: LifeBuoy,
+      show: isAdmin,
+    },
+    {
+      label: 'Client Documents',
+      value: documentsCount,
+      sub: 'Shared portal deliverables & specs',
+      href: '/admin/users#documents-vault',
+      icon: FolderOpen,
       show: isAdmin,
     },
   ].filter((c) => c.show);
