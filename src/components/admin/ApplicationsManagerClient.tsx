@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { apiFetch, apiUrl } from '@/lib/api';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import {
   UserCheck,
   Mail,
@@ -42,6 +43,8 @@ export default function ApplicationsManagerClient() {
   const [savingId, setSavingId] = useState<string | null>(null);
   const [notesMap, setNotesMap] = useState<Record<string, string>>({});
   const [toast, setToast] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; fullName: string } | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const fetchApplications = useCallback(async () => {
     setLoading(true);
@@ -104,12 +107,18 @@ export default function ApplicationsManagerClient() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Delete this candidate application?')) return;
-    const res = await apiFetch(`/api/applications/${id}`, { method: 'DELETE' });
-    if (res.ok) {
-      setApplications((prev) => prev.filter((a) => a.id !== id));
-      showToast('Application deleted');
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await apiFetch(`/api/applications/${deleteTarget.id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setApplications((prev) => prev.filter((a) => a.id !== deleteTarget.id));
+        showToast('Application deleted');
+        setDeleteTarget(null);
+      }
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -218,7 +227,7 @@ export default function ApplicationsManagerClient() {
                   </select>
                   <button
                     type="button"
-                    onClick={() => handleDelete(app.id)}
+                    onClick={() => setDeleteTarget({ id: app.id, fullName: app.fullName })}
                     className="p-2 rounded-xl text-rose-600 hover:bg-rose-50"
                     title="Delete application"
                   >
@@ -271,6 +280,16 @@ export default function ApplicationsManagerClient() {
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Job Application?"
+        description={`Remove the application submitted by "${deleteTarget?.fullName || ''}"? This cannot be undone.`}
+        confirmLabel="Delete Application"
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

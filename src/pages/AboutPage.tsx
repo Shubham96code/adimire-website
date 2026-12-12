@@ -3,6 +3,7 @@ import { Link } from '@/lib/navigation';
 import AppImage from '@/components/ui/AppImage';
 import SectionHeading from '@/components/ui/SectionHeading';
 import AboutInteractiveTimeline from '@/components/about/AboutInteractiveTimeline';
+import { useSiteConfig } from '@/lib/site-config';
 import { usePageMeta } from '@/lib/seo';
 import {
   Sparkles,
@@ -22,6 +23,28 @@ export default function AboutPage() {
     'About Adimire Ent — Engineering Philosophy & Pune Studio',
     'Learn about Adimire Ent, our software engineering methodology, interactive 3D architecture vision, security standards, and our studio at Narhe, Pune.'
   );
+  const { settings } = useSiteConfig();
+
+  const badge = settings.about_badge || 'About Adimire Ent';
+  const headlinePrefix = settings.about_headline_prefix || 'Engineering Digital Platforms Built for';
+  const headlineHighlight = settings.about_headline_highlight || 'Clarity';
+  const headlineSuffix = settings.about_headline_suffix || '& Ownership.';
+  const intro =
+    settings.about_intro ||
+    'Adimire Ent operates from Narhe, Pune to design and engineer web applications, mobile platforms, cloud architectures, interactive 3D experiences, and internal business systems. We focus on clean engineering fundamentals and software that organizations own completely.';
+  const missionTitle = settings.about_mission_title || 'Practical Engineering Mission';
+  const missionBody =
+    settings.about_mission_body ||
+    'We build reliable software across real estate, agriculture, healthcare administration, retail commerce, education, and finance—prioritizing real usability and clear data modeling over hype.';
+  const craftTitle = settings.about_craft_title || 'Design & Interface Discipline';
+  const craftBody =
+    settings.about_craft_body ||
+    'Enterprise software should feel calm and immediate. Guided by high whitespace and refined typography, we simplify complex daily workflows cleanly.';
+  const officeAddress =
+    settings.office_address ||
+    'Office No. 201, Navale Icon, Near Navale Bridge, Narhe, Pune – 411041';
+  const contactPhone = settings.contact_phone || '+91 9766188988 / +91 9975960000';
+  const contactEmail = settings.contact_email || 'hrd@adimire.com';
 
   return (
     <div className="py-12 md:py-16">
@@ -31,17 +54,17 @@ export default function AboutPage() {
           <div className="lg:col-span-6 space-y-5">
             <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-cyan-400/15 border border-cyan-400/30 text-cyan-200 text-xs font-mono font-semibold">
               <Compass className="w-3.5 h-3.5 text-cyan-300" />
-              <span>About Adimire Ent</span>
+              <span>{badge}</span>
             </div>
             <h1 className="text-4xl sm:text-5xl font-light text-white tracking-tight leading-tight">
-              Engineering Digital Platforms Built for{' '}
+              {headlinePrefix}{' '}
               <em className="font-serif italic font-normal text-cyan-300">
-                Clarity
+                {headlineHighlight}
               </em>{' '}
-              &amp; Ownership.
+              {headlineSuffix}
             </h1>
             <p className="text-base text-slate-300 leading-relaxed">
-              Adimire Ent operates from Narhe, Pune to design and engineer web applications, mobile platforms, cloud architectures, interactive 3D experiences, and internal business systems. We focus on clean engineering fundamentals and software that organizations own completely.
+              {intro}
             </p>
             <div className="pt-2 flex flex-wrap gap-3">
               <Link
@@ -82,9 +105,9 @@ export default function AboutPage() {
             <div className="w-12 h-12 rounded-2xl bg-cyan-400/15 border border-cyan-400/30 text-cyan-300 flex items-center justify-center mb-6">
               <Target className="w-6 h-6" />
             </div>
-            <h2 className="text-2xl font-semibold text-white mb-3">Practical Engineering Mission</h2>
+            <h2 className="text-2xl font-semibold text-white mb-3">{missionTitle}</h2>
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              We build reliable software across real estate, agriculture, healthcare administration, retail commerce, education, and finance—prioritizing real usability and clear data modeling over hype.
+              {missionBody}
             </p>
           </div>
 
@@ -92,9 +115,9 @@ export default function AboutPage() {
             <div className="w-12 h-12 rounded-2xl bg-cyan-400/15 border border-cyan-400/30 text-cyan-300 flex items-center justify-center mb-6">
               <Sparkles className="w-6 h-6" />
             </div>
-            <h2 className="text-2xl font-semibold text-white mb-3">Design &amp; Interface Discipline</h2>
+            <h2 className="text-2xl font-semibold text-white mb-3">{craftTitle}</h2>
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              Enterprise software should feel calm and immediate. Guided by high whitespace and refined typography, we simplify complex daily workflows cleanly.
+              {craftBody}
             </p>
           </div>
         </div>
@@ -155,15 +178,15 @@ export default function AboutPage() {
             <div className="space-y-2.5 text-sm text-slate-200 pt-2">
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-cyan-300 shrink-0 mt-1" />
-                <span>Office No. 201, Navale Icon, Near Navale Bridge, Narhe, Pune – 411041</span>
+                <span>{officeAddress}</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-cyan-300 shrink-0" />
-                <span>+91 9766188988 / +91 9975960000</span>
+                <span>{contactPhone}</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-cyan-300 shrink-0" />
-                <span>hrd@adimire.com</span>
+                <span>{contactEmail}</span>
               </div>
             </div>
             <div className="pt-4 flex flex-wrap gap-3">

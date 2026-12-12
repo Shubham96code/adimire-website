@@ -354,6 +354,41 @@ const SiteSettingSchema = new Schema(
 );
 applyIdTransform(SiteSettingSchema);
 
+const TestimonialSchema = new Schema(
+  {
+    authorName: { type: String, required: true, trim: true },
+    authorRole: { type: String, required: true, trim: true },
+    company: { type: String, required: true, trim: true },
+    quote: { type: String, required: true, trim: true },
+    rating: { type: Number, min: 1, max: 5, default: 5 },
+    avatarUrl: { type: String, default: null },
+    isPublished: { type: Boolean, default: true, index: true },
+    order: { type: Number, default: 0 },
+  },
+  { timestamps: true }
+);
+applyIdTransform(TestimonialSchema);
+
+const MediaAssetSchema = new Schema(
+  {
+    title: { type: String, required: true, trim: true },
+    altText: { type: String, default: '' },
+    category: {
+      type: String,
+      enum: ['GENERAL', 'HERO', 'PORTFOLIO', 'BLOG', 'TEAM', 'BRAND'],
+      default: 'GENERAL',
+      index: true,
+    },
+    fileName: { type: String, required: true },
+    mimeType: { type: String, required: true },
+    fileSize: { type: Number, required: true },
+    data: { type: Buffer, required: true },
+    uploadedBy: { type: String, required: true },
+  },
+  { timestamps: true }
+);
+applyIdTransform(MediaAssetSchema);
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function modelOf(name: string, schema: Schema): Model<any> {
   return mongoose.models[name] || mongoose.model(name, schema);
@@ -376,3 +411,5 @@ export const CareerOpeningModel = modelOf('CareerOpening', CareerOpeningSchema);
 export const JobApplicationModel = modelOf('JobApplication', JobApplicationSchema);
 export const AuditLogModel = modelOf('AuditLog', AuditLogSchema);
 export const SiteSettingModel = modelOf('SiteSetting', SiteSettingSchema);
+export const TestimonialModel = modelOf('Testimonial', TestimonialSchema);
+export const MediaAssetModel = modelOf('MediaAsset', MediaAssetSchema);

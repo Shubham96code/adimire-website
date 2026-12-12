@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from '@/lib/navigation';
 import { apiFetch } from '@/lib/api';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import { Plus, Edit2, Trash2, Loader2, CheckCircle2, AlertCircle, ExternalLink, X } from 'lucide-react';
 import { parseJsonSafe } from '@/lib/utils';
 
@@ -43,6 +44,8 @@ export default function CareersManagerClient() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyCareer);
   const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const fetchCareers = useCallback(async () => {
@@ -122,15 +125,21 @@ export default function CareersManagerClient() {
     }
   };
 
-  const handleDelete = async (id: string, title: string) => {
-    if (!confirm(`Delete opening "${title}"? Existing linked applications may also be affected.`)) return;
-    const res = await apiFetch(`/api/careers/${id}`, { method: 'DELETE' });
-    const data = await res.json();
-    if (res.ok) {
-      setCareers((prev) => prev.filter((c) => c.id !== id));
-      setFeedback({ type: 'success', text: `Deleted "${title}".` });
-    } else {
-      setFeedback({ type: 'error', text: data.error || 'Delete failed.' });
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await apiFetch(`/api/careers/${deleteTarget.id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (res.ok) {
+        setCareers((prev) => prev.filter((c) => c.id !== deleteTarget.id));
+        setFeedback({ type: 'success', text: `Deleted "${deleteTarget.title}".` });
+        setDeleteTarget(null);
+      } else {
+        setFeedback({ type: 'error', text: data.error || 'Delete failed.' });
+      }
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -231,7 +240,7 @@ export default function CareersManagerClient() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleDelete(job.id, job.title)}
+                  onClick={() => setDeleteTarget({ id: job.id, title: job.title })}
                   className="p-2 rounded-lg text-rose-600 hover:bg-rose-50"
                   title="Delete opening"
                 >
@@ -395,6 +404,16 @@ export default function CareersManagerClient() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Job Opening?"
+        description={`Delete opening "${deleteTarget?.title || ''}"? Linked applications may be affected.`}
+        confirmLabel="Delete Opening"
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

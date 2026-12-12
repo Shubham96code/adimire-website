@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -99,6 +100,9 @@ async function run() {
 
   let serverProc = null;
   const serverLogs = [];
+  const e2eAdminPassword = `Adimire-${crypto.randomBytes(8).toString('hex')}`;
+  const e2eEditorPassword = `Editor-${crypto.randomBytes(8).toString('hex')}`;
+  const e2eClientPassword = `Client-${crypto.randomBytes(8).toString('hex')}`;
 
   try {
     console.log('[E2E] Booting Express server on port', PORT);
@@ -108,9 +112,12 @@ async function run() {
         ...process.env,
         PORT: String(PORT),
         MONGODB_URI: mongoUri,
-        JWT_SECRET: 'e2e-test-jwt-secret-key-at-least-32-bytes-long',
+        JWT_SECRET: `e2e-${crypto.randomBytes(24).toString('hex')}`,
         NODE_ENV: 'test',
         SEED_DEMO_ACCOUNTS: 'true',
+        E2E_ADMIN_PASSWORD: e2eAdminPassword,
+        E2E_EDITOR_PASSWORD: e2eEditorPassword,
+        E2E_CLIENT_PASSWORD: e2eClientPassword,
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -129,7 +136,7 @@ async function run() {
 
     // 2. Public SPA, SEO & catalog routes
     const anon = new CookieClient();
-    for (const staticPath of ['/', '/services', '/robots.txt', '/sitemap.xml']) {
+    for (const staticPath of ['/', '/about', '/services', '/admin/login', '/robots.txt', '/sitemap.xml']) {
       const res = await anon.request(staticPath);
       assert.equal(res.status, 200, `Expected 200 for ${staticPath}`);
     }
@@ -267,7 +274,7 @@ async function run() {
     const clientLogin = await client.json('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'client@adimire.com', password: 'Client@2026' }),
+      body: JSON.stringify({ email: 'client@adimire.com', password: e2eClientPassword }),
     });
     assert.equal(clientLogin.res.status, 200);
 
@@ -275,7 +282,7 @@ async function run() {
     const editorLogin = await editor.json('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'editor@adimire.com', password: 'Editor@2026' }),
+      body: JSON.stringify({ email: 'editor@adimire.com', password: e2eEditorPassword }),
     });
     assert.equal(editorLogin.res.status, 200);
 
@@ -283,7 +290,7 @@ async function run() {
     const adminLogin = await admin.json('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'admin@adimire.com', password: 'admin123' }),
+      body: JSON.stringify({ email: 'admin@adimire.com', password: e2eAdminPassword }),
     });
     assert.equal(adminLogin.res.status, 200);
     console.log('[E2E] 4/7 Auth lifecycle (Register, Me, Logout, Login, ForgotPassword) verified.');
@@ -458,17 +465,102 @@ async function run() {
     const blogDelete = await admin.json(`/api/blogs/${editorBlogId}`, { method: 'DELETE' });
     assert.equal(blogDelete.res.status, 200);
 
+    const editorContentSettings = await editor.json('/api/settings/content', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ home_badge: 'Verified E2E Studio Badge' }),
+    });
+    assert.equal(editorContentSettings.res.status, 200);
+
+    const editorAdminSettings = await editor.json('/api/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ announcement_banner: 'Should Fail' }),
+    });
+    assert.equal(editorAdminSettings.res.status, 403);
+
     const settingsSave = await admin.json('/api/settings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ announcement_banner: 'MERN E2E Verified' }),
+      body: JSON.stringify({
+        announcement_banner: 'MERN E2E Verified',
+        meta_description: 'Adimire Ent verified E2E description',
+        footer_copyright: '© 2026 Adimire Ent.',
+      }),
     });
     assert.equal(settingsSave.res.status, 200);
 
     const settingsGet = await admin.json('/api/settings');
     assert.equal(settingsGet.res.status, 200);
     assert.equal(settingsGet.data.settings.announcement_banner, 'MERN E2E Verified');
-    console.log('[E2E] 7/7 Admin CMS, applications, support reply, and settings CRUD verified.');
+    assert.equal(settingsGet.data.settings.home_badge, 'Verified E2E Studio Badge');
+
+    // Testimonials CRUD + public reflection
+    const testiCreate = await admin.json('/api/testimonials', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        authorName: 'Test Reviewer',
+        authorRole: 'CTO',
+        company: 'Pune Cloud Systems',
+        quote: 'Reliable architecture and production-grade delivery verified in automated E2E.',
+        rating: 5,
+        isPublished: true,
+        order: 1,
+      }),
+    });
+    assert.equal(testiCreate.res.status, 201, `Testimonial create failed: ${JSON.stringify(testiCreate.data)}`);
+    const testiId = testiCreate.data.testimonial.id;
+
+    const publicAfterTesti = await anon.json('/api/public/home');
+    assert.equal(publicAfterTesti.res.status, 200);
+    assert.ok(publicAfterTesti.data.testimonials.some((t) => t.id === testiId));
+
+    const testiDel = await admin.json(`/api/testimonials/${testiId}`, { method: 'DELETE' });
+    assert.equal(testiDel.res.status, 200);
+
+    // Media Library upload (1x1 valid PNG magic bytes) + invalid upload reject + file serve + delete
+    const PNG_1X1 = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      'base64'
+    );
+    const badMediaForm = new FormData();
+    badMediaForm.append('title', 'Invalid Text');
+    badMediaForm.append('file', new Blob([Buffer.from('not-an-image')], { type: 'image/png' }), 'fake.png');
+    const badMediaRes = await admin.json('/api/media', { method: 'POST', body: badMediaForm });
+    assert.equal(badMediaRes.res.status, 400);
+
+    const mediaForm = new FormData();
+    mediaForm.append('title', 'E2E Verification Logo');
+    mediaForm.append('category', 'BRAND');
+    mediaForm.append('file', new Blob([PNG_1X1], { type: 'image/png' }), 'e2e-pixel.png');
+    const mediaUpload = await admin.json('/api/media', { method: 'POST', body: mediaForm });
+    assert.equal(mediaUpload.res.status, 201, `Media upload failed: ${JSON.stringify(mediaUpload.data)}`);
+    const mediaId = mediaUpload.data.media.id;
+
+    const mediaFileRes = await anon.request(`/api/media/${mediaId}/file`);
+    assert.equal(mediaFileRes.status, 200);
+    assert.ok((mediaFileRes.headers.get('content-type') || '').includes('image/png'));
+
+    const mediaDel = await admin.json(`/api/media/${mediaId}`, { method: 'DELETE' });
+    assert.equal(mediaDel.res.status, 200);
+
+    // NoSQL operator & XSS sanitization check
+    const sanitizedLead = await anon.json('/api/leads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Sanitized <script>alert(1)</script> Lead',
+        email: 'clean@example.com',
+        service: 'Web Development',
+        message: 'Testing XSS strip & NoSQL $ key removal in Express middleware.',
+        $where: 'malicious',
+      }),
+    });
+    assert.equal(sanitizedLead.res.status, 200);
+    assert.ok(!sanitizedLead.data.lead.fullName.includes('<script>'));
+
+    console.log('[E2E] 7/7 Admin CMS, testimonials, media, security sanitization, and settings CRUD verified.');
     console.log('[E2E] ALL MERN STACK END-TO-END CHECKS PASSED.');
   } catch (err) {
     console.error('[E2E] FAILURE:', err);

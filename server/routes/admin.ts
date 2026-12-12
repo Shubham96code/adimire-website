@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   UserModel,
   LeadModel,
+  DemoRequestModel,
   ServiceModel,
   ProjectModel,
   BlogPostModel,
@@ -10,6 +11,8 @@ import {
   SupportTicketModel,
   ClientDocumentModel,
   ProjectUpdateModel,
+  TestimonialModel,
+  MediaAssetModel,
   AuditLogModel,
 } from '../models/index';
 import { isDbConnected } from '../config/db';
@@ -30,6 +33,7 @@ router.get('/overview', requireRole(['ADMIN', 'EDITOR']), async (req: AuthedRequ
       usersCount,
       leadsCount,
       newLeadsCount,
+      demosCount,
       servicesCount,
       portfolioCount,
       blogsCount,
@@ -37,12 +41,15 @@ router.get('/overview', requireRole(['ADMIN', 'EDITOR']), async (req: AuthedRequ
       applicationsCount,
       openTicketsCount,
       documentsCount,
+      testimonialsCount,
+      mediaCount,
       recentLeads,
       recentLogs,
     ] = await Promise.all([
       isAdmin ? UserModel.countDocuments() : Promise.resolve(0),
       isAdmin ? LeadModel.countDocuments() : Promise.resolve(0),
       isAdmin ? LeadModel.countDocuments({ status: 'NEW' }) : Promise.resolve(0),
+      isAdmin ? DemoRequestModel.countDocuments() : Promise.resolve(0),
       ServiceModel.countDocuments(),
       ProjectModel.countDocuments(),
       BlogPostModel.countDocuments(),
@@ -54,8 +61,10 @@ router.get('/overview', requireRole(['ADMIN', 'EDITOR']), async (req: AuthedRequ
           })
         : Promise.resolve(0),
       isAdmin ? ClientDocumentModel.countDocuments() : Promise.resolve(0),
+      TestimonialModel.countDocuments(),
+      MediaAssetModel.countDocuments(),
       isAdmin ? LeadModel.find().sort({ createdAt: -1 }).limit(5) : Promise.resolve([]),
-      isAdmin ? AuditLogModel.find().sort({ createdAt: -1 }).limit(6) : Promise.resolve([]),
+      isAdmin ? AuditLogModel.find().sort({ createdAt: -1 }).limit(8) : Promise.resolve([]),
     ]);
 
     return res.status(200).json({
@@ -63,6 +72,7 @@ router.get('/overview', requireRole(['ADMIN', 'EDITOR']), async (req: AuthedRequ
         usersCount,
         leadsCount,
         newLeadsCount,
+        demosCount,
         servicesCount,
         portfolioCount,
         blogsCount,
@@ -70,6 +80,8 @@ router.get('/overview', requireRole(['ADMIN', 'EDITOR']), async (req: AuthedRequ
         applicationsCount,
         openTicketsCount,
         documentsCount,
+        testimonialsCount,
+        mediaCount,
       },
       recentLeads,
       recentLogs,

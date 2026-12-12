@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { apiFetch } from '@/lib/api';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import {
   Search,
   RefreshCw,
@@ -45,6 +46,8 @@ export default function InquiriesManagerClient() {
   const [search, setSearch] = useState('');
   const [noteInputs, setNoteInputs] = useState<Record<string, string>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<LeadRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const statuses = [
@@ -129,14 +132,20 @@ export default function InquiriesManagerClient() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Permanently delete this project inquiry?')) return;
-    const res = await apiFetch(`/api/leads/${id}`, { method: 'DELETE' });
-    if (res.ok) {
-      setLeads((prev) => prev.filter((l) => l.id !== id));
-      showToast('Inquiry deleted');
-    } else {
-      showToast('Failed to delete inquiry', 'error');
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await apiFetch(`/api/leads/${deleteTarget.id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setLeads((prev) => prev.filter((l) => l.id !== deleteTarget.id));
+        showToast('Inquiry deleted');
+        setDeleteTarget(null);
+      } else {
+        showToast('Failed to delete inquiry', 'error');
+      }
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -275,7 +284,7 @@ export default function InquiriesManagerClient() {
                   </select>
                   <button
                     type="button"
-                    onClick={() => handleDelete(lead.id)}
+                    onClick={() => setDeleteTarget(lead)}
                     className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 transition-colors"
                     title="Delete inquiry"
                   >
@@ -331,6 +340,16 @@ export default function InquiriesManagerClient() {
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Project Inquiry?"
+        description={`Permanently delete inquiry from "${deleteTarget?.fullName || ''}" (${deleteTarget?.email || ''})? This removes its scoping history too.`}
+        confirmLabel="Delete Inquiry"
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

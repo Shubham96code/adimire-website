@@ -7,6 +7,7 @@ import {
   BlogPostModel,
   CareerOpeningModel,
   JobApplicationModel,
+  TestimonialModel,
   AuditLogModel,
 } from '../models/index';
 import { isDbConnected } from '../config/db';
@@ -51,10 +52,11 @@ router.get('/public/home', async (_req, res) => {
         projects: SEED_PROJECTS.slice(0, 3).map((p, idx) => ({ id: `seed-proj-${idx}`, ...p })),
         articles: getFallbackBlogs().slice(0, 2),
         products: SEED_PRODUCTS.slice(0, 4).map((p, idx) => ({ id: `seed-prod-${idx}`, ...p })),
+        testimonials: [],
       });
     }
 
-    const [projects, articles, products] = await Promise.all([
+    const [projects, articles, products, testimonials] = await Promise.all([
       ProjectModel.find()
         .select('slug title projectType status industry category description techStack screenshots order')
         .sort({ order: 1 })
@@ -67,9 +69,13 @@ router.get('/public/home', async (_req, res) => {
         .select('slug name tagline category status priority')
         .sort({ priority: 1 })
         .limit(4),
+      TestimonialModel.find({ isPublished: true })
+        .select('authorName authorRole company quote rating avatarUrl order')
+        .sort({ order: 1, createdAt: -1 })
+        .limit(6),
     ]);
 
-    return res.status(200).json({ projects, articles, products });
+    return res.status(200).json({ projects, articles, products, testimonials });
   } catch {
     return res.status(500).json({ error: 'Failed to load homepage data.' });
   }
@@ -159,6 +165,8 @@ router.put('/services/:id', requireRole(['ADMIN', 'EDITOR']), async (req: Authed
           ...(body.shortDesc !== undefined && { shortDesc: body.shortDesc }),
           ...(body.fullDesc !== undefined && { fullDesc: body.fullDesc }),
           ...(body.icon !== undefined && { icon: body.icon }),
+          ...(body.features !== undefined && { features: toArrayOrPreserve(body.features) }),
+          ...(body.deliverables !== undefined && { deliverables: toArrayOrPreserve(body.deliverables) }),
           ...(body.pricingGuide !== undefined && { pricingGuide: body.pricingGuide }),
           isFeatured: Boolean(body.isFeatured),
           order: Number(body.order) || 0,

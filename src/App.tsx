@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import ErrorBoundary from '@/components/ui/ErrorBoundary';
 import { AuthProvider, RequireRole, useAuth } from '@/lib/auth-context';
+import { SiteConfigProvider } from '@/lib/site-config';
 import { ScrollToTop } from '@/lib/navigation';
 
 import SiteLayout from '@/pages/layouts/SiteLayout';
@@ -45,11 +46,15 @@ import DashboardSupportPage from '@/pages/dashboard/DashboardSupportPage';
 import DashboardProfilePage from '@/pages/dashboard/DashboardProfilePage';
 
 import AdminOverviewPage from '@/pages/admin/AdminOverviewPage';
+import AdminLoginPage from '@/pages/admin/AdminLoginPage';
 import AdminIndustriesPage from '@/pages/admin/AdminIndustriesPage';
 import ServicesManagerClient from '@/components/admin/ServicesManagerClient';
 import PortfolioManagerClient from '@/components/admin/PortfolioManagerClient';
 import ContentManagerClient from '@/components/admin/ContentManagerClient';
 import ProductsManagerClient from '@/components/admin/ProductsManagerClient';
+import PagesContentManagerClient from '@/components/admin/PagesContentManagerClient';
+import TestimonialsManagerClient from '@/components/admin/TestimonialsManagerClient';
+import MediaManagerClient from '@/components/admin/MediaManagerClient';
 import UsersManagerClient from '@/components/admin/UsersManagerClient';
 import InquiriesManagerClient from '@/components/admin/InquiriesManagerClient';
 import DemosManagerClient from '@/components/admin/DemosManagerClient';
@@ -83,6 +88,16 @@ function AdminProductsRoute() {
   return <ProductsManagerClient userRole={user?.role === 'ADMIN' ? 'ADMIN' : 'EDITOR'} />;
 }
 
+function AdminTestimonialsRoute() {
+  const { user } = useAuth();
+  return <TestimonialsManagerClient userRole={user?.role === 'ADMIN' ? 'ADMIN' : 'EDITOR'} />;
+}
+
+function AdminMediaRoute() {
+  const { user } = useAuth();
+  return <MediaManagerClient userRole={user?.role === 'ADMIN' ? 'ADMIN' : 'EDITOR'} />;
+}
+
 function AdminUsersRoute() {
   const { user } = useAuth();
   if (!user) return null;
@@ -94,8 +109,9 @@ export default function App() {
     <ErrorBoundary>
       <BrowserRouter>
         <AuthProvider>
-          <ScrollToTop />
-          <Routes>
+          <SiteConfigProvider>
+            <ScrollToTop />
+            <Routes>
             <Route element={<SiteLayout />}>
               <Route path="/" element={<HomePage />} />
               <Route path="/about" element={<AboutPage />} />
@@ -137,14 +153,17 @@ export default function App() {
               <Route path="profile" element={<DashboardProfilePage />} />
             </Route>
 
-            <Route path="/admin/login" element={<Navigate to="/login?next=%2Fadmin" replace />} />
+            <Route path="/admin/login" element={<AdminLoginPage />} />
 
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<AdminOverviewPage />} />
+              <Route path="pages" element={<PagesContentManagerClient />} />
               <Route path="services" element={<AdminServicesRoute />} />
               <Route path="portfolio" element={<AdminPortfolioRoute />} />
               <Route path="content" element={<AdminContentRoute />} />
               <Route path="blogs" element={<AdminContentRoute />} />
+              <Route path="testimonials" element={<AdminTestimonialsRoute />} />
+              <Route path="media" element={<AdminMediaRoute />} />
               <Route path="industries" element={<AdminIndustriesPage />} />
               <Route path="products" element={<AdminProductsRoute />} />
               <Route
@@ -213,8 +232,9 @@ export default function App() {
               />
             </Route>
 
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </SiteConfigProvider>
         </AuthProvider>
       </BrowserRouter>
     </ErrorBoundary>

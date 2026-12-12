@@ -7,6 +7,7 @@ import ScrollReveal from '@/components/ui/ScrollReveal';
 import ServicesMarquee from '@/components/ui/ServicesMarquee';
 import { SERVICES_CATALOG } from '@/data/services-content';
 import { DynamicIcon } from '@/lib/icons';
+import { useSiteConfig } from '@/lib/site-config';
 import { parseJsonSafe } from '@/lib/utils';
 import {
   ArrowRight,
@@ -20,6 +21,8 @@ import {
   Clock,
   CheckCircle2,
   Sparkles,
+  Quote,
+  Star,
 } from 'lucide-react';
 
 interface HomeProject {
@@ -53,10 +56,20 @@ interface HomeProduct {
   status: string;
 }
 
+interface HomeTestimonial {
+  id: string;
+  authorName: string;
+  authorRole: string;
+  company: string;
+  quote: string;
+  rating: number;
+}
+
 interface HomeExperienceProps {
   projects: HomeProject[];
   articles: HomeArticle[];
   products: HomeProduct[];
+  testimonials?: HomeTestimonial[];
 }
 
 const PROJECT_TYPE_LABELS: Record<string, string> = {
@@ -102,9 +115,35 @@ export default function HomeExperience({
   projects,
   articles,
   products,
+  testimonials = [],
 }: HomeExperienceProps) {
+  const { settings } = useSiteConfig();
+
+  const heroBadge = settings.home_badge || 'Adimire Ent • Narhe, Pune';
+  const heroPrefix = settings.home_headline_prefix || 'Transforming Ideas Into';
+  const heroHighlight = settings.home_headline_highlight || 'Intelligent';
+  const heroSuffix = settings.home_headline_suffix || 'Digital Solutions.';
+  const heroSub =
+    settings.home_subheadline ||
+    'We architect modern web platforms, mobile applications, grounded AI workflows, and resilient cloud software built for clarity and full ownership.';
+  const primaryCta = settings.home_primary_cta || 'Start a Project';
+  const secondaryCta = settings.home_secondary_cta || 'Explore 8 Services';
+  const ctaPrefix = settings.home_cta_title_prefix || 'Ready to build a clean,';
+  const ctaHighlight = settings.home_cta_title_highlight || 'scalable';
+  const ctaSuffix = settings.home_cta_title_suffix || 'software platform?';
+  const ctaSubtitle =
+    settings.home_cta_subtitle ||
+    'Share your requirements with our Pune engineering team or register a Client Account to track project inquiries and delivery milestones directly.';
+
   return (
     <div className="relative">
+      {settings.announcement_banner?.trim() && (
+        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2">
+          <div className="rounded-full bg-[#071122]/85 backdrop-blur-xl border border-cyan-300/35 px-4 py-2 text-center text-xs font-mono text-cyan-200 shadow-sm">
+            {settings.announcement_banner}
+          </div>
+        </div>
+      )}
       {/* ZONE 1: HERO SECTION — Pastel Dreamscape Dunes & Reflective Water */}
       <section className="relative -mt-24 sm:-mt-28 pt-28 sm:pt-36 pb-16 sm:pb-24 min-h-[88vh] flex flex-col justify-between overflow-hidden">
         <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex-1 flex flex-col justify-between gap-10">
@@ -113,19 +152,19 @@ export default function HomeExperience({
             <div className="max-w-2xl space-y-6">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/65 backdrop-blur-md border border-[#0A1628]/15 text-[#0A1628] text-xs font-mono font-semibold shadow-sm">
                 <Sparkles className="w-3.5 h-3.5 text-[#1D4ED8]" />
-                <span>Adimire Ent • Narhe, Pune</span>
+                <span>{heroBadge}</span>
               </div>
 
               <h1 className="text-[clamp(2.5rem,5.4vw,4.6rem)] font-light tracking-[-0.025em] text-[#0A1628] leading-[1.06]">
-                Transforming Ideas Into{' '}
+                {heroPrefix}{' '}
                 <em className="font-serif italic font-normal text-[#1E3A8A]">
-                  Intelligent
+                  {heroHighlight}
                 </em>{' '}
-                Digital Solutions.
+                {heroSuffix}
               </h1>
 
               <p className="text-base sm:text-lg text-[#1E293B] font-normal leading-relaxed max-w-xl">
-                We architect modern web platforms, mobile applications, grounded AI workflows, and resilient cloud software built for clarity and full ownership.
+                {heroSub}
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -133,7 +172,7 @@ export default function HomeExperience({
                   href="/contact"
                   className="inline-flex items-center gap-2 min-h-[44px] px-6 py-3 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#0A1628] hover:bg-[#0A1628] hover:text-white shadow-[0_14px_34px_-8px_rgba(10,22,40,0.28)] transition-all"
                 >
-                  <span>Start a Project</span>
+                  <span>{primaryCta}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
@@ -141,7 +180,7 @@ export default function HomeExperience({
                   href="/services"
                   className="inline-flex items-center gap-2 min-h-[44px] px-6 py-3 rounded-full text-xs sm:text-sm font-semibold bg-white/45 hover:bg-white/75 text-[#0A1628] border border-[#0A1628]/35 backdrop-blur-md transition-all"
                 >
-                  <span>Explore 8 Services</span>
+                  <span>{secondaryCta}</span>
                 </Link>
 
                 <Link
@@ -557,6 +596,49 @@ export default function HomeExperience({
             </div>
           </div>
 
+          {testimonials.length > 0 && (
+            <div className="space-y-8">
+              <div className="max-w-2xl">
+                <span className="text-xs font-mono font-semibold uppercase tracking-[0.18em] text-cyan-300">
+                  Testimonials
+                </span>
+                <h2 className="text-2xl sm:text-4xl font-light text-white mt-1.5">
+                  Verified{' '}
+                  <em className="font-serif italic font-normal text-cyan-300">Perspectives</em>
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {testimonials.map((item) => (
+                  <div
+                    key={item.id}
+                    className="peach-glass-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between space-y-5"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <Quote className="w-5 h-5 text-cyan-300" />
+                        <div className="flex items-center gap-0.5 text-amber-300">
+                          {Array.from({ length: Math.min(5, Math.max(1, item.rating || 5)) }).map((_, i) => (
+                            <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                          ))}
+                        </div>
+                      </div>
+                      <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                        &ldquo;{item.quote}&rdquo;
+                      </p>
+                    </div>
+                    <div className="pt-4 border-t border-white/10">
+                      <div className="text-sm font-semibold text-white">{item.authorName}</div>
+                      <div className="text-[11px] font-mono text-cyan-200 mt-0.5">
+                        {item.authorRole} • {item.company}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* ZONE 4: HUGE CENTERED UNDERWATER FINAL CTA */}
           <div className="max-w-4xl mx-auto text-center py-8 sm:py-16 space-y-7">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-xs font-mono text-cyan-200">
@@ -565,13 +647,13 @@ export default function HomeExperience({
             </div>
 
             <h2 className="text-[clamp(2.2rem,4.6vw,4rem)] font-light text-white leading-[1.08] tracking-tight">
-              Ready to build a clean,{' '}
-              <em className="font-serif italic font-normal text-cyan-300">scalable</em>{' '}
-              software platform?
+              {ctaPrefix}{' '}
+              <em className="font-serif italic font-normal text-cyan-300">{ctaHighlight}</em>{' '}
+              {ctaSuffix}
             </h2>
 
             <p className="text-sm sm:text-base text-slate-200 max-w-2xl mx-auto leading-relaxed">
-              Share your requirements with our Pune engineering team or register a Client Account to track project inquiries and delivery milestones directly.
+              {ctaSubtitle}
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">

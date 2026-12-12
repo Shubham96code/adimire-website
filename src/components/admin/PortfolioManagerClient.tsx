@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from '@/lib/navigation';
 import { apiFetch } from '@/lib/api';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import {
   Plus,
   Edit2,
@@ -12,6 +13,8 @@ import {
   AlertCircle,
   ExternalLink,
   X,
+  Search,
+  Eye,
 } from 'lucide-react';
 import { parseJsonSafe } from '@/lib/utils';
 
@@ -57,10 +60,26 @@ export default function PortfolioManagerClient({ userRole }: { userRole: 'ADMIN'
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const filteredProjects = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return projects.filter((p) => {
+      if (statusFilter !== 'ALL' && p.status !== statusFilter) return false;
+      if (!q) return true;
+      return [p.title, p.slug, p.industry, p.category, p.description].some((v) =>
+        v.toLowerCase().includes(q)
+      );
+    });
+  }, [projects, searchQuery, statusFilter]);
 
   const fetchProjects = useCallback(async () => {
     setLoading(true);
@@ -164,16 +183,22 @@ export default function PortfolioManagerClient({ userRole }: { userRole: 'ADMIN'
     }
   };
 
-  const handleDelete = async (id: string, title: string) => {
-    if (!confirm(`Delete portfolio entry "${title}"?`)) return;
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     setFeedback(null);
-    const res = await apiFetch(`/api/portfolio/${id}`, { method: 'DELETE' });
-    const data = await res.json();
-    if (res.ok) {
-      setProjects((prev) => prev.filter((p) => p.id !== id));
-      setFeedback({ type: 'success', text: `Deleted "${title}".` });
-    } else {
-      setFeedback({ type: 'error', text: data.error || 'Delete rejected.' });
+    try {
+      const res = await apiFetch(`/api/portfolio/${deleteTarget.id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (res.ok) {
+        setProjects((prev) => prev.filter((p) => p.id !== deleteTarget.id));
+        setFeedback({ type: 'success', text: `Deleted "${deleteTarget.title}".` });
+        setDeleteTarget(null);
+      } else {
+        setFeedback({ type: 'error', text: data.error || 'Delete rejected.' });
+      }
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -194,12 +219,38 @@ export default function PortfolioManagerClient({ userRole }: { userRole: 'ADMIN'
 
         <button
           type="button"
-          onClick={openCreate}
+          onClick={() => {
+            setShowPreview(false);
+            openCreate();
+          }}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A1628] hover:bg-blue-600 text-white text-xs font-semibold transition-all"
         >
           <Plus className="w-4 h-4" />
           <span>Add Portfolio Entry</span>
         </button>
+      </div>
+
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search projects by title, industry, category, or slug..."
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs focus:border-blue-600 outline-none"
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#0A1628]"
+        >
+          <option value="ALL">All Statuses</option>
+          <option value="LIVE">LIVE</option>
+          <option value="PROTOTYPE">PROTOTYPE</option>
+          <option value="IN_DEVELOPMENT">IN_DEVELOPMENT</option>
+        </select>
       </div>
 
       {feedback && (
@@ -224,9 +275,13 @@ export default function PortfolioManagerClient({ userRole }: { userRole: 'ADMIN'
           <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-blue-600" />
           Loading portfolio entries...
         </div>
+      ) : filteredProjects.length === 0 ? (
+        <div className="rounded-2xl bg-white border border-slate-200 p-10 text-center text-xs text-slate-500">
+          No matching portfolio entries found.
+        </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {projects.map((p) => {
+          {filteredProjects.map((p) => {
             const tech = parseJsonSafe<string[]>(p.techStack, []);
             return (
               <div
@@ -271,7 +326,10 @@ export default function PortfolioManagerClient({ userRole }: { userRole: 'ADMIN'
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => openEdit(p)}
+                      onClick={() => {
+                        setShowPreview(false);
+                        openEdit(p);
+                      }}
                       className="p-2 rounded-lg text-slate-600 hover:bg-blue-50 hover:text-blue-600 transition-colors"
                       title="Edit"
                     >
@@ -280,7 +338,7 @@ export default function PortfolioManagerClient({ userRole }: { userRole: 'ADMIN'
                     {userRole === 'ADMIN' && (
                       <button
                         type="button"
-                        onClick={() => handleDelete(p.id, p.title)}
+                        onClick={() => setDeleteTarget({ id: p.id, title: p.title })}
                         className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors"
                         title="Delete"
                       >
@@ -303,14 +361,41 @@ export default function PortfolioManagerClient({ userRole }: { userRole: 'ADMIN'
               <h2 className="text-lg font-bold text-[#0A1628]">
                 {editingId ? 'Edit Portfolio Entry' : 'New Portfolio Entry'}
               </h2>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="p-2 rounded-lg text-slate-500 hover:bg-slate-100"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPreview((p) => !p)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  <Eye className="w-3.5 h-3.5 text-blue-600" />
+                  {showPreview ? 'Hide Preview' : 'Preview'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="p-2 rounded-lg text-slate-500 hover:bg-slate-100"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
+
+            {showPreview && (
+              <div className="rounded-2xl bg-[#0A1628] text-white p-5 space-y-2 border border-slate-800">
+                <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-cyan-300">
+                  <span>{form.projectType}</span>
+                  <span>&bull;</span>
+                  <span>{form.status}</span>
+                  <span>&bull;</span>
+                  <span>{form.industry}</span>
+                </div>
+                <h3 className="text-lg font-bold">{form.title || 'Project Title'}</h3>
+                <p className="text-xs text-slate-300">{form.description || 'Overview...'}</p>
+                <div className="text-[11px] font-mono text-slate-400">
+                  Stack: {form.techStackText}
+                </div>
+              </div>
+            )}
 
             <form onSubmit={handleSave} className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -492,6 +577,16 @@ export default function PortfolioManagerClient({ userRole }: { userRole: 'ADMIN'
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Portfolio Entry?"
+        description={`Permanently delete "${deleteTarget?.title || ''}" from the portfolio registry?`}
+        confirmLabel="Delete Entry"
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

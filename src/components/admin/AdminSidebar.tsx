@@ -23,6 +23,9 @@ import {
   X,
   UserCircle,
   LifeBuoy,
+  FileEdit,
+  MessageSquareQuote,
+  Image as ImageIcon,
 } from 'lucide-react';
 
 interface AdminSidebarProps {
@@ -44,9 +47,12 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
 
   const contentLinks = [
     { name: 'Overview', href: '/admin', icon: LayoutDashboard },
+    { name: 'Homepage & About', href: '/admin/pages', icon: FileEdit },
     { name: 'Services CMS', href: '/admin/services', icon: Cpu },
     { name: 'Portfolio CMS', href: '/admin/portfolio', icon: FolderKanban },
     { name: 'Content & Blogs', href: '/admin/content', icon: FileText },
+    { name: 'Testimonials', href: '/admin/testimonials', icon: MessageSquareQuote },
+    { name: 'Media Library', href: '/admin/media', icon: ImageIcon },
     { name: 'Industries CMS', href: '/admin/industries', icon: Building2 },
     { name: 'Products CMS', href: '/admin/products', icon: Layers },
   ];
@@ -66,7 +72,7 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
     try {
       await logout();
     } finally {
-      router.push('/login');
+      router.push('/admin/login');
     }
   };
 

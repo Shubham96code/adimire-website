@@ -13,10 +13,12 @@ export default function HomePage() {
     projects: any[];
     articles: any[];
     products: any[];
+    testimonials: any[];
   }>({
     projects: [],
     articles: [],
     products: [],
+    testimonials: [],
   });
 
   useEffect(() => {
@@ -29,6 +31,7 @@ export default function HomePage() {
             projects: Array.isArray(json.projects) ? json.projects : [],
             articles: Array.isArray(json.articles) ? json.articles : [],
             products: Array.isArray(json.products) ? json.products : [],
+            testimonials: Array.isArray(json.testimonials) ? json.testimonials : [],
           });
         }
       })
@@ -45,6 +48,7 @@ export default function HomePage() {
       projects={data.projects}
       articles={data.articles}
       products={data.products}
+      testimonials={data.testimonials}
     />
   );
 }

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { apiFetch } from '@/lib/api';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import { Plus, Edit2, Trash2, Loader2, CheckCircle2, AlertCircle, X } from 'lucide-react';
 
 interface ProductRow {
@@ -36,6 +37,8 @@ export default function ProductsManagerClient({ userRole }: { userRole: 'ADMIN' 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyProduct);
   const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const fetchProducts = useCallback(async () => {
@@ -98,15 +101,21 @@ export default function ProductsManagerClient({ userRole }: { userRole: 'ADMIN' 
     }
   };
 
-  const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`Delete platform prototype "${name}"?`)) return;
-    const res = await apiFetch(`/api/products/${id}`, { method: 'DELETE' });
-    const data = await res.json();
-    if (res.ok) {
-      setProducts((prev) => prev.filter((p) => p.id !== id));
-      setFeedback({ type: 'success', text: `Deleted "${name}".` });
-    } else {
-      setFeedback({ type: 'error', text: data.error || 'Delete rejected.' });
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await apiFetch(`/api/products/${deleteTarget.id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (res.ok) {
+        setProducts((prev) => prev.filter((p) => p.id !== deleteTarget.id));
+        setFeedback({ type: 'success', text: `Deleted "${deleteTarget.name}".` });
+        setDeleteTarget(null);
+      } else {
+        setFeedback({ type: 'error', text: data.error || 'Delete rejected.' });
+      }
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -188,7 +197,7 @@ export default function ProductsManagerClient({ userRole }: { userRole: 'ADMIN' 
                 {userRole === 'ADMIN' && (
                   <button
                     type="button"
-                    onClick={() => handleDelete(p.id, p.name)}
+                    onClick={() => setDeleteTarget({ id: p.id, name: p.name })}
                     className="p-2 rounded-lg text-rose-600 hover:bg-rose-50"
                     title="Delete"
                   >
@@ -303,6 +312,16 @@ export default function ProductsManagerClient({ userRole }: { userRole: 'ADMIN' 
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Platform Prototype?"
+        description={`Permanently delete "${deleteTarget?.name || ''}"?`}
+        confirmLabel="Delete Platform"
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

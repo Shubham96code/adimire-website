@@ -225,3 +225,20 @@ export const clientDocumentMetaSchema = z.object({
     .default('DELIVERABLE'),
   notes: z.string().trim().max(1000).optional().or(z.literal('')),
 });
+
+export const testimonialSchema = z.object({
+  authorName: z.string().trim().min(2, 'Author name is required.').max(100),
+  authorRole: z.string().trim().min(2, 'Author role is required.').max(100),
+  company: z.string().trim().min(1, 'Company name is required.').max(120),
+  quote: z.string().trim().min(10, 'Quote must be at least 10 characters.').max(1200),
+  rating: z.coerce.number().int().min(1).max(5).default(5),
+  avatarUrl: z.string().trim().max(300).optional().nullable(),
+  isPublished: z.boolean().optional().default(true),
+  order: z.coerce.number().int().min(0).max(999).optional().default(0),
+});
+
+export const mediaMetaSchema = z.object({
+  title: z.string().trim().min(1, 'Image title is required.').max(160),
+  altText: z.string().trim().max(240).optional().default(''),
+  category: z.enum(['GENERAL', 'HERO', 'PORTFOLIO', 'BLOG', 'TEAM', 'BRAND']).default('GENERAL'),
+});

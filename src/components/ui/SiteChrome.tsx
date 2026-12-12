@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Link, usePathname } from '@/lib/navigation';
+import { useSiteConfig } from '@/lib/site-config';
 import { MessageCircle } from 'lucide-react';
 
 /**
@@ -11,10 +12,15 @@ import { MessageCircle } from 'lucide-react';
  */
 export default function SiteChrome() {
   const pathname = usePathname();
+  const { settings } = useSiteConfig();
 
   if (pathname === '/brand-film') {
     return null;
   }
+
+  const whatsappUrl =
+    settings.social_whatsapp ||
+    'https://wa.me/919766188988?text=Hi%20Adimire%20team,%20I%20need%20help%20with%20a%20project';
 
   return (
     <>
@@ -29,7 +35,7 @@ export default function SiteChrome() {
       </Link>
 
       <a
-        href="https://wa.me/919766188988?text=Hi%20Adimire%20team,%20I%20need%20help%20with%20a%20project"
+        href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with Adimire Ent on WhatsApp — Need help?"

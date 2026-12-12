@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { apiFetch, apiUrl } from '@/lib/api';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import {
   Users,
   Shield,
@@ -66,6 +67,13 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<
+    | { kind: 'user'; id: string; label: string }
+    | { kind: 'update'; id: string; label: string }
+    | { kind: 'doc'; id: string; label: string }
+    | null
+  >(null);
+  const [deleting, setDeleting] = useState(false);
 
   const [milestoneForm, setMilestoneForm] = useState({
     userId: '',
@@ -154,21 +162,36 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
     }
   };
 
-  const handleDeleteUser = async (id: string, email: string) => {
-    if (!confirm(`Delete account ${email}? This removes associated portal data.`)) return;
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     setMessage(null);
     try {
-      const res = await apiFetch(`/api/admin/users/${id}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to delete user.');
-
-      setUsers((prev) => prev.filter((u) => u.id !== id));
-      setMessage({ type: 'success', text: `Deleted user ${email}.` });
+      if (deleteTarget.kind === 'user') {
+        const res = await apiFetch(`/api/admin/users/${deleteTarget.id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to delete user.');
+        setUsers((prev) => prev.filter((u) => u.id !== deleteTarget.id));
+        setMessage({ type: 'success', text: `Deleted user ${deleteTarget.label}.` });
+      } else if (deleteTarget.kind === 'update') {
+        const res = await apiFetch(`/api/admin/project-updates/${deleteTarget.id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error('Failed to remove milestone.');
+        setUpdates((prev) => prev.filter((u) => u.id !== deleteTarget.id));
+        setMessage({ type: 'success', text: 'Milestone removed.' });
+      } else {
+        const res = await apiFetch(`/api/dashboard/documents/${deleteTarget.id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error('Failed to delete document.');
+        setDocuments((prev) => prev.filter((d) => d.id !== deleteTarget.id));
+        setMessage({ type: 'success', text: 'Document deleted.' });
+      }
+      setDeleteTarget(null);
     } catch (err: unknown) {
       setMessage({
         type: 'error',
         text: err instanceof Error ? err.message : 'Delete failed.',
       });
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -228,15 +251,6 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
     }
   };
 
-  const handleDeleteUpdate = async (id: string) => {
-    if (!confirm('Remove this milestone entry?')) return;
-    const res = await apiFetch(`/api/admin/project-updates/${id}`, { method: 'DELETE' });
-    if (res.ok) {
-      setUpdates((prev) => prev.filter((u) => u.id !== id));
-      setMessage({ type: 'success', text: 'Milestone removed.' });
-    }
-  };
-
   const handleUploadDoc = async (e: React.FormEvent) => {
     e.preventDefault();
     setMessage(null);
@@ -278,15 +292,6 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
       });
     } finally {
       setUploadingDoc(false);
-    }
-  };
-
-  const handleDeleteDoc = async (id: string) => {
-    if (!confirm('Permanently delete this shared document?')) return;
-    const res = await apiFetch(`/api/dashboard/documents/${id}`, { method: 'DELETE' });
-    if (res.ok) {
-      setDocuments((prev) => prev.filter((d) => d.id !== id));
-      setMessage({ type: 'success', text: 'Document deleted.' });
     }
   };
 
@@ -425,7 +430,7 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
                         <button
                           type="button"
                           disabled={isSelf || updatingId === u.id}
-                          onClick={() => handleDeleteUser(u.id, u.email)}
+                          onClick={() => setDeleteTarget({ kind: 'user', id: u.id, label: u.email })}
                           className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 disabled:opacity-30 transition-colors"
                           title={isSelf ? 'Cannot delete current session account' : 'Delete user'}
                         >
@@ -593,7 +598,7 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
                       </select>
                       <button
                         type="button"
-                        onClick={() => handleDeleteUpdate(up.id)}
+                        onClick={() => setDeleteTarget({ kind: 'update', id: up.id, label: up.milestone })}
                         className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
                         title="Delete milestone"
                       >
@@ -761,7 +766,7 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
                     </a>
                     <button
                       type="button"
-                      onClick={() => handleDeleteDoc(doc.id)}
+                      onClick={() => setDeleteTarget({ kind: 'doc', id: doc.id, label: doc.title })}
                       className="p-2 rounded-lg text-rose-600 hover:bg-rose-50"
                       title="Delete document"
                     >
@@ -774,6 +779,28 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title={
+          deleteTarget?.kind === 'user'
+            ? 'Delete User Account?'
+            : deleteTarget?.kind === 'update'
+              ? 'Remove Project Milestone?'
+              : 'Delete Shared Document?'
+        }
+        description={
+          deleteTarget?.kind === 'user'
+            ? `Permanently delete account ${deleteTarget.label}? Associated client portal data will also be removed.`
+            : deleteTarget?.kind === 'update'
+              ? `Remove milestone "${deleteTarget?.label || ''}" from the client project timeline?`
+              : `Permanently delete document "${deleteTarget?.label || ''}"?`
+        }
+        confirmLabel={deleteTarget?.kind === 'user' ? 'Delete User' : 'Confirm Delete'}
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

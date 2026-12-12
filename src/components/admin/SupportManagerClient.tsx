@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { apiFetch } from '@/lib/api';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import {
   LifeBuoy,
   RefreshCw,
@@ -48,6 +49,8 @@ export default function SupportManagerClient() {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [priorityFilter, setPriorityFilter] = useState('ALL');
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminSupportRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [replyMap, setReplyMap] = useState<Record<string, string>>({});
   const [notesMap, setNotesMap] = useState<Record<string, string>>({});
   const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -132,14 +135,20 @@ export default function SupportManagerClient() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Delete this support ticket permanently?')) return;
-    const res = await apiFetch(`/api/support/${id}`, { method: 'DELETE' });
-    if (res.ok) {
-      setTickets((prev) => prev.filter((t) => t.id !== id));
-      showToast('Support ticket deleted.');
-    } else {
-      showToast('Failed to delete support ticket.', 'error');
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await apiFetch(`/api/support/${deleteTarget.id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setTickets((prev) => prev.filter((t) => t.id !== deleteTarget.id));
+        showToast('Support ticket deleted.');
+        setDeleteTarget(null);
+      } else {
+        showToast('Failed to delete support ticket.', 'error');
+      }
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -282,7 +291,7 @@ export default function SupportManagerClient() {
 
                   <button
                     type="button"
-                    onClick={() => handleDelete(ticket.id)}
+                    onClick={() => setDeleteTarget(ticket)}
                     className="p-2 rounded-xl text-rose-600 hover:bg-rose-50"
                     title="Delete ticket"
                   >
@@ -364,6 +373,16 @@ export default function SupportManagerClient() {
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Support Ticket?"
+        description={`Permanently remove ticket "${deleteTarget?.subject || ''}"? All reply threads on this ticket will be deleted.`}
+        confirmLabel="Delete Ticket"
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

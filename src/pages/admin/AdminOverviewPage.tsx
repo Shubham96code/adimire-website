@@ -16,6 +16,11 @@ import {
   Activity,
   LifeBuoy,
   FolderOpen,
+  Calendar,
+  MessageSquareQuote,
+  Image as ImageIcon,
+  FileEdit,
+  Settings,
 } from 'lucide-react';
 
 export default function AdminOverviewPage() {
@@ -37,6 +42,9 @@ export default function AdminOverviewPage() {
       applicationsCount: number;
       openTicketsCount: number;
       documentsCount: number;
+      demosCount?: number;
+      testimonialsCount?: number;
+      mediaCount?: number;
     };
     recentLeads: any[];
     recentLogs: any[];
@@ -53,6 +61,9 @@ export default function AdminOverviewPage() {
       applicationsCount: 0,
       openTicketsCount: 0,
       documentsCount: 0,
+      demosCount: 0,
+      testimonialsCount: 0,
+      mediaCount: 0,
     },
     recentLeads: [],
     recentLogs: [],
@@ -152,7 +163,42 @@ export default function AdminOverviewPage() {
       icon: FolderOpen,
       show: isAdmin,
     },
+    {
+      label: 'Demo Requests',
+      value: stats.demosCount ?? 0,
+      sub: 'Scheduled architecture briefings',
+      href: '/admin/demos',
+      icon: Calendar,
+      show: isAdmin,
+    },
+    {
+      label: 'Client Testimonials',
+      value: stats.testimonialsCount ?? 0,
+      sub: 'Published & draft social proof',
+      href: '/admin/testimonials',
+      icon: MessageSquareQuote,
+      show: true,
+    },
+    {
+      label: 'Media Library',
+      value: stats.mediaCount ?? 0,
+      sub: 'Uploaded assets stored in MongoDB',
+      href: '/admin/media',
+      icon: ImageIcon,
+      show: true,
+    },
   ].filter((c) => c.show);
+
+  const quickActions = [
+    { label: 'Homepage & About', href: '/admin/pages', icon: FileEdit, show: true },
+    { label: 'Services CMS', href: '/admin/services', icon: Cpu, show: true },
+    { label: 'Portfolio CMS', href: '/admin/portfolio', icon: FolderKanban, show: true },
+    { label: 'Blogs & Insights', href: '/admin/content', icon: FileText, show: true },
+    { label: 'Testimonials', href: '/admin/testimonials', icon: MessageSquareQuote, show: true },
+    { label: 'Media Library', href: '/admin/media', icon: ImageIcon, show: true },
+    { label: 'Careers & Jobs', href: '/admin/careers', icon: Briefcase, show: isAdmin },
+    { label: 'SEO & Site Settings', href: '/admin/settings', icon: Settings, show: isAdmin },
+  ].filter((a) => a.show);
 
   return (
     <div className="max-w-7xl mx-auto space-y-8">
@@ -230,6 +276,29 @@ export default function AdminOverviewPage() {
             </Link>
           );
         })}
+      </div>
+
+      {/* Quick Management Actions */}
+      <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-base font-bold text-[#0A1628]">Quick Management Actions</h2>
+          <span className="text-[11px] font-mono text-slate-400">Direct CMS shortcuts</span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {quickActions.map((action) => {
+            const Icon = action.icon;
+            return (
+              <Link
+                key={action.href}
+                href={action.href}
+                className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-semibold text-[#0A1628] hover:text-blue-700 transition-all"
+              >
+                <Icon className="w-4 h-4 text-blue-600 shrink-0" />
+                <span className="truncate">{action.label}</span>
+              </Link>
+            );
+          })}
+        </div>
       </div>
 
       {/* Admin Live Operations Feed */}

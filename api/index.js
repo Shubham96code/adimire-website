@@ -33,7 +33,7 @@ __export(app_exports, {
   default: () => app_default
 });
 module.exports = __toCommonJS(app_exports);
-var import_express11 = __toESM(require("express"));
+var import_express13 = __toESM(require("express"));
 var import_cors = __toESM(require("cors"));
 var import_cookie_parser = __toESM(require("cookie-parser"));
 var import_helmet = __toESM(require("helmet"));
@@ -381,6 +381,39 @@ var SiteSettingSchema = new import_mongoose.Schema(
   { timestamps: true }
 );
 applyIdTransform(SiteSettingSchema);
+var TestimonialSchema = new import_mongoose.Schema(
+  {
+    authorName: { type: String, required: true, trim: true },
+    authorRole: { type: String, required: true, trim: true },
+    company: { type: String, required: true, trim: true },
+    quote: { type: String, required: true, trim: true },
+    rating: { type: Number, min: 1, max: 5, default: 5 },
+    avatarUrl: { type: String, default: null },
+    isPublished: { type: Boolean, default: true, index: true },
+    order: { type: Number, default: 0 }
+  },
+  { timestamps: true }
+);
+applyIdTransform(TestimonialSchema);
+var MediaAssetSchema = new import_mongoose.Schema(
+  {
+    title: { type: String, required: true, trim: true },
+    altText: { type: String, default: "" },
+    category: {
+      type: String,
+      enum: ["GENERAL", "HERO", "PORTFOLIO", "BLOG", "TEAM", "BRAND"],
+      default: "GENERAL",
+      index: true
+    },
+    fileName: { type: String, required: true },
+    mimeType: { type: String, required: true },
+    fileSize: { type: Number, required: true },
+    data: { type: Buffer, required: true },
+    uploadedBy: { type: String, required: true }
+  },
+  { timestamps: true }
+);
+applyIdTransform(MediaAssetSchema);
 function modelOf(name, schema) {
   return import_mongoose.default.models[name] || import_mongoose.default.model(name, schema);
 }
@@ -401,6 +434,8 @@ var CareerOpeningModel = modelOf("CareerOpening", CareerOpeningSchema);
 var JobApplicationModel = modelOf("JobApplication", JobApplicationSchema);
 var AuditLogModel = modelOf("AuditLog", AuditLogSchema);
 var SiteSettingModel = modelOf("SiteSetting", SiteSettingSchema);
+var TestimonialModel = modelOf("Testimonial", TestimonialSchema);
+var MediaAssetModel = modelOf("MediaAsset", MediaAssetSchema);
 
 // server/data/seed-data.ts
 var SEED_SERVICES = [
@@ -2300,10 +2335,16 @@ async function seedDemoAccountsForTesting() {
   if (!shouldSeedDemoAccounts()) {
     return;
   }
+  const adminPassword = process.env.E2E_ADMIN_PASSWORD?.trim();
+  const editorPassword = process.env.E2E_EDITOR_PASSWORD?.trim();
+  const clientPassword = process.env.E2E_CLIENT_PASSWORD?.trim();
+  if (!adminPassword || !editorPassword || !clientPassword) {
+    return;
+  }
   const [adminHash, editorHash, clientHash] = await Promise.all([
-    import_bcryptjs.default.hash("admin123", 12),
-    import_bcryptjs.default.hash("Editor@2026", 12),
-    import_bcryptjs.default.hash("Client@2026", 12)
+    import_bcryptjs.default.hash(adminPassword, 12),
+    import_bcryptjs.default.hash(editorPassword, 12),
+    import_bcryptjs.default.hash(clientPassword, 12)
   ]);
   const adminUser = await UserModel.findOneAndUpdate(
     { email: "admin@adimire.com" },
@@ -2870,6 +2911,21 @@ var clientDocumentMetaSchema = import_zod.z.object({
   category: import_zod.z.enum(["PROPOSAL", "CONTRACT", "ARCHITECTURE", "INVOICE", "DELIVERABLE", "OTHER"]).default("DELIVERABLE"),
   notes: import_zod.z.string().trim().max(1e3).optional().or(import_zod.z.literal(""))
 });
+var testimonialSchema = import_zod.z.object({
+  authorName: import_zod.z.string().trim().min(2, "Author name is required.").max(100),
+  authorRole: import_zod.z.string().trim().min(2, "Author role is required.").max(100),
+  company: import_zod.z.string().trim().min(1, "Company name is required.").max(120),
+  quote: import_zod.z.string().trim().min(10, "Quote must be at least 10 characters.").max(1200),
+  rating: import_zod.z.coerce.number().int().min(1).max(5).default(5),
+  avatarUrl: import_zod.z.string().trim().max(300).optional().nullable(),
+  isPublished: import_zod.z.boolean().optional().default(true),
+  order: import_zod.z.coerce.number().int().min(0).max(999).optional().default(0)
+});
+var mediaMetaSchema = import_zod.z.object({
+  title: import_zod.z.string().trim().min(1, "Image title is required.").max(160),
+  altText: import_zod.z.string().trim().max(240).optional().default(""),
+  category: import_zod.z.enum(["GENERAL", "HERO", "PORTFOLIO", "BLOG", "TEAM", "BRAND"]).default("GENERAL")
+});
 
 // server/lib/tokens.ts
 var import_crypto = __toESM(require("crypto"));
@@ -3243,15 +3299,17 @@ router3.get("/public/home", async (_req, res) => {
       return res.status(200).json({
         projects: SEED_PROJECTS.slice(0, 3).map((p, idx) => ({ id: `seed-proj-${idx}`, ...p })),
         articles: getFallbackBlogs().slice(0, 2),
-        products: SEED_PRODUCTS.slice(0, 4).map((p, idx) => ({ id: `seed-prod-${idx}`, ...p }))
+        products: SEED_PRODUCTS.slice(0, 4).map((p, idx) => ({ id: `seed-prod-${idx}`, ...p })),
+        testimonials: []
       });
     }
-    const [projects, articles, products] = await Promise.all([
+    const [projects, articles, products, testimonials] = await Promise.all([
       ProjectModel.find().select("slug title projectType status industry category description techStack screenshots order").sort({ order: 1 }).limit(3),
       BlogPostModel.find({ isPublished: true }).select("slug title excerpt category readTime publishedAt").sort({ publishedAt: -1 }).limit(2),
-      ProductModel.find().select("slug name tagline category status priority").sort({ priority: 1 }).limit(4)
+      ProductModel.find().select("slug name tagline category status priority").sort({ priority: 1 }).limit(4),
+      TestimonialModel.find({ isPublished: true }).select("authorName authorRole company quote rating avatarUrl order").sort({ order: 1, createdAt: -1 }).limit(6)
     ]);
-    return res.status(200).json({ projects, articles, products });
+    return res.status(200).json({ projects, articles, products, testimonials });
   } catch {
     return res.status(500).json({ error: "Failed to load homepage data." });
   }
@@ -3333,6 +3391,8 @@ router3.put("/services/:id", requireRole(["ADMIN", "EDITOR"]), async (req, res) 
           ...body.shortDesc !== void 0 && { shortDesc: body.shortDesc },
           ...body.fullDesc !== void 0 && { fullDesc: body.fullDesc },
           ...body.icon !== void 0 && { icon: body.icon },
+          ...body.features !== void 0 && { features: toArrayOrPreserve(body.features) },
+          ...body.deliverables !== void 0 && { deliverables: toArrayOrPreserve(body.deliverables) },
           ...body.pricingGuide !== void 0 && { pricingGuide: body.pricingGuide },
           isFeatured: Boolean(body.isFeatured),
           order: Number(body.order) || 0
@@ -5099,6 +5159,7 @@ router9.get("/overview", requireRole(["ADMIN", "EDITOR"]), async (req, res) => {
       usersCount,
       leadsCount,
       newLeadsCount,
+      demosCount,
       servicesCount,
       portfolioCount,
       blogsCount,
@@ -5106,12 +5167,15 @@ router9.get("/overview", requireRole(["ADMIN", "EDITOR"]), async (req, res) => {
       applicationsCount,
       openTicketsCount,
       documentsCount,
+      testimonialsCount,
+      mediaCount,
       recentLeads,
       recentLogs
     ] = await Promise.all([
       isAdmin ? UserModel.countDocuments() : Promise.resolve(0),
       isAdmin ? LeadModel.countDocuments() : Promise.resolve(0),
       isAdmin ? LeadModel.countDocuments({ status: "NEW" }) : Promise.resolve(0),
+      isAdmin ? DemoRequestModel.countDocuments() : Promise.resolve(0),
       ServiceModel.countDocuments(),
       ProjectModel.countDocuments(),
       BlogPostModel.countDocuments(),
@@ -5121,21 +5185,26 @@ router9.get("/overview", requireRole(["ADMIN", "EDITOR"]), async (req, res) => {
         status: { $in: ["OPEN", "IN_PROGRESS", "WAITING_CLIENT"] }
       }) : Promise.resolve(0),
       isAdmin ? ClientDocumentModel.countDocuments() : Promise.resolve(0),
+      TestimonialModel.countDocuments(),
+      MediaAssetModel.countDocuments(),
       isAdmin ? LeadModel.find().sort({ createdAt: -1 }).limit(5) : Promise.resolve([]),
-      isAdmin ? AuditLogModel.find().sort({ createdAt: -1 }).limit(6) : Promise.resolve([])
+      isAdmin ? AuditLogModel.find().sort({ createdAt: -1 }).limit(8) : Promise.resolve([])
     ]);
     return res.status(200).json({
       stats: {
         usersCount,
         leadsCount,
         newLeadsCount,
+        demosCount,
         servicesCount,
         portfolioCount,
         blogsCount,
         careersCount,
         applicationsCount,
         openTicketsCount,
-        documentsCount
+        documentsCount,
+        testimonialsCount,
+        mediaCount
       },
       recentLeads,
       recentLogs
@@ -5364,13 +5433,76 @@ var admin_default = router9;
 // server/routes/settings.ts
 var import_express10 = require("express");
 var router10 = (0, import_express10.Router)();
+var CONTENT_SETTING_KEYS = /* @__PURE__ */ new Set([
+  "meta_description",
+  "seo_keywords",
+  "og_title",
+  "og_description",
+  "og_image",
+  "home_badge",
+  "home_headline_prefix",
+  "home_headline_highlight",
+  "home_headline_suffix",
+  "home_subheadline",
+  "home_primary_cta",
+  "home_secondary_cta",
+  "home_cta_title_prefix",
+  "home_cta_title_highlight",
+  "home_cta_title_suffix",
+  "home_cta_subtitle",
+  "about_badge",
+  "about_headline_prefix",
+  "about_headline_highlight",
+  "about_headline_suffix",
+  "about_intro",
+  "about_mission_title",
+  "about_mission_body",
+  "about_craft_title",
+  "about_craft_body"
+]);
+var SYSTEM_SETTING_KEYS = /* @__PURE__ */ new Set([
+  "site_title",
+  "site_tagline",
+  "contact_email",
+  "contact_phone",
+  "office_address",
+  "website_url",
+  "announcement_banner",
+  "social_whatsapp",
+  "social_linkedin",
+  "social_github",
+  "social_twitter",
+  "social_instagram",
+  "footer_description",
+  "footer_copyright"
+]);
+var ALL_SETTING_KEYS = /* @__PURE__ */ new Set([...SYSTEM_SETTING_KEYS, ...CONTENT_SETTING_KEYS]);
+async function persistSettings(body, allowedKeys, performedBy) {
+  for (const [key, value] of Object.entries(body)) {
+    if (allowedKeys.has(key) && typeof value === "string") {
+      await SiteSettingModel.findOneAndUpdate(
+        { key },
+        { $set: { key, value: value.trim().slice(0, 2e3) } },
+        { upsert: true, returnDocument: "after" }
+      );
+    }
+  }
+  try {
+    await AuditLogModel.create({
+      action: "SETTINGS_UPDATED",
+      entity: "SiteSetting",
+      performedBy
+    });
+  } catch {
+  }
+}
 router10.get("/", async (_req, res) => {
   try {
     const settingsMap = {};
+    SEED_SETTINGS.forEach((s) => {
+      settingsMap[s.key] = s.value;
+    });
     if (!isDbConnected()) {
-      SEED_SETTINGS.forEach((s) => {
-        settingsMap[s.key] = s.value;
-      });
       return res.status(200).json({ settings: settingsMap });
     }
     const settings = await SiteSettingModel.find();
@@ -5383,45 +5515,432 @@ router10.get("/", async (_req, res) => {
   }
 });
 router10.post("/", requireRole(["ADMIN"]), async (req, res) => {
+  const limit = checkRateLimit(req, "admin_settings_write", 25, 6e4);
+  if (!limit.allowed) {
+    return res.status(429).json({ error: `Rate limit exceeded. Wait ${limit.retryAfterSec}s.` });
+  }
   if (!isDbConnected()) return res.status(503).json({ error: "Database unavailable." });
   try {
-    const body = req.body || {};
-    const allowedKeys = /* @__PURE__ */ new Set([
-      "site_title",
-      "site_tagline",
-      "contact_email",
-      "contact_phone",
-      "office_address",
-      "website_url",
-      "meta_description",
-      "announcement_banner"
-    ]);
-    for (const [key, value] of Object.entries(body)) {
-      if (allowedKeys.has(key) && typeof value === "string") {
-        await SiteSettingModel.findOneAndUpdate(
-          { key },
-          { $set: { key, value: value.trim() } },
-          { upsert: true, returnDocument: "after" }
-        );
-      }
-    }
-    try {
-      await AuditLogModel.create({
-        action: "SETTINGS_UPDATED",
-        entity: "SiteSetting",
-        performedBy: req.authUser.email
-      });
-    } catch {
-    }
+    await persistSettings(
+      req.body || {},
+      ALL_SETTING_KEYS,
+      req.authUser.email
+    );
     return res.status(200).json({ success: true, message: "Settings saved." });
   } catch {
     return res.status(500).json({ error: "Failed to save settings." });
   }
 });
+router10.post("/content", requireRole(["ADMIN", "EDITOR"]), async (req, res) => {
+  const limit = checkRateLimit(req, "admin_content_settings_write", 25, 6e4);
+  if (!limit.allowed) {
+    return res.status(429).json({ error: `Rate limit exceeded. Wait ${limit.retryAfterSec}s.` });
+  }
+  if (!isDbConnected()) return res.status(503).json({ error: "Database unavailable." });
+  try {
+    await persistSettings(
+      req.body || {},
+      CONTENT_SETTING_KEYS,
+      req.authUser.email
+    );
+    return res.status(200).json({ success: true, message: "Page content published." });
+  } catch {
+    return res.status(500).json({ error: "Failed to save page content." });
+  }
+});
 var settings_default = router10;
 
+// server/routes/testimonials.ts
+var import_express11 = require("express");
+var router11 = (0, import_express11.Router)();
+router11.get("/", async (req, res) => {
+  try {
+    if (!isDbConnected()) {
+      return res.status(200).json({ testimonials: [] });
+    }
+    const user = await getAuthenticatedUser(req);
+    const canViewDrafts = user && (user.role === "ADMIN" || user.role === "EDITOR");
+    const testimonials = await TestimonialModel.find(
+      canViewDrafts ? {} : { isPublished: true }
+    ).sort({ order: 1, createdAt: -1 });
+    return res.status(200).json({ testimonials });
+  } catch {
+    return res.status(500).json({ error: "Failed to load testimonials." });
+  }
+});
+router11.post("/", requireRole(["ADMIN", "EDITOR"]), async (req, res) => {
+  const limit = checkRateLimit(req, "admin_testimonial_write", 25, 6e4);
+  if (!limit.allowed) {
+    return res.status(429).json({ error: `Rate limit exceeded. Wait ${limit.retryAfterSec}s.` });
+  }
+  if (!isDbConnected()) return res.status(503).json({ error: "Database unavailable." });
+  try {
+    const parsed = testimonialSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: parsed.error.issues[0]?.message || "Invalid testimonial input."
+      });
+    }
+    const d = parsed.data;
+    const testimonial = await TestimonialModel.create({
+      authorName: d.authorName,
+      authorRole: d.authorRole,
+      company: d.company,
+      quote: d.quote,
+      rating: d.rating,
+      avatarUrl: d.avatarUrl || null,
+      isPublished: d.isPublished,
+      order: d.order
+    });
+    try {
+      await AuditLogModel.create({
+        action: "TESTIMONIAL_CREATED",
+        entity: "Testimonial",
+        entityId: String(testimonial._id),
+        performedBy: req.authUser.email
+      });
+    } catch {
+    }
+    return res.status(201).json({ success: true, testimonial });
+  } catch {
+    return res.status(500).json({ error: "Failed to create testimonial." });
+  }
+});
+router11.put("/:id", requireRole(["ADMIN", "EDITOR"]), async (req, res) => {
+  const limit = checkRateLimit(req, "admin_testimonial_write", 25, 6e4);
+  if (!limit.allowed) {
+    return res.status(429).json({ error: `Rate limit exceeded. Wait ${limit.retryAfterSec}s.` });
+  }
+  if (!isDbConnected()) return res.status(503).json({ error: "Database unavailable." });
+  try {
+    const parsed = testimonialSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: parsed.error.issues[0]?.message || "Invalid testimonial payload."
+      });
+    }
+    const d = parsed.data;
+    const updated = await TestimonialModel.findByIdAndUpdate(
+      req.params.id,
+      {
+        $set: {
+          authorName: d.authorName,
+          authorRole: d.authorRole,
+          company: d.company,
+          quote: d.quote,
+          rating: d.rating,
+          avatarUrl: d.avatarUrl || null,
+          isPublished: d.isPublished,
+          order: d.order
+        }
+      },
+      { returnDocument: "after" }
+    );
+    if (!updated) return res.status(404).json({ error: "Testimonial not found." });
+    try {
+      await AuditLogModel.create({
+        action: "TESTIMONIAL_UPDATED",
+        entity: "Testimonial",
+        entityId: String(updated._id),
+        performedBy: req.authUser.email
+      });
+    } catch {
+    }
+    return res.status(200).json({ success: true, testimonial: updated });
+  } catch {
+    return res.status(500).json({ error: "Failed to update testimonial." });
+  }
+});
+router11.delete("/:id", requireRole(["ADMIN"]), async (req, res) => {
+  if (!isDbConnected()) return res.status(503).json({ error: "Database unavailable." });
+  try {
+    const deleted = await TestimonialModel.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ error: "Testimonial not found." });
+    try {
+      await AuditLogModel.create({
+        action: "TESTIMONIAL_DELETED",
+        entity: "Testimonial",
+        entityId: req.params.id,
+        performedBy: req.authUser.email
+      });
+    } catch {
+    }
+    return res.status(200).json({ success: true });
+  } catch {
+    return res.status(500).json({ error: "Failed to delete testimonial." });
+  }
+});
+var testimonials_default = router11;
+
+// server/routes/media.ts
+var import_path2 = __toESM(require("path"));
+var import_express12 = require("express");
+var import_multer3 = __toESM(require("multer"));
+var router12 = (0, import_express12.Router)();
+var MAX_MEDIA_BYTES = 3 * 1024 * 1024;
+var ALLOWED_EXT = /* @__PURE__ */ new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif"]);
+var EXT_TO_MIME = {
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".avif": "image/avif"
+};
+var upload3 = (0, import_multer3.default)({
+  storage: import_multer3.default.memoryStorage(),
+  limits: { fileSize: MAX_MEDIA_BYTES }
+});
+function matchesImageMagicBytes(buf, ext) {
+  if (buf.length < 12) return false;
+  if (ext === ".png") {
+    return buf[0] === 137 && buf[1] === 80 && buf[2] === 78 && buf[3] === 71;
+  }
+  if (ext === ".jpg" || ext === ".jpeg") {
+    return buf[0] === 255 && buf[1] === 216 && buf[2] === 255;
+  }
+  if (ext === ".gif") {
+    const hdr = buf.subarray(0, 6).toString("ascii");
+    return hdr === "GIF87a" || hdr === "GIF89a";
+  }
+  if (ext === ".webp") {
+    return buf.subarray(0, 4).toString("ascii") === "RIFF" && buf.subarray(8, 12).toString("ascii") === "WEBP";
+  }
+  if (ext === ".avif") {
+    return buf.subarray(4, 8).toString("ascii") === "ftyp" && /^(avif|avis|mif1)/.test(buf.subarray(8, 12).toString("ascii"));
+  }
+  return false;
+}
+router12.get("/", requireRole(["ADMIN", "EDITOR"]), async (req, res) => {
+  if (!isDbConnected()) return res.status(503).json({ error: "Database unavailable." });
+  try {
+    const category = typeof req.query.category === "string" ? req.query.category.trim() : "";
+    const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
+    const query = {};
+    if (category && category !== "ALL") {
+      query.category = category;
+    }
+    if (search) {
+      const regex = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+      query.$or = [{ title: regex }, { altText: regex }, { fileName: regex }];
+    }
+    const docs = await MediaAssetModel.find(query).select("-data").sort({ createdAt: -1 });
+    const media = docs.map((d) => {
+      const obj = d.toJSON();
+      return {
+        ...obj,
+        url: `/api/media/${obj.id}/file`
+      };
+    });
+    return res.status(200).json({ media });
+  } catch {
+    return res.status(500).json({ error: "Failed to load media library." });
+  }
+});
+router12.post(
+  "/",
+  requireRole(["ADMIN", "EDITOR"]),
+  upload3.single("file"),
+  async (req, res) => {
+    const limit = checkRateLimit(req, "admin_media_upload", 20, 6e4);
+    if (!limit.allowed) {
+      return res.status(429).json({ error: `Rate limit exceeded. Wait ${limit.retryAfterSec}s.` });
+    }
+    if (!isDbConnected()) return res.status(503).json({ error: "Database unavailable." });
+    try {
+      const file = req.file;
+      if (!file || file.size === 0) {
+        return res.status(400).json({ error: "Please select a valid image file to upload." });
+      }
+      if (file.size > MAX_MEDIA_BYTES) {
+        return res.status(400).json({ error: "Image must be 3 MB or smaller." });
+      }
+      const ext = import_path2.default.extname(file.originalname || "").toLowerCase();
+      if (!ALLOWED_EXT.has(ext) || !matchesImageMagicBytes(file.buffer, ext)) {
+        return res.status(400).json({
+          error: "Invalid image binary. Only verified PNG, JPG, WEBP, GIF, and AVIF images are accepted."
+        });
+      }
+      const body = req.body || {};
+      const parsed = mediaMetaSchema.safeParse({
+        title: String(body.title || import_path2.default.basename(file.originalname, ext) || "Uploaded Image"),
+        altText: String(body.altText || ""),
+        category: String(body.category || "GENERAL")
+      });
+      if (!parsed.success) {
+        return res.status(400).json({
+          error: parsed.error.issues[0]?.message || "Invalid media metadata."
+        });
+      }
+      const canonicalMime = EXT_TO_MIME[ext] || "image/png";
+      const created = await MediaAssetModel.create({
+        title: parsed.data.title,
+        altText: parsed.data.altText || parsed.data.title,
+        category: parsed.data.category,
+        fileName: import_path2.default.basename(file.originalname).replace(/[^a-zA-Z0-9._-]/g, "_"),
+        mimeType: canonicalMime,
+        fileSize: file.size,
+        data: file.buffer,
+        uploadedBy: req.authUser.email
+      });
+      try {
+        await AuditLogModel.create({
+          action: "MEDIA_UPLOADED",
+          entity: "MediaAsset",
+          entityId: String(created._id),
+          performedBy: req.authUser.email,
+          details: JSON.stringify({ fileName: created.fileName, size: created.fileSize })
+        });
+      } catch {
+      }
+      const obj = created.toJSON();
+      delete obj.data;
+      return res.status(201).json({
+        success: true,
+        media: {
+          ...obj,
+          url: `/api/media/${obj.id}/file`
+        }
+      });
+    } catch (err) {
+      console.error("Media upload error:", err);
+      return res.status(500).json({ error: "Failed to upload image." });
+    }
+  }
+);
+router12.get("/:id/file", async (req, res) => {
+  if (!isDbConnected()) return res.status(404).json({ error: "Media asset unavailable." });
+  try {
+    const asset = await MediaAssetModel.findById(req.params.id).select("mimeType fileName data");
+    if (!asset || !asset.data) {
+      return res.status(404).json({ error: "Image not found." });
+    }
+    res.setHeader("Content-Type", asset.mimeType || "image/png");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    return res.status(200).send(asset.data);
+  } catch {
+    return res.status(404).json({ error: "Image not found." });
+  }
+});
+router12.delete("/:id", requireRole(["ADMIN"]), async (req, res) => {
+  if (!isDbConnected()) return res.status(503).json({ error: "Database unavailable." });
+  try {
+    const deleted = await MediaAssetModel.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ error: "Image asset not found." });
+    try {
+      await AuditLogModel.create({
+        action: "MEDIA_DELETED",
+        entity: "MediaAsset",
+        entityId: req.params.id,
+        performedBy: req.authUser.email
+      });
+    } catch {
+    }
+    return res.status(200).json({ success: true });
+  } catch {
+    return res.status(500).json({ error: "Failed to delete media asset." });
+  }
+});
+var media_default = router12;
+
+// server/middleware/security.ts
+var PASSWORD_KEYS = /* @__PURE__ */ new Set([
+  "password",
+  "confirmPassword",
+  "currentPassword",
+  "newPassword"
+]);
+var SCRIPT_TAG_RE = /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi;
+var JAVASCRIPT_URI_RE = /javascript\s*:/gi;
+function sanitizeString(value) {
+  return value.replace(SCRIPT_TAG_RE, "").replace(JAVASCRIPT_URI_RE, "");
+}
+function sanitizeValue(input, keyName = "", depth = 0) {
+  if (depth > 12 || input === null || input === void 0) {
+    return input;
+  }
+  if (typeof input === "string") {
+    if (PASSWORD_KEYS.has(keyName)) {
+      return input;
+    }
+    return sanitizeString(input);
+  }
+  if (Array.isArray(input)) {
+    return input.map((item) => sanitizeValue(item, keyName, depth + 1));
+  }
+  if (typeof input === "object" && !(input instanceof Buffer)) {
+    const src = input;
+    const clean = {};
+    for (const [k, v] of Object.entries(src)) {
+      if (k.startsWith("$") || k.includes(".") || k === "__proto__" || k === "constructor") {
+        continue;
+      }
+      clean[k] = sanitizeValue(v, k, depth + 1);
+    }
+    return clean;
+  }
+  return input;
+}
+function sanitizeObjectInPlace(target) {
+  if (!target || typeof target !== "object" || Array.isArray(target)) return;
+  const obj = target;
+  for (const key of Object.keys(obj)) {
+    if (key.startsWith("$") || key.includes(".") || key === "__proto__" || key === "constructor") {
+      delete obj[key];
+      continue;
+    }
+    obj[key] = sanitizeValue(obj[key], key, 1);
+  }
+}
+function sanitizeRequestInput(req, _res, next) {
+  if (req.body && typeof req.body === "object" && !(req.body instanceof Buffer)) {
+    req.body = sanitizeValue(req.body);
+  }
+  sanitizeObjectInPlace(req.query);
+  sanitizeObjectInPlace(req.params);
+  next();
+}
+var MUTATING_METHODS = /* @__PURE__ */ new Set(["POST", "PUT", "PATCH", "DELETE"]);
+function parseOriginHeader(raw) {
+  if (!raw || typeof raw !== "string") return null;
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return null;
+  }
+}
+function verifyCsrfOrigin(allowlist) {
+  return (req, res, next) => {
+    if (process.env.NODE_ENV !== "production") {
+      return next();
+    }
+    if (!MUTATING_METHODS.has(req.method.toUpperCase())) {
+      return next();
+    }
+    const hasSessionCookie = Boolean(
+      req.cookies?.[AUTH_COOKIE_NAME] || req.cookies?.[LEGACY_AUTH_COOKIE_NAME]
+    );
+    if (!hasSessionCookie) {
+      return next();
+    }
+    const originHeader = req.get("origin");
+    const refererHeader = req.get("referer");
+    const requestOrigin = parseOriginHeader(originHeader) || parseOriginHeader(refererHeader);
+    const rawHost = req.get("x-forwarded-host") || req.get("host");
+    const hostHeader = typeof rawHost === "string" ? rawHost.split(",")[0].trim() : null;
+    const rawProto = req.get("x-forwarded-proto") || req.protocol || "https";
+    const protoHeader = typeof rawProto === "string" ? rawProto.split(",")[0].trim() : "https";
+    const selfOrigin = hostHeader ? `${protoHeader}://${hostHeader}` : null;
+    if (requestOrigin && (allowlist.has(requestOrigin) || selfOrigin && requestOrigin === selfOrigin)) {
+      return next();
+    }
+    res.status(403).json({ error: "Forbidden: cross-origin CSRF validation failed." });
+  };
+}
+
 // server/app.ts
-var app = (0, import_express11.default)();
+var app = (0, import_express13.default)();
 app.set("trust proxy", 1);
 var configuredOrigins = (process.env.CORS_ORIGIN || "").split(",").map((s) => s.trim()).filter(Boolean);
 var productionAllowlist = /* @__PURE__ */ new Set([
@@ -5455,8 +5974,10 @@ app.use(
   })
 );
 app.use((0, import_cookie_parser.default)());
-app.use(import_express11.default.json({ limit: "2mb" }));
-app.use(import_express11.default.urlencoded({ extended: true, limit: "2mb" }));
+app.use(import_express13.default.json({ limit: "2mb" }));
+app.use(import_express13.default.urlencoded({ extended: true, limit: "2mb" }));
+app.use("/api", sanitizeRequestInput);
+app.use("/api", verifyCsrfOrigin(productionAllowlist));
 app.use("/api", async (_req, _res, next) => {
   if (isMongoConfigured()) {
     await connectDB();
@@ -5473,6 +5994,8 @@ app.use("/api/dashboard", dashboard_default);
 app.use("/api/support", support_default);
 app.use("/api/admin", admin_default);
 app.use("/api/settings", settings_default);
+app.use("/api/testimonials", testimonials_default);
+app.use("/api/media", media_default);
 app.use("/api", (_req, res) => {
   res.status(404).json({ error: "API endpoint not found." });
 });

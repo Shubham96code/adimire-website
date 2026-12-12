@@ -26,6 +26,7 @@ export interface ServiceSpec {
   deliverables: string[];
   faqs: { question: string; answer: string }[];
   relatedProjectSlugs: string[];
+  pricingGuide?: string | null;
   order: number;
   isFeatured: boolean;
 }

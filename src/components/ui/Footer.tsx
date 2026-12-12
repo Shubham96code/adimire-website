@@ -4,6 +4,7 @@ import React from 'react';
 import { Link } from '@/lib/navigation';
 import AdimireLogo from '@/components/ui/AdimireLogo';
 import { SERVICES_CATALOG } from '@/data/services-content';
+import { useSiteConfig } from '@/lib/site-config';
 import {
   Mail,
   Phone,
@@ -13,9 +14,37 @@ import {
   Film,
   Globe,
   MessageCircle,
+  Linkedin,
+  Github,
+  Twitter,
+  Instagram,
 } from 'lucide-react';
 
 export default function Footer() {
+  const { settings } = useSiteConfig();
+
+  const footerDescription =
+    settings.footer_description ||
+    'Adimire Ent is a Pune-based technology company delivering web platforms, mobile applications, cloud architectures, AI automation, and bespoke software systems built around business ambition.';
+  const contactEmail = settings.contact_email || 'hrd@adimire.com';
+  const contactPhone = settings.contact_phone || '+91 9766188988 / +91 9975960000';
+  const officeAddress =
+    settings.office_address ||
+    'Office No. 201, Navale Icon, Near Navale Bridge, Narhe, Pune – 411041';
+  const websiteUrl = settings.website_url || 'https://www.adimire.com';
+  const whatsappUrl =
+    settings.social_whatsapp ||
+    'https://wa.me/919766188988?text=Hi%20Adimire%20team,%20I%20have%20a%20project%20inquiry';
+  const copyrightText =
+    settings.footer_copyright || `© ${new Date().getFullYear()} Adimire Ent. All rights reserved.`;
+
+  const extraSocials = [
+    { href: settings.social_linkedin, label: 'LinkedIn', icon: Linkedin },
+    { href: settings.social_github, label: 'GitHub', icon: Github },
+    { href: settings.social_twitter, label: 'X / Twitter', icon: Twitter },
+    { href: settings.social_instagram, label: 'Instagram', icon: Instagram },
+  ].filter((s) => typeof s.href === 'string' && /^https?:\/\//i.test(s.href.trim()));
+
   return (
     <footer className="relative bg-gradient-to-b from-transparent via-[#031322]/75 to-[#020A14]/95 backdrop-blur-md text-slate-100 border-t border-cyan-300/20 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-24 relative z-10">
@@ -27,38 +56,32 @@ export default function Footer() {
             </Link>
 
             <p className="text-xs sm:text-sm text-slate-300 max-w-sm leading-relaxed">
-              Adimire Ent is a Pune-based technology company delivering web platforms, mobile applications, cloud architectures, AI automation, and bespoke software systems built around business ambition.
+              {footerDescription}
             </p>
 
             <div className="space-y-2.5 text-xs text-slate-200">
               <div className="flex items-center gap-2.5">
                 <Mail className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
-                <a href="mailto:hrd@adimire.com" className="hover:text-cyan-300 transition-colors">
-                  hrd@adimire.com
+                <a href={`mailto:${contactEmail}`} className="hover:text-cyan-300 transition-colors">
+                  {contactEmail}
                 </a>
                 <span className="text-white/25">•</span>
                 <a
-                  href="https://www.adimire.com"
+                  href={websiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-cyan-300 transition-colors"
                 >
-                  www.adimire.com
+                  {websiteUrl.replace(/^https?:\/\//, '')}
                 </a>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <Phone className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
-                <a href="tel:+919766188988" className="hover:text-cyan-300 transition-colors">
-                  +91 9766188988
-                </a>
-                <span className="text-white/25">/</span>
-                <a href="tel:+919975960000" className="hover:text-cyan-300 transition-colors">
-                  9975960000
-                </a>
+                <span>{contactPhone}</span>
                 <span className="text-white/25">•</span>
                 <a
-                  href="https://wa.me/919766188988?text=Hi%20Adimire%20team,%20I%20have%20a%20project%20inquiry"
+                  href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-emerald-300 hover:text-emerald-200 font-medium"
@@ -70,7 +93,7 @@ export default function Footer() {
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-3.5 h-3.5 text-cyan-300 shrink-0 mt-0.5" />
                 <span className="text-slate-300 leading-relaxed">
-                  Office No. 201, Navale Icon, Near Navale Bridge, Narhe, Pune – 411041
+                  {officeAddress}
                 </span>
               </div>
             </div>
@@ -152,7 +175,7 @@ export default function Footer() {
 
         {/* Bottom Copyright & Contact Action Bar */}
         <div className="mt-14 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-300">
-          <div>© {new Date().getFullYear()} Adimire Ent. All rights reserved.</div>
+          <div>{copyrightText}</div>
           <div className="flex flex-wrap items-center gap-3">
             <Link href="/privacy" className="hover:text-white transition-colors px-2 py-1">
               Privacy
@@ -161,14 +184,14 @@ export default function Footer() {
               Terms
             </Link>
             <a
-              href="mailto:hrd@adimire.com"
+              href={`mailto:${contactEmail}`}
               aria-label="Email Adimire Ent"
               className="min-w-[44px] min-h-[44px] rounded-full border border-white/20 bg-white/5 hover:bg-white/15 hover:border-cyan-300/60 flex items-center justify-center text-slate-200 hover:text-white transition-all"
             >
               <Mail className="w-4 h-4" />
             </a>
             <a
-              href="https://wa.me/919766188988?text=Hi%20Adimire%20team,%20I%20have%20a%20project%20inquiry"
+              href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="WhatsApp Adimire Ent"
@@ -177,7 +200,7 @@ export default function Footer() {
               <MessageCircle className="w-4 h-4" />
             </a>
             <a
-              href="https://www.adimire.com"
+              href={websiteUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Visit Adimire website"
@@ -185,6 +208,21 @@ export default function Footer() {
             >
               <Globe className="w-4 h-4" />
             </a>
+            {extraSocials.map((s) => {
+              const Icon = s.icon;
+              return (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  className="min-w-[44px] min-h-[44px] rounded-full border border-white/20 bg-white/5 hover:bg-white/15 hover:border-cyan-300/60 flex items-center justify-center text-slate-200 hover:text-white transition-all"
+                >
+                  <Icon className="w-4 h-4" />
+                </a>
+              );
+            })}
             <Link
               href="/contact"
               className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-white text-[#0A1628] hover:bg-cyan-100 font-semibold transition-colors"

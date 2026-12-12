@@ -95,7 +95,8 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
 
   if (!user) {
     const nextPath = encodeURIComponent(location.pathname + location.search);
-    return <Navigate to={`/login?next=${nextPath}`} replace />;
+    const isAdminRoute = location.pathname.startsWith('/admin');
+    return <Navigate to={`${isAdminRoute ? '/admin/login' : '/login'}?next=${nextPath}`} replace />;
   }
 
   return <>{children}</>;
@@ -126,7 +127,8 @@ export function RequireRole({
 
   if (!user) {
     const nextPath = encodeURIComponent(location.pathname + location.search);
-    return <Navigate to={`/login?next=${nextPath}`} replace />;
+    const isAdminRoute = location.pathname.startsWith('/admin') || !allowedRoles.includes('CLIENT');
+    return <Navigate to={`${isAdminRoute ? '/admin/login' : '/login'}?next=${nextPath}`} replace />;
   }
 
   if (user.role === 'CLIENT' && !allowedRoles.includes('CLIENT')) {
@@ -136,6 +138,9 @@ export function RequireRole({
   const requiresAdmin = ADMIN_ONLY_PREFIXES.some((prefix) =>
     location.pathname.startsWith(prefix)
   );
+  if (user.role === 'CLIENT' && !allowedRoles.includes('CLIENT')) {
+    return <Navigate to="/dashboard" replace />;
+  }
   if ((requiresAdmin || !allowedRoles.includes(user.role)) && user.role !== 'ADMIN') {
     return <Navigate to="/admin?error=admin_only" replace />;
   }

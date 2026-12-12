@@ -142,10 +142,17 @@ export async function seedDemoAccountsForTesting(): Promise<void> {
     return;
   }
 
+  const adminPassword = process.env.E2E_ADMIN_PASSWORD?.trim();
+  const editorPassword = process.env.E2E_EDITOR_PASSWORD?.trim();
+  const clientPassword = process.env.E2E_CLIENT_PASSWORD?.trim();
+  if (!adminPassword || !editorPassword || !clientPassword) {
+    return;
+  }
+
   const [adminHash, editorHash, clientHash] = await Promise.all([
-    bcrypt.hash('admin123', 12),
-    bcrypt.hash('Editor@2026', 12),
-    bcrypt.hash('Client@2026', 12),
+    bcrypt.hash(adminPassword, 12),
+    bcrypt.hash(editorPassword, 12),
+    bcrypt.hash(clientPassword, 12),
   ]);
 
   const adminUser = await UserModel.findOneAndUpdate(

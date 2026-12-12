@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from '@/lib/navigation';
 import { apiFetch } from '@/lib/api';
-import { Plus, Edit2, Trash2, Loader2, CheckCircle2, AlertCircle, ExternalLink, X } from 'lucide-react';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
+import { Plus, Edit2, Trash2, Loader2, CheckCircle2, AlertCircle, ExternalLink, X, Search, Eye } from 'lucide-react';
 import { parseJsonSafe } from '@/lib/utils';
 
 interface ServiceRow {
@@ -41,10 +42,31 @@ export default function ServicesManagerClient({ userRole }: { userRole: 'ADMIN' 
   const [services, setServices] = useState<ServiceRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyService);
   const [saving, setSaving] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('ALL');
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const categories = useMemo(
+    () => ['ALL', ...Array.from(new Set(services.map((s) => s.category)))],
+    [services]
+  );
+
+  const filteredServices = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return services.filter((s) => {
+      if (categoryFilter !== 'ALL' && s.category !== categoryFilter) return false;
+      if (!q) return true;
+      return [s.title, s.slug, s.category, s.tagline || '', s.shortDesc].some((v) =>
+        v.toLowerCase().includes(q)
+      );
+    });
+  }, [services, searchQuery, categoryFilter]);
 
   const fetchServices = useCallback(async () => {
     setLoading(true);
@@ -125,15 +147,21 @@ export default function ServicesManagerClient({ userRole }: { userRole: 'ADMIN' 
     }
   };
 
-  const handleDelete = async (id: string, title: string) => {
-    if (!confirm(`Delete service "${title}"?`)) return;
-    const res = await apiFetch(`/api/services/${id}`, { method: 'DELETE' });
-    const data = await res.json();
-    if (res.ok) {
-      setServices((prev) => prev.filter((s) => s.id !== id));
-      setFeedback({ type: 'success', text: `Deleted "${title}".` });
-    } else {
-      setFeedback({ type: 'error', text: data.error || 'Delete failed.' });
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await apiFetch(`/api/services/${deleteTarget.id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (res.ok) {
+        setServices((prev) => prev.filter((s) => s.id !== deleteTarget.id));
+        setFeedback({ type: 'success', text: `Deleted "${deleteTarget.title}".` });
+        setDeleteTarget(null);
+      } else {
+        setFeedback({ type: 'error', text: data.error || 'Delete failed.' });
+      }
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -154,12 +182,39 @@ export default function ServicesManagerClient({ userRole }: { userRole: 'ADMIN' 
 
         <button
           type="button"
-          onClick={openCreate}
+          onClick={() => {
+            setShowPreview(false);
+            openCreate();
+          }}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A1628] hover:bg-blue-600 text-white text-xs font-semibold transition-all"
         >
           <Plus className="w-4 h-4" />
           <span>Add Service</span>
         </button>
+      </div>
+
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search services by title, slug, category, or summary..."
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs focus:border-blue-600 outline-none"
+          />
+        </div>
+        <select
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          className="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#0A1628]"
+        >
+          {categories.map((cat) => (
+            <option key={cat} value={cat}>
+              {cat === 'ALL' ? 'All Categories' : cat}
+            </option>
+          ))}
+        </select>
       </div>
 
       {feedback && (
@@ -184,9 +239,13 @@ export default function ServicesManagerClient({ userRole }: { userRole: 'ADMIN' 
           <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-blue-600" />
           Loading services...
         </div>
+      ) : filteredServices.length === 0 ? (
+        <div className="rounded-2xl bg-white border border-slate-200 p-10 text-center text-xs text-slate-500">
+          No matching services found.
+        </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {services.map((s) => (
+          {filteredServices.map((s) => (
             <div
               key={s.id}
               className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-4"
@@ -215,7 +274,10 @@ export default function ServicesManagerClient({ userRole }: { userRole: 'ADMIN' 
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => openEdit(s)}
+                    onClick={() => {
+                      setShowPreview(false);
+                      openEdit(s);
+                    }}
                     className="p-2 rounded-lg text-slate-600 hover:bg-blue-50 hover:text-blue-600"
                     title="Edit service"
                   >
@@ -224,7 +286,7 @@ export default function ServicesManagerClient({ userRole }: { userRole: 'ADMIN' 
                   {userRole === 'ADMIN' && (
                     <button
                       type="button"
-                      onClick={() => handleDelete(s.id, s.title)}
+                      onClick={() => setDeleteTarget({ id: s.id, title: s.title })}
                       className="p-2 rounded-lg text-rose-600 hover:bg-rose-50"
                       title="Delete service"
                     >
@@ -245,14 +307,35 @@ export default function ServicesManagerClient({ userRole }: { userRole: 'ADMIN' 
               <h2 className="text-lg font-bold text-[#0A1628]">
                 {editingId ? 'Edit Service' : 'New Engineering Service'}
               </h2>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="p-2 rounded-lg text-slate-500 hover:bg-slate-100"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPreview((p) => !p)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  <Eye className="w-3.5 h-3.5 text-blue-600" />
+                  {showPreview ? 'Hide Preview' : 'Preview'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="p-2 rounded-lg text-slate-500 hover:bg-slate-100"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
+
+            {showPreview && (
+              <div className="rounded-2xl bg-[#0A1628] text-white p-5 space-y-2 border border-slate-800">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-300">
+                  {form.category || 'Service Category'}
+                </span>
+                <h3 className="text-lg font-bold">{form.title || 'Service Title'}</h3>
+                {form.tagline && <div className="text-xs text-cyan-200">{form.tagline}</div>}
+                <p className="text-xs text-slate-300">{form.shortDesc || 'Short service overview...'}</p>
+              </div>
+            )}
 
             <form onSubmit={handleSave} className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -351,6 +434,16 @@ export default function ServicesManagerClient({ userRole }: { userRole: 'ADMIN' 
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Service?"
+        description={`Remove service "${deleteTarget?.title || ''}"? Public routes referencing it will fall back or hide it.`}
+        confirmLabel="Delete Service"
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }
