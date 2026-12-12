@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
+import { Link } from '@/lib/navigation';
 import LeadForm from '@/components/forms/LeadForm';
 import { DynamicIcon } from '@/lib/icons';
 import { parseJsonSafe } from '@/lib/utils';
@@ -27,7 +27,7 @@ interface RelatedProject {
   status: string;
   industry: string;
   description: string;
-  techStack: string;
+  techStack: string | string[];
 }
 
 interface ServiceDetailLayoutsProps {

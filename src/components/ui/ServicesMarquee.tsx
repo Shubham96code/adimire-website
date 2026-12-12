@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import { Link } from '@/lib/navigation';
 import { SERVICES_CATALOG } from '@/data/services-content';
 import { DynamicIcon } from '@/lib/icons';
 import { ArrowUpRight } from 'lucide-react';

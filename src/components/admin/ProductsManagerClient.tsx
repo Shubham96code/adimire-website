@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { apiFetch } from '@/lib/api';
 import { Plus, Edit2, Trash2, Loader2, CheckCircle2, AlertCircle, X } from 'lucide-react';
 
 interface ProductRow {
@@ -40,7 +41,7 @@ export default function ProductsManagerClient({ userRole }: { userRole: 'ADMIN' 
   const fetchProducts = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/products');
+      const res = await apiFetch('/api/products');
       const data = await res.json();
       if (res.ok) setProducts(data.products || []);
     } finally {
@@ -79,7 +80,7 @@ export default function ProductsManagerClient({ userRole }: { userRole: 'ADMIN' 
     setSaving(true);
     setFeedback(null);
     try {
-      const res = await fetch(editingId ? `/api/products/${editingId}` : '/api/products', {
+      const res = await apiFetch(editingId ? `/api/products/${editingId}` : '/api/products', {
         method: editingId ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
@@ -99,7 +100,7 @@ export default function ProductsManagerClient({ userRole }: { userRole: 'ADMIN' 
 
   const handleDelete = async (id: string, name: string) => {
     if (!confirm(`Delete platform prototype "${name}"?`)) return;
-    const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/products/${id}`, { method: 'DELETE' });
     const data = await res.json();
     if (res.ok) {
       setProducts((prev) => prev.filter((p) => p.id !== id));

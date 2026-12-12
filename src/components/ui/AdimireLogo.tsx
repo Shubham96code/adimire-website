@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
+import AppImage from '@/components/ui/AppImage';
 
 interface AdimireLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
@@ -38,7 +38,7 @@ export default function AdimireLogo({
           height: `${current.img}px`,
         }}
       >
-        <Image
+        <AppImage
           src="/adimire-logo.jpg"
           alt="Adimire Ent Official Logo"
           width={current.img * 2}

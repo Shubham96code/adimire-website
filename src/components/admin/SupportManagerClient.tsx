@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { apiFetch } from '@/lib/api';
 import {
   LifeBuoy,
   RefreshCw,
@@ -63,7 +64,7 @@ export default function SupportManagerClient() {
       if (statusFilter !== 'ALL') params.set('status', statusFilter);
       if (priorityFilter !== 'ALL') params.set('priority', priorityFilter);
 
-      const res = await fetch(`/api/support?${params.toString()}`);
+      const res = await apiFetch(`/api/support?${params.toString()}`);
       const data = await res.json();
       if (res.ok) {
         const list: AdminSupportRow[] = data.tickets || [];
@@ -91,7 +92,7 @@ export default function SupportManagerClient() {
   ) => {
     setSavingId(id);
     try {
-      const res = await fetch(`/api/support/${id}`, {
+      const res = await apiFetch(`/api/support/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(patch),
@@ -113,7 +114,7 @@ export default function SupportManagerClient() {
     if (!message) return;
     setSavingId(id);
     try {
-      const res = await fetch(`/api/support/${id}/replies`, {
+      const res = await apiFetch(`/api/support/${id}/replies`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message }),
@@ -133,7 +134,7 @@ export default function SupportManagerClient() {
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this support ticket permanently?')) return;
-    const res = await fetch(`/api/support/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/support/${id}`, { method: 'DELETE' });
     if (res.ok) {
       setTickets((prev) => prev.filter((t) => t.id !== id));
       showToast('Support ticket deleted.');

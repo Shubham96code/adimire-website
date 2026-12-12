@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { apiFetch } from '@/lib/api';
 import {
   Search,
   RefreshCw,
@@ -62,7 +63,7 @@ export default function InquiriesManagerClient() {
       if (statusFilter !== 'ALL') params.set('status', statusFilter);
       if (search.trim()) params.set('search', search.trim());
 
-      const res = await fetch(`/api/leads?${params.toString()}`);
+      const res = await apiFetch(`/api/leads?${params.toString()}`);
       const data = await res.json();
       if (res.ok) {
         setLeads(data.leads || []);
@@ -88,7 +89,7 @@ export default function InquiriesManagerClient() {
   const handleStatusChange = async (id: string, newStatus: string) => {
     setSavingId(id);
     try {
-      const res = await fetch(`/api/leads/${id}`, {
+      const res = await apiFetch(`/api/leads/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus }),
@@ -110,7 +111,7 @@ export default function InquiriesManagerClient() {
     if (!note) return;
     setSavingId(id);
     try {
-      const res = await fetch(`/api/leads/${id}`, {
+      const res = await apiFetch(`/api/leads/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ newActivityNote: note, notes: note }),
@@ -130,7 +131,7 @@ export default function InquiriesManagerClient() {
 
   const handleDelete = async (id: string) => {
     if (!confirm('Permanently delete this project inquiry?')) return;
-    const res = await fetch(`/api/leads/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/leads/${id}`, { method: 'DELETE' });
     if (res.ok) {
       setLeads((prev) => prev.filter((l) => l.id !== id));
       showToast('Inquiry deleted');

@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { apiFetch } from '@/lib/api';
+import { useAuth } from '@/lib/auth-context';
 import {
   Save,
   Loader2,
@@ -24,7 +25,7 @@ interface ProfileData {
 }
 
 export default function ProfileFormClient({ initialProfile }: { initialProfile: ProfileData }) {
-  const router = useRouter();
+  const { refreshAuth } = useAuth();
   const [formData, setFormData] = useState({
     name: initialProfile.name || '',
     phone: initialProfile.phone || '',
@@ -52,7 +53,7 @@ export default function ProfileFormClient({ initialProfile }: { initialProfile: 
     setErrorMsg('');
 
     try {
-      const res = await fetch('/api/dashboard/profile', {
+      const res = await apiFetch('/api/dashboard/profile', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
@@ -63,7 +64,7 @@ export default function ProfileFormClient({ initialProfile }: { initialProfile: 
       }
 
       setSuccessMsg('Your profile changes have been saved to the database.');
-      router.refresh();
+      await refreshAuth();
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to save profile.');
     } finally {
@@ -83,7 +84,7 @@ export default function ProfileFormClient({ initialProfile }: { initialProfile: 
 
     setPwdSaving(true);
     try {
-      const res = await fetch('/api/dashboard/password', {
+      const res = await apiFetch('/api/dashboard/password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(pwdForm),

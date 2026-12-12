@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
+import { Link } from '@/lib/navigation';
 import { ArrowRight, CheckCircle2, Cpu, ShieldCheck } from 'lucide-react';
 
 const STACK_LAYERS = [

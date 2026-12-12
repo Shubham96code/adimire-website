@@ -1,14 +1,10 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import dynamic from 'next/dynamic';
-import { usePathname } from 'next/navigation';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { usePathname } from '@/lib/navigation';
 import { useScenePreferences } from './useScenePreferences';
 
-const SharedSceneInner = dynamic(() => import('./SharedSceneInner'), {
-  ssr: false,
-  loading: () => null,
-});
+const SharedSceneInner = lazy(() => import('./SharedSceneInner'));
 
 export default function SiteBackdropCanvas() {
   const pathname = usePathname();
@@ -94,13 +90,15 @@ export default function SiteBackdropCanvas() {
 
       {mountWebGL && prefs.canRenderWebGL && (
         <div className="absolute inset-0 pointer-events-none">
-          <SharedSceneInner
-            mode={mode}
-            isMobile={prefs.isMobile}
-            isLowEnd={prefs.isLowEnd}
-            isTabHidden={prefs.isTabHidden}
-            prefersReducedMotion={prefs.prefersReducedMotion}
-          />
+          <Suspense fallback={null}>
+            <SharedSceneInner
+              mode={mode}
+              isMobile={prefs.isMobile}
+              isLowEnd={prefs.isLowEnd}
+              isTabHidden={prefs.isTabHidden}
+              prefersReducedMotion={prefs.prefersReducedMotion}
+            />
+          </Suspense>
         </div>
       )}
     </div>

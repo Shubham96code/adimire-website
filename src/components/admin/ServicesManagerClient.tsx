@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
+import { Link } from '@/lib/navigation';
+import { apiFetch } from '@/lib/api';
 import { Plus, Edit2, Trash2, Loader2, CheckCircle2, AlertCircle, ExternalLink, X } from 'lucide-react';
 import { parseJsonSafe } from '@/lib/utils';
 
@@ -14,8 +15,8 @@ interface ServiceRow {
   shortDesc: string;
   fullDesc: string;
   icon: string;
-  features: string;
-  deliverables: string;
+  features: string | string[];
+  deliverables: string | string[];
   pricingGuide: string | null;
   isFeatured: boolean;
   order: number;
@@ -48,7 +49,7 @@ export default function ServicesManagerClient({ userRole }: { userRole: 'ADMIN' 
   const fetchServices = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/services');
+      const res = await apiFetch('/api/services');
       const data = await res.json();
       if (res.ok) setServices(data.services || []);
     } finally {
@@ -106,7 +107,7 @@ export default function ServicesManagerClient({ userRole }: { userRole: 'ADMIN' 
     };
 
     try {
-      const res = await fetch(editingId ? `/api/services/${editingId}` : '/api/services', {
+      const res = await apiFetch(editingId ? `/api/services/${editingId}` : '/api/services', {
         method: editingId ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -126,7 +127,7 @@ export default function ServicesManagerClient({ userRole }: { userRole: 'ADMIN' 
 
   const handleDelete = async (id: string, title: string) => {
     if (!confirm(`Delete service "${title}"?`)) return;
-    const res = await fetch(`/api/services/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/services/${id}`, { method: 'DELETE' });
     const data = await res.json();
     if (res.ok) {
       setServices((prev) => prev.filter((s) => s.id !== id));

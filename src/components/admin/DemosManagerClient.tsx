@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { apiFetch } from '@/lib/api';
 import { Calendar, Trash2, Loader2, Mail, Phone, Building2, RefreshCw } from 'lucide-react';
 
 interface DemoRequestRow {
@@ -25,7 +26,7 @@ export default function DemosManagerClient() {
   const fetchDemos = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/demos');
+      const res = await apiFetch('/api/demos');
       const data = await res.json();
       if (res.ok) setDemos(data.demos || []);
     } finally {
@@ -40,7 +41,7 @@ export default function DemosManagerClient() {
   const handleStatusChange = async (id: string, status: string) => {
     setUpdatingId(id);
     try {
-      const res = await fetch(`/api/demos/${id}`, {
+      const res = await apiFetch(`/api/demos/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),
@@ -55,7 +56,7 @@ export default function DemosManagerClient() {
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this demo request?')) return;
-    const res = await fetch(`/api/demos/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/demos/${id}`, { method: 'DELETE' });
     if (res.ok) {
       setDemos((prev) => prev.filter((d) => d.id !== id));
     }

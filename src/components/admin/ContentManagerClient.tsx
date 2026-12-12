@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
+import { Link } from '@/lib/navigation';
+import { apiFetch } from '@/lib/api';
 import {
   Plus,
   Edit2,
@@ -26,7 +27,7 @@ interface BlogRow {
   author: string;
   readTime: string;
   category: string;
-  tags: string;
+  tags: string | string[];
   isPublished: boolean;
   publishedAt: string;
 }
@@ -56,7 +57,7 @@ export default function ContentManagerClient({ userRole }: { userRole: 'ADMIN' |
   const fetchPosts = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/blogs');
+      const res = await apiFetch('/api/blogs');
       const data = await res.json();
       if (res.ok) setPosts(data.posts || []);
     } finally {
@@ -116,7 +117,7 @@ export default function ContentManagerClient({ userRole }: { userRole: 'ADMIN' |
     try {
       const url = editingId ? `/api/blogs/${editingId}` : '/api/blogs';
       const method = editingId ? 'PUT' : 'POST';
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -142,7 +143,7 @@ export default function ContentManagerClient({ userRole }: { userRole: 'ADMIN' |
 
   const handleDelete = async (id: string, title: string) => {
     if (!confirm(`Delete article "${title}"?`)) return;
-    const res = await fetch(`/api/blogs/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/blogs/${id}`, { method: 'DELETE' });
     const data = await res.json();
     if (res.ok) {
       setPosts((prev) => prev.filter((p) => p.id !== id));

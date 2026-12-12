@@ -26,8 +26,9 @@ export function formatRelativeTime(dateString: string | Date): string {
   return `${Math.floor(diffInSeconds / 86400)}d ago`;
 }
 
-export function parseJsonSafe<T>(jsonStr: string | null | undefined, fallback: T): T {
-  if (!jsonStr) return fallback;
+export function parseJsonSafe<T>(jsonStr: unknown, fallback: T): T {
+  if (jsonStr === null || jsonStr === undefined || jsonStr === '') return fallback;
+  if (typeof jsonStr !== 'string') return jsonStr as T;
   try {
     return JSON.parse(jsonStr) as T;
   } catch {

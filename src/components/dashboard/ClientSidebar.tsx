@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { Link, usePathname, useRouter } from '@/lib/navigation';
+import { useAuth } from '@/lib/auth-context';
 import AdimireLogo from '@/components/ui/AdimireLogo';
 import {
   LayoutDashboard,
@@ -30,6 +30,7 @@ interface ClientSidebarProps {
 export default function ClientSidebar({ user }: ClientSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -45,10 +46,9 @@ export default function ClientSidebar({ user }: ClientSidebarProps) {
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
+      await logout();
     } finally {
       router.push('/login');
-      router.refresh();
     }
   };
 

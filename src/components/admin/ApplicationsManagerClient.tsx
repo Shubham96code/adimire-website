@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { apiFetch, apiUrl } from '@/lib/api';
 import {
   UserCheck,
   Mail,
@@ -45,7 +46,7 @@ export default function ApplicationsManagerClient() {
   const fetchApplications = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/applications');
+      const res = await apiFetch('/api/applications');
       const data = await res.json();
       if (res.ok) {
         const list: JobApplicationRow[] = data.applications || [];
@@ -73,7 +74,7 @@ export default function ApplicationsManagerClient() {
   const handleStatusChange = async (id: string, status: string) => {
     setSavingId(id);
     try {
-      const res = await fetch(`/api/applications/${id}`, {
+      const res = await apiFetch(`/api/applications/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),
@@ -90,7 +91,7 @@ export default function ApplicationsManagerClient() {
   const handleSaveNotes = async (id: string) => {
     setSavingId(id);
     try {
-      const res = await fetch(`/api/applications/${id}`, {
+      const res = await apiFetch(`/api/applications/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ notes: notesMap[id] || '' }),
@@ -105,7 +106,7 @@ export default function ApplicationsManagerClient() {
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this candidate application?')) return;
-    const res = await fetch(`/api/applications/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/applications/${id}`, { method: 'DELETE' });
     if (res.ok) {
       setApplications((prev) => prev.filter((a) => a.id !== id));
       showToast('Application deleted');
@@ -196,7 +197,7 @@ export default function ApplicationsManagerClient() {
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   {app.resumeFilePath && (
                     <a
-                      href={`/api/applications/${app.id}/resume`}
+                      href={apiUrl(`/api/applications/${app.id}/resume`)}
                       className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold hover:bg-blue-100 transition-colors"
                     >
                       <Download className="w-3.5 h-3.5" />

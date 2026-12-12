@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import { Link } from '@/lib/navigation';
 import AdimireLogo from '@/components/ui/AdimireLogo';
 import { SERVICES_CATALOG } from '@/data/services-content';
 import {

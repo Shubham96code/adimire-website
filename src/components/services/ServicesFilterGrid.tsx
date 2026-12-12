@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
+import { Link } from '@/lib/navigation';
 import { DynamicIcon } from '@/lib/icons';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import type { ServiceSpec } from '@/data/services-content';

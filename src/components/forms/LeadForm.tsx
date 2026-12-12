@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { apiFetch } from '@/lib/api';
 import { Send, CheckCircle2, AlertCircle, Loader2, ShieldCheck } from 'lucide-react';
 
 interface LeadFormProps {
@@ -72,7 +73,7 @@ export default function LeadForm({
     setStatus('submitting');
 
     try {
-      const res = await fetch('/api/leads', {
+      const res = await apiFetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...formData, source }),

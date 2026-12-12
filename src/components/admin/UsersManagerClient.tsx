@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { apiFetch, apiUrl } from '@/lib/api';
 import {
   Users,
   Shield,
@@ -90,9 +91,9 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
     setLoading(true);
     try {
       const [usersRes, updatesRes, docsRes] = await Promise.all([
-        fetch('/api/admin/users'),
-        fetch('/api/admin/project-updates'),
-        fetch('/api/dashboard/documents'),
+        apiFetch('/api/admin/users'),
+        apiFetch('/api/admin/project-updates'),
+        apiFetch('/api/dashboard/documents'),
       ]);
       const usersData = await usersRes.json();
       const updatesData = await updatesRes.json();
@@ -131,7 +132,7 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
     setUpdatingId(id);
     setMessage(null);
     try {
-      const res = await fetch(`/api/admin/users/${id}`, {
+      const res = await apiFetch(`/api/admin/users/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(patch),
@@ -157,7 +158,7 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
     if (!confirm(`Delete account ${email}? This removes associated portal data.`)) return;
     setMessage(null);
     try {
-      const res = await fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+      const res = await apiFetch(`/api/admin/users/${id}`, { method: 'DELETE' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to delete user.');
 
@@ -176,7 +177,7 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
     setSubmittingUpdate(true);
     setMessage(null);
     try {
-      const res = await fetch('/api/admin/project-updates', {
+      const res = await apiFetch('/api/admin/project-updates', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(milestoneForm),
@@ -209,7 +210,7 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
   ) => {
     setMessage(null);
     try {
-      const res = await fetch(`/api/admin/project-updates/${id}`, {
+      const res = await apiFetch(`/api/admin/project-updates/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(patch),
@@ -229,7 +230,7 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
 
   const handleDeleteUpdate = async (id: string) => {
     if (!confirm('Remove this milestone entry?')) return;
-    const res = await fetch(`/api/admin/project-updates/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/admin/project-updates/${id}`, { method: 'DELETE' });
     if (res.ok) {
       setUpdates((prev) => prev.filter((u) => u.id !== id));
       setMessage({ type: 'success', text: 'Milestone removed.' });
@@ -254,7 +255,7 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
       fd.append('notes', docForm.notes.trim());
       fd.append('file', docFile);
 
-      const res = await fetch('/api/dashboard/documents', {
+      const res = await apiFetch('/api/dashboard/documents', {
         method: 'POST',
         body: fd,
       });
@@ -282,7 +283,7 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
 
   const handleDeleteDoc = async (id: string) => {
     if (!confirm('Permanently delete this shared document?')) return;
-    const res = await fetch(`/api/dashboard/documents/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/dashboard/documents/${id}`, { method: 'DELETE' });
     if (res.ok) {
       setDocuments((prev) => prev.filter((d) => d.id !== id));
       setMessage({ type: 'success', text: 'Document deleted.' });
@@ -752,7 +753,7 @@ export default function UsersManagerClient({ currentAdminId }: { currentAdminId:
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <a
-                      href={`/api/dashboard/documents/${doc.id}`}
+                      href={apiUrl(`/api/dashboard/documents/${doc.id}`)}
                       className="p-2 rounded-lg text-blue-600 hover:bg-blue-50"
                       title="Download document"
                     >

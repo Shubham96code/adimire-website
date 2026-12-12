@@ -2,9 +2,8 @@ import type { Config } from 'tailwindcss';
 
 const config: Config = {
   content: [
-    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    './index.html',
+    './src/**/*.{js,ts,jsx,tsx}',
   ],
   theme: {
     extend: {
@@ -25,7 +24,6 @@ const config: Config = {
           600: '#2563EB',
           700: '#1D4ED8',
         },
-        // Remapped unified design tokens for full cross-component consistency
         brand: {
           dark: '#0A1628',
           secondary: '#0F172A',

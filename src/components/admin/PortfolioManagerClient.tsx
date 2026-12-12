@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
+import { Link } from '@/lib/navigation';
+import { apiFetch } from '@/lib/api';
 import {
   Plus,
   Edit2,
@@ -26,9 +27,9 @@ interface ProjectRow {
   description: string;
   challenge: string;
   solution: string;
-  results: string;
-  techStack: string;
-  screenshots: string;
+  results: string | string[];
+  techStack: string | string[];
+  screenshots: string | string[];
   liveUrl: string | null;
   isFeatured: boolean;
   order: number;
@@ -64,7 +65,7 @@ export default function PortfolioManagerClient({ userRole }: { userRole: 'ADMIN'
   const fetchProjects = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/portfolio');
+      const res = await apiFetch('/api/portfolio');
       const data = await res.json();
       if (res.ok) setProjects(data.projects || []);
     } finally {
@@ -139,7 +140,7 @@ export default function PortfolioManagerClient({ userRole }: { userRole: 'ADMIN'
     try {
       const url = editingId ? `/api/portfolio/${editingId}` : '/api/portfolio';
       const method = editingId ? 'PUT' : 'POST';
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -166,7 +167,7 @@ export default function PortfolioManagerClient({ userRole }: { userRole: 'ADMIN'
   const handleDelete = async (id: string, title: string) => {
     if (!confirm(`Delete portfolio entry "${title}"?`)) return;
     setFeedback(null);
-    const res = await fetch(`/api/portfolio/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/portfolio/${id}`, { method: 'DELETE' });
     const data = await res.json();
     if (res.ok) {
       setProjects((prev) => prev.filter((p) => p.id !== id));

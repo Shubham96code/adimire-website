@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { apiFetch, apiUrl } from '@/lib/api';
 import {
   FolderOpen,
   Upload,
@@ -53,7 +54,7 @@ export default function DocumentsManagerClient() {
   const loadDocuments = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/dashboard/documents');
+      const res = await apiFetch('/api/dashboard/documents');
       const data = await res.json();
       if (res.ok) {
         setDocuments(data.documents || []);
@@ -84,7 +85,7 @@ export default function DocumentsManagerClient() {
       fd.append('notes', form.notes.trim());
       fd.append('file', file);
 
-      const res = await fetch('/api/dashboard/documents', {
+      const res = await apiFetch('/api/dashboard/documents', {
         method: 'POST',
         body: fd,
       });
@@ -109,7 +110,7 @@ export default function DocumentsManagerClient() {
     if (!confirm(`Delete "${title}" from your documents vault?`)) return;
     setMessage(null);
     try {
-      const res = await fetch(`/api/dashboard/documents/${id}`, { method: 'DELETE' });
+      const res = await apiFetch(`/api/dashboard/documents/${id}`, { method: 'DELETE' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Delete failed.');
       setDocuments((prev) => prev.filter((d) => d.id !== id));
@@ -320,7 +321,7 @@ export default function DocumentsManagerClient() {
 
                   <div className="flex items-center gap-2 shrink-0">
                     <a
-                      href={`/api/dashboard/documents/${doc.id}`}
+                      href={apiUrl(`/api/dashboard/documents/${doc.id}`)}
                       className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-blue-300 text-xs font-semibold text-blue-700"
                     >
                       <Download className="w-3.5 h-3.5" />

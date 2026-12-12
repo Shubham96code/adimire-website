@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { apiFetch } from '@/lib/api';
 import {
   LifeBuoy,
   Send,
@@ -65,7 +66,7 @@ export default function SupportTicketsClient() {
   const loadTickets = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/support');
+      const res = await apiFetch('/api/support');
       const data = await res.json();
       if (res.ok) setTickets(data.tickets || []);
     } finally {
@@ -82,7 +83,7 @@ export default function SupportTicketsClient() {
     setMessage(null);
     setSubmitting(true);
     try {
-      const res = await fetch('/api/support', {
+      const res = await apiFetch('/api/support', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
@@ -109,7 +110,7 @@ export default function SupportTicketsClient() {
     setReplyingId(ticketId);
     setMessage(null);
     try {
-      const res = await fetch(`/api/support/${ticketId}/replies`, {
+      const res = await apiFetch(`/api/support/${ticketId}/replies`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: msg }),

@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Link, usePathname } from '@/lib/navigation';
+import { useAuth } from '@/lib/auth-context';
 import { motion, AnimatePresence } from 'framer-motion';
 import AdimireLogo from '@/components/ui/AdimireLogo';
 import { SERVICES_CATALOG } from '@/data/services-content';
@@ -20,13 +20,6 @@ import {
   Lock,
   UserCircle,
 } from 'lucide-react';
-
-interface SessionUser {
-  id: string;
-  email: string;
-  name: string;
-  role: 'ADMIN' | 'EDITOR' | 'CLIENT';
-}
 
 const solutionsLinks = [
   {
@@ -63,10 +56,10 @@ const solutionsLinks = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  const { user: sessionUser } = useAuth();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<'services' | 'solutions' | null>(null);
-  const [sessionUser, setSessionUser] = useState<SessionUser | null>(null);
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 16);
@@ -74,26 +67,6 @@ export default function Navbar() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/auth/me', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active) return;
-        if (data?.authenticated && data.user) {
-          setSessionUser(data.user);
-        } else {
-          setSessionUser(null);
-        }
-      })
-      .catch(() => {
-        if (active) setSessionUser(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [pathname]);
 
   useEffect(() => {
     setMobileMenuOpen(false);

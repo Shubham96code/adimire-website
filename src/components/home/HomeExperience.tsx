@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
+import { Link } from '@/lib/navigation';
+import AppImage from '@/components/ui/AppImage';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import ServicesMarquee from '@/components/ui/ServicesMarquee';
 import { SERVICES_CATALOG } from '@/data/services-content';
@@ -31,8 +31,8 @@ interface HomeProject {
   industry: string;
   category: string;
   description: string;
-  techStack: string;
-  screenshots: string;
+  techStack: string | string[];
+  screenshots: string | string[];
 }
 
 interface HomeArticle {
@@ -345,7 +345,7 @@ export default function HomeExperience({
 
             <div className="lg:col-span-5">
               <div className="relative aspect-[16/10] rounded-3xl overflow-hidden border border-white/15 shadow-[0_24px_60px_-14px_rgba(2,8,23,0.85)]">
-                <Image
+                <AppImage
                   src="/images/modern-architecture.webp"
                   alt="Adimire Software Architecture"
                   fill
@@ -456,7 +456,7 @@ export default function HomeExperience({
                   >
                     <div>
                       <div className="relative aspect-[16/10] w-full bg-[#040B18] overflow-hidden">
-                        <Image
+                        <AppImage
                           src={cover}
                           alt={proj.title}
                           fill

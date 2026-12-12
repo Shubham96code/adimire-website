@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
+import { Link } from '@/lib/navigation';
+import { apiFetch } from '@/lib/api';
 import { Plus, Edit2, Trash2, Loader2, CheckCircle2, AlertCircle, ExternalLink, X } from 'lucide-react';
 import { parseJsonSafe } from '@/lib/utils';
 
@@ -14,9 +15,9 @@ interface CareerRow {
   type: 'FULL_TIME' | 'INTERNSHIP' | 'CONTRACT';
   experience: string;
   description: string;
-  requirements: string;
-  responsibilities: string;
-  perks: string;
+  requirements: string | string[];
+  responsibilities: string | string[];
+  perks: string | string[];
   isActive: boolean;
   _count?: { applications: number };
 }
@@ -47,7 +48,7 @@ export default function CareersManagerClient() {
   const fetchCareers = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/careers');
+      const res = await apiFetch('/api/careers');
       const data = await res.json();
       if (res.ok) setCareers(data.careers || []);
     } finally {
@@ -103,7 +104,7 @@ export default function CareersManagerClient() {
     };
 
     try {
-      const res = await fetch(editingId ? `/api/careers/${editingId}` : '/api/careers', {
+      const res = await apiFetch(editingId ? `/api/careers/${editingId}` : '/api/careers', {
         method: editingId ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -123,7 +124,7 @@ export default function CareersManagerClient() {
 
   const handleDelete = async (id: string, title: string) => {
     if (!confirm(`Delete opening "${title}"? Existing linked applications may also be affected.`)) return;
-    const res = await fetch(`/api/careers/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/careers/${id}`, { method: 'DELETE' });
     const data = await res.json();
     if (res.ok) {
       setCareers((prev) => prev.filter((c) => c.id !== id));

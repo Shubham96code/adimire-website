@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { apiFetch } from '@/lib/api';
 import { Calendar, CheckCircle2, AlertCircle, Loader2, Sparkles } from 'lucide-react';
 
 interface DemoRequestFormProps {
@@ -94,7 +95,7 @@ export default function DemoRequestForm({
     setStatus('submitting');
 
     try {
-      const res = await fetch('/api/demos', {
+      const res = await apiFetch('/api/demos', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),

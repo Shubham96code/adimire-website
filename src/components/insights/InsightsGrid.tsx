@@ -1,5 +1,5 @@
 import React from 'react';
-import Link from 'next/link';
+import { Link } from '@/lib/navigation';
 import { parseJsonSafe } from '@/lib/utils';
 import { BookOpen, Clock, ArrowRight, User } from 'lucide-react';
 
@@ -11,7 +11,7 @@ export interface InsightArticleItem {
   category: string;
   readTime: string;
   author: string;
-  tags: string;
+  tags: string | string[];
   publishedAtLabel: string;
 }
 

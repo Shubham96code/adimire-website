@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { apiFetch } from '@/lib/api';
 import { Save, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 
 export default function SettingsManagerClient() {
@@ -19,7 +20,7 @@ export default function SettingsManagerClient() {
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
-    fetch('/api/settings')
+    apiFetch('/api/settings')
       .then((res) => res.json())
       .then((data) => {
         if (data.settings) setSettings((prev) => ({ ...prev, ...data.settings }));
@@ -32,7 +33,7 @@ export default function SettingsManagerClient() {
     setSaving(true);
     setFeedback(null);
     try {
-      const res = await fetch('/api/settings', {
+      const res = await apiFetch('/api/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(settings),

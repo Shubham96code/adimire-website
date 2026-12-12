@@ -3,14 +3,10 @@
 /.pnp
 .pnp.js
 
-# testing
+# testing & builds
 /coverage
-
-# next.js
-/.next/
-/out/
-
-# production
+/dist
+/dist-server
 /build
 
 # misc
@@ -35,4 +31,3 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts

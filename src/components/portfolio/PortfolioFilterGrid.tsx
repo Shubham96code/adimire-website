@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
+import { Link } from '@/lib/navigation';
+import AppImage from '@/components/ui/AppImage';
 import { parseJsonSafe } from '@/lib/utils';
 import { ArrowRight, CheckCircle2, ExternalLink } from 'lucide-react';
 
@@ -18,9 +18,9 @@ export interface PortfolioProjectItem {
   description: string;
   challenge: string;
   solution: string;
-  results: string;
-  techStack: string;
-  screenshots: string;
+  results: string | string[];
+  techStack: string | string[];
+  screenshots: string | string[];
   liveUrl: string | null;
 }
 
@@ -77,7 +77,7 @@ export default function PortfolioFilterGrid({
             >
               <div>
                 <div className="relative aspect-[16/9] w-full bg-[#040B18] overflow-hidden">
-                  <Image
+                  <AppImage
                     src={cover}
                     alt={p.title}
                     fill
