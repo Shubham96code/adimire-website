@@ -11,6 +11,6 @@
     "resolveJsonModule": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["server/**/*.ts", "api/**/*.ts"],
+  "include": ["server/**/*.ts"],
   "exclude": ["node_modules", "dist", "dist-server", "src"]
 }

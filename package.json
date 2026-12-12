@@ -2,12 +2,16 @@
   "name": "adimire-ent",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "concurrently \"npm run server:dev\" \"npm run client:dev\"",
     "client:dev": "vite",
     "server:dev": "tsx watch server/index.ts",
     "build": "vite build",
-    "server:build": "tsc -p tsconfig.server.json",
+    "api:build": "node scripts/build-api.mjs",
+    "server:build": "tsc -p tsconfig.server.json && npm run api:build",
     "server:start": "node dist-server/server/index.js",
     "preview": "vite preview",
     "seed": "tsx server/seed.ts",
